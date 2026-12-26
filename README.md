@@ -84,7 +84,7 @@ Tidak punya notch? Fonibar menggambar notch virtual di menu bar monitor eksterna
 
 ### Unduh
 
-[**⬇︎ Unduh Fonibar 0.1.0 (DMG)**](https://github.com/Abdullah2812-alt/FoniBar/releases/latest/download/Fonibar-0.1.0.dmg) · macOS 15+ · Universal
+[**⬇︎ Unduh Fonibar versi terbaru (DMG)**](https://github.com/Abdullah2812-alt/FoniBar/releases/latest) · macOS 15+ · Universal
 
 1. Buka DMG, seret **Fonibar** ke **Applications**.
 2. Fonibar belum dinotarisasi Apple, jadi macOS memblokirnya saat pertama dibuka. Jalankan sekali:
