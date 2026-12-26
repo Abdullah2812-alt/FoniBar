@@ -4,7 +4,7 @@
 //
 //  Created by Yanda on 26/12/26.
 //
-//  Iklan sinematik Fonibar (1920×1080, 30 fps, 34 detik), dipotong mengikuti musik 120 BPM
+//  Iklan sinematik Fonibar (1920×1080, 30 fps, 44 detik), dipotong mengikuti musik 120 BPM
 //  dari Marketing/AdMusic.swift. Hasil: Marketing/Fonibar-iklan-sinematik.mp4.
 
 import AppKit
@@ -15,7 +15,7 @@ import Testing
 
 private let size = CGSize(width: 1920, height: 1080)
 private let fps = 30
-private let total = 34.0
+private let total = 44.0
 private let orange = Color(red: 1, green: 0.6, blue: 0.22)
 /// Warna merek Fonibar.
 private let brand = Color(red: 0.04, green: 0.52, blue: 1)
@@ -62,7 +62,7 @@ private struct Frame: View {
     }
 
     private var flash: Double {
-        for hit in [8.0, 26.0, 30.0] where t >= hit && t < hit + 0.25 { return 0.55 * (1 - (t - hit) / 0.25) }
+        for hit in [8.0, 32.0, 36.0] where t >= hit && t < hit + 0.25 { return 0.55 * (1 - (t - hit) / 0.25) }
         return 0
     }
 
@@ -72,14 +72,14 @@ private struct Frame: View {
         case ..<6: HeroMac(t: t - 2)
         case ..<7: KineticLine(t: t - 6, text: "Sekarang,", size: 150, fadeOut: 2)
         case ..<8: KineticLine(t: t - 7, text: "ia bekerja.", size: 190, gradient: [brandLight, brand], fadeOut: 2)
-        case ..<10: Hero(t: t - 8, global: t, word: "Fokus.", caption: "Timer, tugas, dan target harian.", colors: [orange, pink]) { FocusCard(t: t - 8) }
-        case ..<12: Hero(t: t - 10, global: t, word: "Musik.", caption: "Animasi yang ikut berdetak.", colors: [pink, violet]) { MusicCard(t: t) }
-        case ..<14: Hero(t: t - 12, global: t, word: "Build.", caption: "Tahu hasilnya tanpa melirik Xcode.", colors: [mint, sky]) { BuildCard(t: t - 12) }
-        case ..<18: Hero(t: t - 14, global: t, word: "Clipboard.", caption: "JSON jadi Swift Codable, sekali klik.", colors: [sky, violet]) { ClipboardCard(t: t - 14) }
-        case ..<20: Hero(t: t - 18, global: t, word: "Shalat.", caption: "Tepat waktu, sesuai Kemenag.", colors: [Color(red: 1, green: 0.55, blue: 0.4), violet]) { PrayerCard() }
-        case ..<26: quickCut
-        case ..<30: Everything(t: t - 26)
-        default: Outro(t: t - 30)
+        case ..<11: Hero(t: t - 8, global: t, word: "Fokus.", caption: "Timer, tugas, dan target harian.", colors: [orange, pink], camera: .fromLeft) { FocusCard(t: t - 8) }
+        case ..<14: Hero(t: t - 11, global: t, word: "Musik.", caption: "Animasi yang ikut berdetak.", colors: [pink, violet], camera: .fromRight) { MusicCard(t: t) }
+        case ..<17: Hero(t: t - 14, global: t, word: "Build.", caption: "Tahu hasilnya tanpa melirik Xcode.", colors: [mint, sky], camera: .fromBelow) { BuildCard(t: t - 14 - Hero<EmptyView>.open) }
+        case ..<22: Hero(t: t - 17, global: t, word: "Clipboard.", caption: "JSON jadi Swift Codable, sekali klik.", colors: [sky, violet], camera: .fromAbove) { ClipboardCard(t: t - 17 - Hero<EmptyView>.open) }
+        case ..<26: Hero(t: t - 22, global: t, word: "Shalat.", caption: "Tepat waktu, sesuai Kemenag.", colors: [Color(red: 1, green: 0.55, blue: 0.4), violet], camera: .orbit) { PrayerCard() }
+        case ..<32: quickCut
+        case ..<36: Everything(t: t - 32)
+        default: Outro(t: t - 36)
         }
     }
 
@@ -93,9 +93,9 @@ private struct Frame: View {
     ]
 
     private var quickCut: some View {
-        let index = min(5, Int(t - 20))
+        let index = min(5, Int(t - 26))
         let cut = Self.cuts[index]
-        return FlashCut(t: t - 20 - Double(index), word: cut.0, detail: cut.1, symbol: cut.2, colors: cut.3, inverted: index % 2 == 1)
+        return FlashCut(t: t - 26 - Double(index), word: cut.0, detail: cut.1, symbol: cut.2, colors: cut.3, inverted: index % 2 == 1)
     }
 }
 
@@ -246,37 +246,130 @@ private struct NotchPanel<Content: View>: View {
     }
 }
 
+/// Sudut awal kamera; berputar ke depan lalu tetap bergeser pelan.
+private struct Camera {
+    var pitch: Double = 0
+    var yaw: Double = 0
+    var roll: Double = 0
+    var slide: CGSize = .zero
+    var drift: Double = 0
+
+    static let fromLeft = Camera(yaw: 26, slide: CGSize(width: -220, height: 0), drift: -2.5)
+    static let fromRight = Camera(yaw: -26, slide: CGSize(width: 220, height: 0), drift: 2.5)
+    static let fromBelow = Camera(pitch: -22, slide: CGSize(width: 0, height: 120), drift: 2)
+    static let fromAbove = Camera(pitch: 20, roll: -4, slide: CGSize(width: 0, height: -90), drift: -2)
+    static let orbit = Camera(pitch: 10, yaw: -22, roll: 3, slide: CGSize(width: 180, height: 40), drift: 3)
+}
+
+/// Panel keluar dari notch: melebar dari ukuran notch, lalu turun ke ukuran penuh.
+private struct NotchDrop: ViewModifier {
+    let t: Double
+    var startWidth: Double = 0.36
+
+    func body(content: Content) -> some View {
+        let wide = p(t, 0, 0.5, easeOutBack)
+        let tall = p(t, 0.2, 0.85, easeInOut)
+        content
+            .opacity(p(t, 0.25, 0.6))
+            .offset(y: -90 * (1 - tall))
+            .mask(alignment: .top) {
+                GeometryReader { geo in
+                    UnevenRoundedRectangle(bottomLeadingRadius: 46, bottomTrailingRadius: 46, style: .continuous)
+                        .frame(width: geo.size.width * (startWidth + (1 - startWidth) * wide), height: max(30, geo.size.height * tall + 90))
+                        .frame(maxWidth: .infinity)
+                        .offset(y: -90)
+                }
+            }
+    }
+}
+
+/// Menu bar macOS generik di tepi atas layar.
+private struct MenuBarStrip: View {
+    var body: some View {
+        HStack(spacing: 22) {
+            Image(systemName: "square.grid.2x2.fill")
+            Text("Kode").fontWeight(.bold)
+            Text("Berkas")
+            Text("Edit")
+            Text("Tampilan")
+            Spacer()
+            Image(systemName: "wifi")
+            Image(systemName: "battery.75percent")
+            Text("Sab 27 Des  09.41")
+        }
+        .font(.system(size: 15, weight: .medium))
+        .foregroundStyle(.white.opacity(0.92))
+        .padding(.horizontal, 22)
+        .frame(height: 30)
+        .background(.black.opacity(0.18))
+    }
+}
+
 private struct Hero<Card: View>: View {
     let t: Double
     let global: Double
     let word: String
     let caption: String
     let colors: [Color]
+    var camera = Camera()
     @ViewBuilder let card: Card
 
+    /// Detik notch mulai membuka; sebelumnya notch hanya menyala.
+    static var open: Double { 0.8 }
+
     var body: some View {
-        let text = p(t, 0.05, 0.45, easeOutBack)
+        let text = p(t, Self.open + 0.75, Self.open + 1.3, easeOut)
+        let settle = p(t, 0, 2.2, easeInOut)
+        let rest = 1 - settle
+        let drift = camera.drift * (t / 3)
+        let glow = p(t, 0.15, 0.6) * (1 - p(t, Self.open + 0.2, Self.open + 0.7)) * (0.75 + 0.25 * sin(t * 9))
         ZStack {
             RadialGradient(colors: [colors[0].opacity(0.32), colors[1].opacity(0.12), .black], center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: 1100)
-            VStack(spacing: 54) {
-                card
-                    .scaleEffect(1.04 + 0.03 * (t / 2) - 0.04 * p(t, 0, 0.35))
-                    .shadow(color: colors[0].opacity(0.35 + 0.15 * pulse(global)), radius: 70)
-                VStack(spacing: 14) {
-                    Text(word)
-                        .font(.system(size: 168, weight: .bold))
-                        .tracking(-6)
-                        .foregroundStyle(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
-                        .scaleEffect(0.9 + 0.1 * text)
-                    Text(caption)
-                        .font(.system(size: 36, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .opacity(p(t, 0.3, 0.7))
+
+            // Close-up bagian atas MacBook; panel turun dari notch di layarnya.
+            MacBook(notchWidth: 200, notchGlow: glow) {
+                ZStack(alignment: .top) {
+                    MenuBarStrip()
+                    card
+                        .modifier(NotchDrop(t: t - Self.open))
+                        .scaleEffect((0.62 + 0.015 * (t / 3)), anchor: .top)
+                        .shadow(color: colors[0].opacity(0.45 + 0.2 * pulse(global)), radius: 50)
                 }
-                .opacity(clamp(text))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .offset(y: -10)
+            .scaleEffect(1.3, anchor: .top)
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .offset(y: 120)
+            .offset(x: camera.slide.width * rest, y: camera.slide.height * rest)
+            .scaleEffect(1 + 0.1 * rest + 0.012 * (t / 3))
+            .rotation3DEffect(.degrees(camera.yaw * rest + drift), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+            .rotation3DEffect(.degrees(camera.pitch * rest + 0.4 * drift), axis: (x: 1, y: 0, z: 0), perspective: 0.55)
+            .rotationEffect(.degrees(camera.roll * rest))
+            .mask(
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.62), .init(color: .clear, location: 0.84)],
+                               startPoint: .top, endPoint: .bottom)
+            )
+
+            VStack(spacing: 14) {
+                Text(word)
+                    .font(.system(size: 168, weight: .bold))
+                    .tracking(-6)
+                    .foregroundStyle(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+                    .shadow(color: .black.opacity(0.7), radius: 30)
+                    .scaleEffect(0.94 + 0.06 * text)
+                    .offset(y: 24 * (1 - text))
+                Text(caption)
+                    .font(.system(size: 36, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .opacity(p(t, Self.open + 1.0, Self.open + 1.5))
+            }
+            .opacity(clamp(text))
+            .offset(x: -0.35 * camera.slide.width * rest)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 80)
         }
+        .frame(width: size.width, height: size.height)
+        .clipped()
     }
 }
 
@@ -696,7 +789,7 @@ private struct Everything: View {
     }
 }
 
-// MARK: - Penutup (30–34 dtk)
+// MARK: - Penutup (36–44 dtk)
 
 private struct Outro: View {
     let t: Double
@@ -710,7 +803,7 @@ private struct Outro: View {
                 if let icon = Self.icon {
                     Image(nsImage: icon)
                         .resizable()
-                        .frame(width: 230, height: 230)
+                        .frame(width: 200, height: 200)
                         .shadow(color: brand.opacity(0.6), radius: 60)
                         .scaleEffect(0.6 + 0.4 * pop)
                         .opacity(clamp(pop * 1.5))
@@ -729,11 +822,104 @@ private struct Outro: View {
                 Text("Untuk macOS")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.45))
-                    .padding(.top, 40)
+                    .padding(.top, 28)
                     .opacity(p(t, 1.6, 2.1))
+                RepoLink(t: t - 2.2, tint: brandLight)
+                    .padding(.top, 54)
+                    .opacity(t < 2.2 ? 0 : 1)
             }
         }
-        .overlay(Color.black.opacity(p(t, 3.2, 4.0, easeInOut)))
+        .overlay(Color.black.opacity(p(t, 7.2, 8.0, easeInOut)))
+    }
+}
+
+// MARK: - Link GitHub
+
+/// Kapsul alamat repo: diketik, diklik kursor, lalu berkilau.
+private struct RepoLink: View {
+    let t: Double
+    var tint: Color
+    var scale: CGFloat = 1
+    static let url = "github.com/Abdullah2812-alt/FoniBar"
+
+    private static func c(_ x: Double) -> Double { min(max(x, 0), 1) }
+    private static func out(_ x: Double) -> Double { 1 - pow(1 - c(x), 3) }
+    private static func back(_ x: Double) -> Double {
+        let v = c(x), s = 1.70158
+        return 1 + (s + 1) * pow(v - 1, 3) + s * pow(v - 1, 2)
+    }
+
+    var body: some View {
+        let appear = Self.back(t / 0.5)
+        let typed = Int((Double(Self.url.count) * Self.c((t - 0.35) / 1.2)).rounded())
+        let cursorOn = t < 1.6 || (t < 2.5 && Int(t * 2.6) % 2 == 0)
+        let pointerIn = Self.out((t - 1.7) / 0.7)
+        let click = t - 2.5
+        let pressing = click > 0 && click < 0.25
+        let ripple = Self.c(click / 0.7)
+        let lit = Self.out(click / 0.4)
+        let pointerOut = Self.c((t - 3.4) / 0.4)
+        let sweep = Self.c((t - 3.0) / 0.9)
+        let caption = Self.out((t - 2.9) / 0.5)
+
+        VStack(spacing: 20) {
+            ZStack {
+                HStack(spacing: 18) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(tint)
+                    ZStack(alignment: .leading) {
+                        Text(Self.url).opacity(0)
+                        HStack(spacing: 2) {
+                            Text(String(Self.url.prefix(typed)))
+                            Rectangle().fill(tint).frame(width: 3, height: 38).opacity(cursorOn ? 1 : 0)
+                        }
+                    }
+                    .font(.system(size: 34, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .opacity(lit)
+                }
+                .padding(.horizontal, 36)
+                .frame(height: 86)
+                .background(Capsule().fill(tint.opacity(0.10 + 0.16 * lit)))
+                .overlay(Capsule().strokeBorder(tint.opacity(0.35 + 0.5 * lit), lineWidth: 2))
+                .overlay(
+                    GeometryReader { geo in
+                        LinearGradient(colors: [.clear, .white.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: 180)
+                            .offset(x: -180 + (geo.size.width + 180) * sweep)
+                    }
+                    .clipShape(Capsule())
+                    .opacity(sweep > 0 && sweep < 1 ? 1 : 0)
+                )
+                .background(
+                    Capsule()
+                        .stroke(tint.opacity(0.7 * (1 - ripple)), lineWidth: 3)
+                        .scaleEffect(1 + 0.22 * ripple)
+                        .opacity(click > 0 ? 1 : 0)
+                )
+                .shadow(color: tint.opacity(0.55 * lit), radius: 34)
+                .scaleEffect(pressing ? 1 - 0.05 * sin(click / 0.25 * .pi) : 1)
+
+                Image(systemName: "cursorarrow")
+                    .font(.system(size: 46))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 6)
+                    .scaleEffect(pressing ? 0.88 : 1)
+                    .offset(x: 250 + 240 * (1 - pointerIn), y: 36 + 170 * (1 - pointerIn))
+                    .opacity(pointerIn * (1 - pointerOut))
+            }
+            Text("Gratis · Open source · Unduh di GitHub")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .opacity(caption)
+                .offset(y: 10 * (1 - caption))
+        }
+        .scaleEffect((0.85 + 0.15 * appear) * scale)
+        .opacity(Self.c(t / 0.3))
     }
 }
 

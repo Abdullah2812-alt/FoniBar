@@ -1,4 +1,4 @@
-// AdMusic.swift — musik orisinal untuk iklan Fonibar (120 BPM, 34 detik).
+// AdMusic.swift — musik orisinal untuk iklan Fonibar (120 BPM, 44 detik).
 // Disintesis sepenuhnya lewat kode: bebas hak cipta.
 //
 // Kompilasi & jalankan:
@@ -7,7 +7,7 @@
 import Foundation
 
 let sampleRate = 48_000.0
-let duration = 34.0
+let duration = 44.0
 let count = Int(sampleRate * duration)
 let beat = 0.5          // 120 BPM
 let bar = 2.0
@@ -32,16 +32,16 @@ var rng = SystemRandomNumberGenerator()
 func noise() -> Double { Double.random(in: -1...1, using: &rng) }
 
 // MARK: Pad — saw lembut (aditif), crossfade antar bar.
-// Bar 15 (detik 30) = penutup: satu chord panjang sampai akhir.
-for barIndex in 0..<16 {
+// Bar 18 (detik 36) = penutup: satu chord panjang sampai akhir.
+for barIndex in 0..<19 {
     let start = Double(barIndex) * bar
     let chord = chords[barIndex % 4]
-    let level: Double = barIndex < 4 ? 0.10 + 0.02 * Double(barIndex) : (barIndex >= 15 ? 0.20 : 0.15)
-    let end = barIndex == 15 ? duration : start + bar + 0.6
+    let level: Double = barIndex < 4 ? 0.10 + 0.02 * Double(barIndex) : (barIndex >= 18 ? 0.20 : 0.15)
+    let end = barIndex == 18 ? duration : start + bar + 0.6
     for i in index(start)..<index(end) {
         let t = Double(i) / sampleRate - start
         let attack = min(1, t / 0.35)
-        let release = barIndex == 15 ? max(0, 1 - max(0, t - 1.5) / 2.5) : max(0, min(1, (bar + 0.6 - t) / 0.6))
+        let release = barIndex == 18 ? max(0, 1 - max(0, t - 1.5) / (duration - start - 2)) : max(0, min(1, (bar + 0.6 - t) / 0.6))
         var s = 0.0
         for note in chord {
             for detune in [-0.004, 0.0, 0.0045] {
@@ -59,7 +59,7 @@ for barIndex in 0..<16 {
 let arpPattern = [0, 1, 2, 1, 2, 0, 1, 2]
 var step = 0
 var tStep = 4.0
-while tStep < 30 {
+while tStep < 36 {
     let barIndex = Int(tStep / bar)
     let note = chords[barIndex % 4][arpPattern[step % 8]] * 2
     let level = tStep < 8 ? 0.07 : 0.09
@@ -105,20 +105,20 @@ func hat(at start: Double, level: Double = 0.07) {
 }
 
 var b = 8.0
-while b < 26 - 0.01 {
+while b < 32 - 0.01 {
     kick(at: b)
     let inBar = (b - 8).truncatingRemainder(dividingBy: bar)
     if abs(inBar - 0.5) < 0.01 || abs(inBar - 1.5) < 0.01 { clap(at: b) }
-    if b >= 20 { hat(at: b + beat / 2) }
+    if b >= 26 { hat(at: b + beat / 2) }
     b += beat
 }
-// Breakdown 26–30: hanya hat ringan.
-b = 26
-while b < 30 { hat(at: b + beat / 2, level: 0.045); b += beat }
+// Breakdown 32–36: hanya hat ringan.
+b = 32
+while b < 36 { hat(at: b + beat / 2, level: 0.045); b += beat }
 
-// MARK: Bass — 1/8 nada dasar, 8–26.
+// MARK: Bass — 1/8 nada dasar, 8–32.
 b = 8
-while b < 26 {
+while b < 32 {
     let root = roots[Int(b / bar) % 4] / 2
     for i in index(b)..<index(b + beat / 2) {
         let t = Double(i) / sampleRate - b
@@ -163,17 +163,17 @@ func whoosh(at center: Double) {
 }
 
 riser(from: 6, to: 8)
-riser(from: 24.5, to: 26)
+riser(from: 30.5, to: 32)
 impact(at: 8)
-impact(at: 26, level: 0.6)
-impact(at: 30)
+impact(at: 32, level: 0.6)
+impact(at: 36)
 // Transisi adegan Clipboard (daftar → kode) dan potongan cepat.
-whoosh(at: 15.8)
-for cut in stride(from: 21.0, through: 25.0, by: 1.0) { whoosh(at: cut) }
+whoosh(at: 19.6)
+for cut in stride(from: 27.0, through: 31.0, by: 1.0) { whoosh(at: cut) }
 
 // MARK: Sidechain & reverb.
 func duck(_ t: Double) -> Double {
-    guard t >= 8, t < 26 else { return 1 }
+    guard t >= 8, t < 32 else { return 1 }
     let since = (t - 8).truncatingRemainder(dividingBy: beat)
     return 1 - 0.6 * exp(-since / 0.12)
 }
