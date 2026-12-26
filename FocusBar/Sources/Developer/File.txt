@@ -1,0 +1,1 @@
+#0	0x00000001954f4dd8 in +[NSApplication _crashOnException:] ()

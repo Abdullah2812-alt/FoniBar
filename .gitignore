@@ -1,0 +1,12 @@
+*.xcodeproj
+*.xcworkspace
+Derived/
+build/
+.DS_Store
+xcuserdata/
+dist/
+
+# Hasil render iklan (besar); kode render-nya tetap di Marketing/
+Marketing/*.mp4
+Marketing/*.wav
+Marketing/FocusBar-lama/

@@ -1,0 +1,856 @@
+//
+//  ZZAdVideoReels.swift
+//  FocusBar
+//
+//  Created by Yanda on 26/12/26.
+//
+//  Versi vertikal 9:16 (1080×1920) untuk Reels/TikTok → Marketing/Fonibar-iklan-reels.mp4.
+//  Jalankan: xcodebuild test … '-only-testing:FocusBarTests/ZZAdVideoReels'
+
+import AppKit
+import AVFoundation
+import SwiftUI
+import Testing
+@testable import FocusBar
+
+private let videoSize = CGSize(width: 1080, height: 1920)
+/// "Layar Mac" di dalam video: mulai di bawah zona atas Reels, sedikit menjorok dari tepi.
+private let screenTop: CGFloat = 230
+private let screenInset: CGFloat = 20
+private let screenSize = CGSize(width: 1080 - 2 * 20, height: 1920 - 230)
+/// Jarak teks dari bawah layar, di atas area username/caption Reels.
+private let bottomSafe: CGFloat = 600
+private let fps = 30
+private let notchScale: CGFloat = 1.63
+private let collapsed = CGSize(width: 300, height: 52)
+private let expanded = CGSize(width: 540 * notchScale, height: 196 * notchScale)
+private let adTint = Color(red: 0.3, green: 0.64, blue: 1)  // biru Fonibar
+private let teal = Color(red: 0.36, green: 0.78, blue: 0.62)
+
+// MARK: - Waktu
+
+private func ease(_ x: Double) -> Double {
+    let c = min(max(x, 0), 1)
+    return c < 0.5 ? 4 * c * c * c : 1 - pow(-2 * c + 2, 3) / 2
+}
+
+/// 0 → 1 di antara detik a dan b.
+private func p(_ t: Double, _ a: Double, _ b: Double) -> Double { ease((t - a) / (b - a)) }
+private func lerp(_ a: CGFloat, _ b: CGFloat, _ x: Double) -> CGFloat { a + (b - a) * CGFloat(x) }
+private func lerp(_ a: CGSize, _ b: CGSize, _ x: Double) -> CGSize {
+    CGSize(width: lerp(a.width, b.width, x), height: lerp(a.height, b.height, x))
+}
+
+private enum Ad {
+    static let lengths: [Double] = [4, 5, 4.5, 5, 5.5, 5, 4.5, 4.5]
+    static var duration: Double { lengths.reduce(0, +) }
+    static let fade = 0.35
+
+    static func scene(at t: Double) -> (index: Int, local: Double) {
+        var start = 0.0
+        for (index, length) in lengths.enumerated() {
+            if t < start + length || index == lengths.count - 1 { return (index, t - start) }
+            start += length
+        }
+        return (0, t)
+    }
+
+    @MainActor @ViewBuilder
+    static func view(_ index: Int, _ t: Double, timer: FocusTimer) -> some View {
+        switch index {
+        case 0: IntroScene(t: t)
+        case 1: FocusScene(t: t)
+        case 2: MusicScene(t: t)
+        case 3: DevScene(t: t)
+        case 4: ClipboardScene(t: t)
+        case 5: PrayerScene(t: t).environment(timer)
+        case 6: CaptureScene(t: t)
+        default: OutroScene(t: t)
+        }
+    }
+}
+
+// MARK: - Bingkai
+
+private struct AdFrame: View {
+    let t: Double
+    let timer: FocusTimer
+
+    var body: some View {
+        let (index, local) = Ad.scene(at: t)
+        ZStack(alignment: .top) {
+            Wallpaper(t: t).opacity(0.45)
+            Color.black.opacity(0.35)
+            ZStack(alignment: .top) {
+                Wallpaper(t: t)
+                MenuBarStrip()
+                if index > 0, local < Ad.fade {
+                    Ad.view(index - 1, Ad.lengths[index - 1] + local, timer: timer)
+                        .opacity(1 - local / Ad.fade)
+                }
+                Ad.view(index, local, timer: timer)
+                    .opacity(index > 0 ? min(1, local / Ad.fade) : 1)
+            }
+            .frame(width: screenSize.width, height: screenSize.height)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 44, topTrailingRadius: 44, style: .continuous))
+            .overlay(UnevenRoundedRectangle(topLeadingRadius: 44, topTrailingRadius: 44, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 2))
+            .padding(.top, screenTop)
+        }
+        .frame(width: videoSize.width, height: videoSize.height)
+        .clipped()
+        .environment(\.colorScheme, .dark)
+        .foregroundStyle(.white)
+    }
+}
+
+private struct Wallpaper: View {
+    let t: Double
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.04, green: 0.04, blue: 0.1)
+            Circle().fill(Color(red: 0.42, green: 0.22, blue: 0.85))
+                .frame(width: 1200).blur(radius: 220)
+                .offset(x: -300 + 60 * sin(t * 0.3), y: 560)
+            Circle().fill(Color(red: 0.1, green: 0.45, blue: 0.85))
+                .frame(width: 1000).blur(radius: 220)
+                .offset(x: 320, y: -260 + 50 * cos(t * 0.25))
+            Circle().fill(Color(red: 0.95, green: 0.45, blue: 0.3).opacity(0.55))
+                .frame(width: 700).blur(radius: 200)
+                .offset(x: 160 + 40 * sin(t * 0.4), y: 900)
+        }
+    }
+}
+
+private struct MenuBarStrip: View {
+    var body: some View {
+        HStack(spacing: 30) {
+            Image(systemName: "circle.grid.2x2.fill").font(.system(size: 18))
+            Text("Kode").fontWeight(.bold)
+            Spacer()
+            Image(systemName: "wifi")
+            Text("15.02")
+        }
+        .font(.system(size: 19, weight: .medium))
+        .padding(.horizontal, 48)
+        .frame(height: 38)
+        .background(.black.opacity(0.25))
+    }
+}
+
+/// Notch hitam yang menempel di tepi atas layar.
+private struct AdNotch<Content: View>: View {
+    let size: CGSize
+    var glow: Double = 0
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: min(34, size.height / 2), bottomTrailingRadius: min(34, size.height / 2), style: .continuous))
+            .shadow(color: adTint.opacity(glow * 0.8), radius: 40)
+            .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
+    }
+}
+
+private struct Caption: View {
+    let title: String
+    let subtitle: String
+    let t: Double
+    var delay = 0.5
+
+    var body: some View {
+        let x = p(t, delay, delay + 0.6)
+        VStack(spacing: 18) {
+            Text(title)
+                .font(.system(size: 66, weight: .bold, design: .rounded))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 940)
+            Text(subtitle)
+                .font(.system(size: 34, weight: .medium))
+                .foregroundStyle(.white.opacity(0.72))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 880)
+        }
+        .opacity(x)
+        .offset(y: 30 * (1 - x))
+    }
+}
+
+/// Susunan umum: notch di atas, teks di bawah tengah.
+private struct SceneLayout<Notch: View>: View {
+    let title: String
+    let subtitle: String
+    let t: Double
+    @ViewBuilder let notch: Notch
+
+    var body: some View {
+        VStack(spacing: 0) {
+            notch
+            Spacer()
+            Caption(title: title, subtitle: subtitle, t: t)
+            Spacer().frame(height: bottomSafe)
+        }
+        .frame(width: screenSize.width, height: screenSize.height)
+    }
+}
+
+private struct Pill: View {
+    let title: String
+    var symbol: String?
+    var fill: Color = .white.opacity(0.14)
+    var label: Color = .white
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let symbol { Image(systemName: symbol) }
+            Text(title)
+        }
+        .font(.system(size: 22, weight: .semibold))
+        .padding(.horizontal, 20)
+        .frame(height: 46)
+        .background(fill, in: Capsule())
+        .foregroundStyle(label)
+    }
+}
+
+// MARK: - Adegan
+
+private struct IntroScene: View {
+    let t: Double
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AdNotch(size: collapsed, glow: p(t, 2.4, 3.0) * (0.6 + 0.4 * sin(t * 6))) { Color.clear }
+            Spacer()
+            VStack(spacing: 10) {
+                Text("Notch di Mac-mu")
+                    .opacity(p(t, 0.3, 0.9))
+                Text("selama ini cuma diam.")
+                    .foregroundStyle(.white.opacity(0.55))
+                    .opacity(p(t, 1.0, 1.6))
+                Text("Saatnya dia bekerja.")
+                    .foregroundStyle(LinearGradient(colors: [adTint, Color(red: 1, green: 0.35, blue: 0.5)], startPoint: .leading, endPoint: .trailing))
+                    .opacity(p(t, 2.3, 2.9))
+                    .scaleEffect(0.9 + 0.1 * p(t, 2.3, 2.9))
+            }
+            .font(.system(size: 78, weight: .bold, design: .rounded))
+            Spacer()
+        }
+    }
+}
+
+private struct FocusScene: View {
+    let t: Double
+
+    var body: some View {
+        let grow = p(t, 0.1, 0.8)
+        let seconds = 18 * 60 + 24 - Int(t)
+        SceneLayout(title: "Fokus tanpa pindah app.",
+                    subtitle: "Timer Pomodoro, tugas, dan target harian, langsung di notch.", t: t) {
+            AdNotch(size: lerp(collapsed, expanded, grow)) {
+                HStack(spacing: 46) {
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.1), lineWidth: 14)
+                        Circle()
+                            .trim(from: 0, to: 0.26 + t * 0.004)
+                            .stroke(LinearGradient(colors: [adTint, Color(red: 1, green: 0.35, blue: 0.4)], startPoint: .top, endPoint: .bottom),
+                                    style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        VStack(spacing: 2) {
+                            Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
+                                .font(.system(size: 54, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                            Text("FOKUS")
+                                .font(.system(size: 17, weight: .bold))
+                                .tracking(3)
+                                .foregroundStyle(adTint)
+                        }
+                    }
+                    .frame(width: 190, height: 190)
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        Label("Sedang dikerjakan", systemImage: "scope")
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.55))
+                        Text("Refactor alur login")
+                            .font(.system(size: 42, weight: .bold))
+                        HStack(spacing: 12) {
+                            Pill(title: "Sesi 3 dari 4", symbol: "flame.fill")
+                            Pill(title: "feature/login", symbol: "arrow.triangle.branch")
+                        }
+                        HStack(spacing: 12) {
+                            Pill(title: "Jeda", symbol: "pause.fill", fill: adTint, label: .black)
+                            Pill(title: "Selesai")
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 56)
+                .padding(.top, 44)
+                .opacity(p(t, 0.5, 1.0))
+            }
+        }
+    }
+}
+
+private struct Bars: View {
+    let t: Double
+    var count = 5
+    var height: CGFloat = 30
+    var width: CGFloat = 5
+
+    var body: some View {
+        HStack(alignment: .center, spacing: width * 0.8) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule()
+                    .fill(LinearGradient(colors: [Color(red: 1, green: 0.4, blue: 0.6), adTint], startPoint: .top, endPoint: .bottom))
+                    .frame(width: width, height: height * (0.25 + 0.75 * abs(sin(t * (3.1 + Double(i) * 0.7) + Double(i) * 0.9))))
+            }
+        }
+        .frame(height: height)
+    }
+}
+
+private struct AlbumArt: View {
+    let size: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.18, style: .continuous)
+            .fill(LinearGradient(colors: [Color(red: 1, green: 0.4, blue: 0.55), Color(red: 0.45, green: 0.25, blue: 0.9)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .frame(width: size, height: size)
+            .overlay(Image(systemName: "music.note").font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white.opacity(0.9)))
+    }
+}
+
+private struct MusicScene: View {
+    let t: Double
+
+    var body: some View {
+        let wings = p(t, 0.0, 0.5)
+        let open = p(t, 1.7, 2.4)
+        let wide = CGSize(width: 620, height: 52)
+        let size = open > 0 ? lerp(wide, CGSize(width: expanded.width, height: 270), open) : lerp(collapsed, wide, wings)
+        SceneLayout(title: "Musikmu ikut bergoyang.",
+                    subtitle: "Deteksi Spotify, Apple Music, dan YouTube, dengan animasi yang bisa dipilih.", t: t) {
+            AdNotch(size: size) {
+                ZStack {
+                    HStack {
+                        AlbumArt(size: 34)
+                        Spacer()
+                        Bars(t: t)
+                    }
+                    .padding(.horizontal, 18)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 9)
+                    .opacity(wings * (1 - open))
+
+                    HStack(spacing: 34) {
+                        AlbumArt(size: 160)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("Sedang diputar", systemImage: "dot.radiowaves.left.and.right")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.3, green: 0.85, blue: 0.5))
+                            Text("Senja di Ibu Kota")
+                                .font(.system(size: 40, weight: .bold))
+                                .lineLimit(1)
+                                .fixedSize()
+                            Text("Artis favoritmu")
+                                .font(.system(size: 24))
+                                .foregroundStyle(.white.opacity(0.6))
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(.white.opacity(0.15))
+                                Capsule().fill(.white).frame(width: 330 * (0.35 + t * 0.02))
+                            }
+                            .frame(width: 330, height: 6)
+                            HStack(spacing: 40) {
+                                Image(systemName: "backward.fill")
+                                Image(systemName: "pause.fill")
+                                Image(systemName: "forward.fill")
+                            }
+                            .font(.system(size: 28))
+                        }
+                        Spacer(minLength: 0)
+                        Bars(t: t, count: 7, height: 120, width: 12)
+                    }
+                    .padding(.horizontal, 50)
+                    .padding(.top, 30)
+                    .opacity(p(t, 2.1, 2.6))
+                }
+            }
+        }
+    }
+}
+
+private struct DevCard: View {
+    let symbol: String
+    let title: String
+    let value: String
+    let detail: String
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(color)
+            Text(value)
+                .font(.system(size: 30, weight: .bold))
+                .lineLimit(1)
+            Text(detail)
+                .font(.system(size: 19))
+                .foregroundStyle(.white.opacity(0.6))
+        }
+        .padding(20)
+        .frame(width: 245, alignment: .leading)
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+private struct DevScene: View {
+    let t: Double
+
+    var body: some View {
+        let grow = p(t, 0.1, 0.7)
+        SceneLayout(title: "Dibuat untuk developer.",
+                    subtitle: "Build, simulator, git, provisioning profile, dan port. Semua terpantau.", t: t) {
+            AdNotch(size: lerp(collapsed, CGSize(width: expanded.width, height: 340), grow)) {
+                VStack(alignment: .leading, spacing: 22) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 36))
+                            .foregroundStyle(.green)
+                            .scaleEffect(0.6 + 0.4 * p(t, 0.5, 0.9))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Build berhasil").font(.system(size: 34, weight: .bold))
+                            Text("Fonibar · Debug · 0 peringatan")
+                                .font(.system(size: 20))
+                                .foregroundStyle(.white.opacity(0.6))
+                        }
+                        Spacer()
+                        Text("42 dtk")
+                            .font(.system(size: 26, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                    HStack(spacing: 18) {
+                        let cards: [(String, String, String, String, Color)] = [
+                            ("arrow.triangle.branch", "Git", "main ↑2", "3 file berubah", adTint),
+                            ("iphone", "Simulator", "iPhone 17 Pro", "Menyala · iOS 27", Color(red: 0.35, green: 0.6, blue: 1)),
+                            ("network", "Port", "5173", "node · vite", teal),
+                        ]
+                        ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
+                            let x = p(t, 0.7 + Double(index) * 0.25, 1.2 + Double(index) * 0.25)
+                            DevCard(symbol: card.0, title: card.1, value: card.2, detail: card.3, color: card.4)
+                                .opacity(x)
+                                .offset(y: 24 * (1 - x))
+                        }
+                    }
+                }
+                .padding(.horizontal, 50)
+                .padding(.top, 50)
+                .opacity(p(t, 0.4, 0.8))
+            }
+        }
+    }
+}
+
+/// Riwayat clipboard: JSON → menu "Ubah lalu salin" → struct Codable (dibuat generator asli Fonibar).
+private struct ClipboardScene: View {
+    let t: Double
+    private static let json = #"{"id": 42, "username": "yanda", "is_verified": true, "avatar_url": "https://cdn.app/a.png"}"#
+    private static let code = DevTransform.jsonToSwift.apply(to: json) ?? ""
+    private static let menu = Array(DevTransform.available(for: json).prefix(3))
+
+    var body: some View {
+        let grow = p(t, 0.1, 0.7)
+        let toCode = p(t, 2.5, 3.0)
+        let size = lerp(collapsed, CGSize(width: expanded.width, height: lerp(330, 500, toCode)), grow)
+        SceneLayout(title: "Dari JSON jadi Codable.",
+                    subtitle: "Riwayat clipboard dengan alat developer: JSON ke Swift, decode JWT, Base64, dan lainnya.", t: t) {
+            AdNotch(size: size) {
+                ZStack(alignment: .topLeading) {
+                    // Tampilan kode lebih tinggi dari notch awal; baru dimasukkan saat notch membesar.
+                    if toCode < 1 {
+                        clipboardList
+                            .opacity(p(t, 0.4, 0.8) * (1 - toCode))
+                    }
+                    if toCode > 0 {
+                        codeView
+                            .opacity(toCode)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        }
+    }
+
+    private var clipboardList: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 26) {
+                Text("Fokus").foregroundStyle(.white.opacity(0.45))
+                Text("Tray").foregroundStyle(.white.opacity(0.45))
+                Text("Clipboard").fontWeight(.bold)
+                    .padding(.horizontal, 14).frame(height: 34)
+                    .background(.white.opacity(0.14), in: Capsule())
+            }
+            .font(.system(size: 21, weight: .medium))
+            .padding(.bottom, 6)
+
+            ZStack(alignment: .topTrailing) {
+                VStack(spacing: 8) {
+                    clipRow(symbol: "curlybraces", text: Self.json, highlighted: t > 0.9)
+                    clipRow(symbol: "link", text: "https://github.com/yanda/focusbar", highlighted: false)
+                    clipRow(symbol: nil, text: "#FF9F40", highlighted: false)
+                }
+                contextMenu
+                    .offset(x: -10, y: 20)
+                    .opacity(p(t, 1.1, 1.4))
+                    .scaleEffect(0.95 + 0.05 * p(t, 1.1, 1.4), anchor: .topTrailing)
+            }
+        }
+        .padding(.horizontal, 40)
+        .padding(.top, 56)
+    }
+
+    private func clipRow(symbol: String?, text: String, highlighted: Bool) -> some View {
+        HStack(spacing: 14) {
+            Group {
+                if let symbol {
+                    Image(systemName: symbol).foregroundStyle(adTint)
+                } else {
+                    RoundedRectangle(cornerRadius: 6).fill(Color(red: 1, green: 0.62, blue: 0.25)).frame(width: 24, height: 24)
+                }
+            }
+            .frame(width: 30)
+            Text(text)
+                .font(.system(size: 20, design: .monospaced))
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 22))
+        .padding(.horizontal, 16)
+        .frame(height: 52)
+        .background(.white.opacity(highlighted ? 0.13 : 0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var contextMenu: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Ubah lalu salin")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.5))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+            ForEach(Self.menu) { item in
+                let selected = item == .jsonToSwift && t > 1.8
+                HStack(spacing: 12) {
+                    Image(systemName: item.symbol).frame(width: 24)
+                    Text(item.title)
+                    Spacer(minLength: 0)
+                }
+                .font(.system(size: 20, weight: selected ? .semibold : .regular))
+                .padding(.horizontal, 14)
+                .frame(height: 40)
+                .background(selected ? Color(red: 0.25, green: 0.45, blue: 0.95) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            }
+        }
+        .padding(8)
+        .frame(width: 330)
+        .background(Color(white: 0.17), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(.white.opacity(0.12)))
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 10)
+    }
+
+    private var codeView: some View {
+        let lines = Self.code.components(separatedBy: "\n")
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Text("Disalin sebagai Swift Codable")
+                Spacer()
+                Image(systemName: "swift").foregroundStyle(adTint)
+            }
+            .font(.system(size: 22, weight: .semibold))
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    Text(Self.highlight(line))
+                        .font(.system(size: 21, design: .monospaced))
+                        .opacity(p(t, 2.7 + Double(index) * 0.07, 2.9 + Double(index) * 0.07))
+                }
+            }
+        }
+        .padding(.horizontal, 46)
+        .padding(.top, 52)
+    }
+
+    /// Pewarnaan sintaks sederhana ala Xcode (mode gelap).
+    static func highlight(_ line: String) -> AttributedString {
+        let keywords: Set<String> = ["struct", "let", "enum", "case", "var"]
+        let types: Set<String> = ["Codable", "String", "Int", "Bool", "Double", "CodingKey", "Response"]
+        var result = AttributedString()
+        var token = ""
+        var inString = false
+        func flush() {
+            guard !token.isEmpty else { return }
+            var part = AttributedString(token)
+            if inString {
+                part.foregroundColor = Color(red: 0.99, green: 0.42, blue: 0.36)
+            } else if keywords.contains(token) {
+                part.foregroundColor = Color(red: 0.99, green: 0.37, blue: 0.64)
+            } else if types.contains(token) {
+                part.foregroundColor = Color(red: 0.36, green: 0.85, blue: 1)
+            } else {
+                part.foregroundColor = .white
+            }
+            result += part
+            token = ""
+        }
+        for character in line {
+            if character == "\"" {
+                if inString { token.append(character); flush(); inString = false }
+                else { flush(); inString = true; token.append(character) }
+            } else if !inString, !(character.isLetter || character.isNumber || character == "_") {
+                flush()
+                var part = AttributedString(String(character))
+                part.foregroundColor = .white.opacity(0.8)
+                result += part
+            } else {
+                token.append(character)
+            }
+        }
+        flush()
+        return result
+    }
+}
+
+private struct PrayerScene: View {
+    let t: Double
+    private let model = NotchModel()
+
+    var body: some View {
+        let grow = p(t, 0.1, 0.7)
+        let alert = PrayerAlert(time: PrayerTime(name: .maghrib, date: .now + 10 * 60), arrived: false)
+        SceneLayout(title: "Tak lewatkan waktu shalat.",
+                    subtitle: "Jadwal sesuai Kemenag (selisih maks. 1 menit), dan sesi fokus dijeda otomatis.", t: t) {
+            AdNotch(size: lerp(collapsed, expanded, grow)) {
+                PrayerAlertContent(model: model, alert: alert, style: .sky)
+                    .frame(width: 540, height: 196)
+                    .scaleEffect(notchScale)
+                    .frame(width: expanded.width, height: expanded.height)
+                    .opacity(p(t, 0.4, 0.8))
+            }
+        }
+    }
+}
+
+private struct CaptureScene: View {
+    let t: Double
+    private let command = "port 3000"
+
+    var body: some View {
+        let shown = max(0, min(command.count, Int((t - 0.7) / 0.11)))
+        let typed = String(command.prefix(shown))
+        let done = shown == command.count
+        let appear = p(t, 0.0, 0.45)
+        let cursorVisible = Int(t * 2.5) % 2 == 0
+        VStack(spacing: 0) {
+            AdNotch(size: collapsed) { Color.clear }
+            Spacer().frame(height: 260)
+
+            HStack(spacing: 12) {
+                Text("Tekan").foregroundStyle(.white.opacity(0.6))
+                Text(HotKeyCombo.default.display)
+                    .font(.system(size: 24, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 14).frame(height: 40)
+                    .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                Text("di mana saja").foregroundStyle(.white.opacity(0.6))
+            }
+            .font(.system(size: 24, weight: .medium))
+            .opacity(appear)
+            .padding(.bottom, 22)
+
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 18) {
+                    Image(systemName: typed.hasPrefix("port") ? "network" : "sparkle")
+                        .font(.system(size: 30, weight: .medium))
+                        .foregroundStyle(typed.hasPrefix("port") ? teal : adTint)
+                        .frame(width: 40)
+                    HStack(spacing: 0) {
+                        Text(typed.isEmpty ? "Ketik tugas atau perintah…" : typed)
+                            .foregroundStyle(typed.isEmpty ? Color.white.opacity(0.35) : Color.white)
+                        Text(cursorVisible && !done ? "|" : " ")
+                            .foregroundStyle(adTint)
+                    }
+                    .font(.system(size: 38, weight: .medium))
+                    Spacer()
+                }
+                .padding(.horizontal, 30)
+                .frame(height: 96)
+
+                Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
+
+                ForEach([("network", "port 3000", "Buka localhost:port di browser"),
+                         ("timer", "fokus 25", "Mulai sesi fokus"),
+                         ("folder", "proj focusbar", "Buka project")], id: \.1) { row in
+                    HStack(spacing: 18) {
+                        Image(systemName: row.0).frame(width: 40).foregroundStyle(.white.opacity(0.6))
+                        Text(row.1).font(.system(size: 26, weight: .semibold, design: .monospaced))
+                        Text(row.2).foregroundStyle(.white.opacity(0.5))
+                        Spacer()
+                    }
+                    .font(.system(size: 24))
+                    .padding(.horizontal, 30)
+                    .frame(height: 58)
+                    .background(row.1 == "port 3000" && typed.hasPrefix("p") ? Color.white.opacity(0.07) : Color.clear)
+                }
+
+                Text(done ? "Enter: buka localhost:3000 (node · vite)" : "Enter untuk simpan · Esc untuk tutup")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(done ? teal : Color.white.opacity(0.45))
+                    .padding(.horizontal, 30)
+                    .frame(height: 64)
+            }
+            .frame(width: 960)
+            .background(Color(white: 0.1).opacity(0.95), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(.white.opacity(0.12)))
+            .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
+            .scaleEffect(0.94 + 0.06 * appear)
+            .opacity(appear)
+
+            Spacer()
+            Caption(title: "Satu hotkey, banyak perintah.",
+                    subtitle: "Catat tugas, mulai fokus, buka project, atau localhost. Cukup ketik.", t: t, delay: 1.6)
+            Spacer().frame(height: bottomSafe)
+        }
+        .frame(width: screenSize.width, height: screenSize.height)
+    }
+}
+
+private struct OutroScene: View {
+    let t: Double
+    private static let icon = NSImage(contentsOfFile: "/Users/yanda/Documents/App Mac/FocusBar/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
+
+    var body: some View {
+        let x = p(t, 0.1, 0.8)
+        VStack(spacing: 0) {
+            AdNotch(size: collapsed, glow: 0.5 * p(t, 0.5, 1.2)) { Color.clear }
+            Spacer()
+            if let icon = Self.icon {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 250, height: 250)
+                    .shadow(color: adTint.opacity(0.5), radius: 50)
+                    .scaleEffect(0.7 + 0.3 * x)
+                    .opacity(x)
+            }
+            Text("Fonibar")
+                .font(.system(size: 120, weight: .bold, design: .rounded))
+                .padding(.top, 30)
+                .opacity(p(t, 0.5, 1.1))
+            Text("Produktif, langsung dari notch.")
+                .font(.system(size: 40, weight: .medium))
+                .foregroundStyle(.white.opacity(0.75))
+                .opacity(p(t, 0.9, 1.5))
+            HStack(spacing: 14) {
+                ForEach(["timer", "music.note", "hammer", "moon.stars", "command"], id: \.self) { symbol in
+                    Image(systemName: symbol)
+                        .font(.system(size: 26))
+                        .frame(width: 64, height: 64)
+                        .background(.white.opacity(0.1), in: Circle())
+                }
+            }
+            .padding(.top, 40)
+            .opacity(p(t, 1.4, 2.0))
+            Text("Untuk macOS")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.5))
+                .padding(.top, 34)
+                .opacity(p(t, 1.8, 2.4))
+            Spacer()
+            Spacer().frame(height: bottomSafe - 150)
+        }
+        .frame(width: screenSize.width, height: screenSize.height)
+        // Akhir video memudar ke hitam.
+        .overlay(Color.black.opacity(p(t, 3.8, 4.5)))
+    }
+}
+
+// MARK: - Render
+
+@MainActor @Suite struct ZZAdVideoReels {
+    static let output = URL(fileURLWithPath: "/Users/yanda/Documents/App Mac/Marketing/Fonibar-iklan-reels.mp4")
+    static let stills = "/private/tmp/claude-501/s/007097442492/scratchpad/adreels"
+
+    @Test func render() async throws {
+        try? FileManager.default.removeItem(at: Self.output)
+        try FileManager.default.createDirectory(at: Self.output.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(atPath: Self.stills, withIntermediateDirectories: true)
+
+        let writer = try AVAssetWriter(outputURL: Self.output, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: Int(videoSize.width),
+            AVVideoHeightKey: Int(videoSize.height),
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: 14_000_000,
+                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+            ],
+        ])
+        input.expectsMediaDataInRealTime = false
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: Int(videoSize.width),
+            kCVPixelBufferHeightKey as String: Int(videoSize.height),
+        ])
+        writer.add(input)
+        #expect(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+
+        // Timer tersendiri (tanpa callback) supaya tombol "Jeda fokus" tampil; tidak menyentuh data.
+        let timer = FocusTimer()
+        timer.start()
+        defer { timer.reset() }
+
+        let total = Int(Ad.duration * Double(fps))
+        var starts: [Int] = []
+        var acc = 0.0
+        for length in Ad.lengths { starts.append(Int((acc + length * 0.6) * Double(fps))); acc += length }
+
+        for frame in 0..<total {
+            let renderer = ImageRenderer(content: AdFrame(t: Double(frame) / Double(fps), timer: timer))
+            renderer.scale = 1
+            renderer.proposedSize = ProposedViewSize(videoSize)
+            let image = try #require(renderer.cgImage)
+            while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(5)) }
+            let pool = try #require(adaptor.pixelBufferPool)
+            let buffer = try #require(Self.pixelBuffer(from: image, pool: pool))
+            adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(fps)))
+
+            if starts.contains(frame) {
+                let rep = NSBitmapImageRep(cgImage: image)
+                try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(Self.stills)/frame-\(frame).png"))
+            }
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        #expect(writer.status == .completed, "\(String(describing: writer.error))")
+    }
+
+    static func pixelBuffer(from image: CGImage, pool: CVPixelBufferPool) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
+        guard let buffer else { return nil }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let context = CGContext(
+            data: CVPixelBufferGetBaseAddress(buffer),
+            width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        ) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return buffer
+    }
+}
