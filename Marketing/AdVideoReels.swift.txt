@@ -42,7 +42,7 @@ private func lerp(_ a: CGSize, _ b: CGSize, _ x: Double) -> CGSize {
 }
 
 private enum Ad {
-    static let lengths: [Double] = [4, 5, 4.5, 5, 5.5, 5, 4.5, 4.5]
+    static let lengths: [Double] = [4, 5, 4.5, 5, 5.5, 5, 4.5, 7.5]
     static var duration: Double { lengths.reduce(0, +) }
     static let fade = 0.35
 
@@ -739,7 +739,7 @@ private struct OutroScene: View {
             if let icon = Self.icon {
                 Image(nsImage: icon)
                     .resizable()
-                    .frame(width: 250, height: 250)
+                    .frame(width: 210, height: 210)
                     .shadow(color: adTint.opacity(0.5), radius: 50)
                     .scaleEffect(0.7 + 0.3 * x)
                     .opacity(x)
@@ -765,14 +765,107 @@ private struct OutroScene: View {
             Text("Untuk macOS")
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.5))
-                .padding(.top, 34)
+                .padding(.top, 24)
                 .opacity(p(t, 1.8, 2.4))
+            RepoLink(t: t - 2.2, tint: adTint, scale: 0.92)
+                .padding(.top, 44)
+                .opacity(t < 2.2 ? 0 : 1)
             Spacer()
             Spacer().frame(height: bottomSafe - 150)
         }
         .frame(width: screenSize.width, height: screenSize.height)
         // Akhir video memudar ke hitam.
-        .overlay(Color.black.opacity(p(t, 3.8, 4.5)))
+        .overlay(Color.black.opacity(p(t, 6.8, 7.5)))
+    }
+}
+
+// MARK: - Link GitHub
+
+/// Kapsul alamat repo: diketik, diklik kursor, lalu berkilau.
+private struct RepoLink: View {
+    let t: Double
+    var tint: Color
+    var scale: CGFloat = 1
+    static let url = "github.com/Abdullah2812-alt/FoniBar"
+
+    private static func c(_ x: Double) -> Double { min(max(x, 0), 1) }
+    private static func out(_ x: Double) -> Double { 1 - pow(1 - c(x), 3) }
+    private static func back(_ x: Double) -> Double {
+        let v = c(x), s = 1.70158
+        return 1 + (s + 1) * pow(v - 1, 3) + s * pow(v - 1, 2)
+    }
+
+    var body: some View {
+        let appear = Self.back(t / 0.5)
+        let typed = Int((Double(Self.url.count) * Self.c((t - 0.35) / 1.2)).rounded())
+        let cursorOn = t < 1.6 || (t < 2.5 && Int(t * 2.6) % 2 == 0)
+        let pointerIn = Self.out((t - 1.7) / 0.7)
+        let click = t - 2.5
+        let pressing = click > 0 && click < 0.25
+        let ripple = Self.c(click / 0.7)
+        let lit = Self.out(click / 0.4)
+        let pointerOut = Self.c((t - 3.4) / 0.4)
+        let sweep = Self.c((t - 3.0) / 0.9)
+        let caption = Self.out((t - 2.9) / 0.5)
+
+        VStack(spacing: 20) {
+            ZStack {
+                HStack(spacing: 18) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(tint)
+                    ZStack(alignment: .leading) {
+                        Text(Self.url).opacity(0)
+                        HStack(spacing: 2) {
+                            Text(String(Self.url.prefix(typed)))
+                            Rectangle().fill(tint).frame(width: 3, height: 38).opacity(cursorOn ? 1 : 0)
+                        }
+                    }
+                    .font(.system(size: 34, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .opacity(lit)
+                }
+                .padding(.horizontal, 36)
+                .frame(height: 86)
+                .background(Capsule().fill(tint.opacity(0.10 + 0.16 * lit)))
+                .overlay(Capsule().strokeBorder(tint.opacity(0.35 + 0.5 * lit), lineWidth: 2))
+                .overlay(
+                    GeometryReader { geo in
+                        LinearGradient(colors: [.clear, .white.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: 180)
+                            .offset(x: -180 + (geo.size.width + 180) * sweep)
+                    }
+                    .clipShape(Capsule())
+                    .opacity(sweep > 0 && sweep < 1 ? 1 : 0)
+                )
+                .background(
+                    Capsule()
+                        .stroke(tint.opacity(0.7 * (1 - ripple)), lineWidth: 3)
+                        .scaleEffect(1 + 0.22 * ripple)
+                        .opacity(click > 0 ? 1 : 0)
+                )
+                .shadow(color: tint.opacity(0.55 * lit), radius: 34)
+                .scaleEffect(pressing ? 1 - 0.05 * sin(click / 0.25 * .pi) : 1)
+
+                Image(systemName: "cursorarrow")
+                    .font(.system(size: 46))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 6)
+                    .scaleEffect(pressing ? 0.88 : 1)
+                    .offset(x: 250 + 240 * (1 - pointerIn), y: 36 + 170 * (1 - pointerIn))
+                    .opacity(pointerIn * (1 - pointerOut))
+            }
+            Text("Gratis · Open source · Unduh di GitHub")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .opacity(caption)
+                .offset(y: 10 * (1 - caption))
+        }
+        .scaleEffect((0.85 + 0.15 * appear) * scale)
+        .opacity(Self.c(t / 0.3))
     }
 }
 

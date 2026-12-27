@@ -15,8 +15,8 @@ final class NotchController {
     private var screen: NSScreen?
     private var monitors: [Any] = []
     private var screenObserver: NSObjectProtocol?
-    private var expandTask: Task<Void, Never>?
-    private var collapseTask: Task<Void, Never>?
+    private let expand = DelayedAction()
+    private let collapse = DelayedAction()
     private var alertTask: Task<Void, Never>?
 
     /// Notch sedang tampil di layar (fisik atau virtual) dan fiturnya aktif.
@@ -160,7 +160,7 @@ final class NotchController {
 
         if model.isExpanded {
             if rect(for: NotchModel.expandedSize).insetBy(dx: -16, dy: -16).contains(mouse) {
-                collapseTask?.cancel()
+                collapse.cancel()
             } else if !model.isEditing && model.alert == nil {
                 scheduleCollapse()
             }
@@ -169,7 +169,7 @@ final class NotchController {
             if rect(for: model.collapsedSize(isLive: isLive)).insetBy(dx: -6, dy: -2).contains(mouse) {
                 scheduleExpand(showTray: isDragging && Self.isDraggingFiles)
             } else {
-                expandTask?.cancel()
+                expand.cancel()
             }
         }
     }
@@ -193,27 +193,20 @@ final class NotchController {
 
     private func scheduleExpand(showTray: Bool = false) {
         if showTray { model.tab = .tray }
-        guard expandTask == nil else { return }
-        expandTask = Task { [weak self] in
-            // Jeda kecil supaya tidak terbuka saat kursor cuma lewat.
-            try? await Task.sleep(for: .milliseconds(120))
-            guard let self, !Task.isCancelled else { return }
-            self.expandTask = nil
-            self.setExpanded(true)
+        // Jeda kecil supaya tidak terbuka saat kursor cuma lewat.
+        expand.schedule(after: .milliseconds(120)) { [weak self] in
+            self?.setExpanded(true)
         }
     }
 
     private func scheduleCollapse() {
-        guard collapseTask == nil else { return }
-        collapseTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(250))
+        collapse.schedule(after: .milliseconds(250)) { [weak self] in
             // Jangan tutup selama tombol mouse masih ditekan,
             // misalnya saat file sedang di-drag keluar dari tray.
             while NSEvent.pressedMouseButtons & 1 != 0, !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(150))
             }
             guard let self, !Task.isCancelled else { return }
-            self.collapseTask = nil
             if self.rect(for: NotchModel.expandedSize).contains(NSEvent.mouseLocation) { return }
             self.setExpanded(false)
         }
@@ -233,10 +226,8 @@ final class NotchController {
     }
 
     private func setExpanded(_ expanded: Bool) {
-        expandTask?.cancel()
-        expandTask = nil
-        collapseTask?.cancel()
-        collapseTask = nil
+        expand.cancel()
+        collapse.cancel()
         guard let panel, model.isExpanded != expanded else { return }
 
         model.isExpanded = expanded
