@@ -38,6 +38,7 @@ final class AppServices {
     let prayer = PrayerService()
     let ports = PortMonitor()
     let snippets = SnippetLibrary()
+    let updates = UpdateChecker()
 
     func perform(_ action: AwakeAction) {
         switch action {
@@ -132,6 +133,18 @@ final class AppServices {
         widgetSync.start()
         nowPlaying.start()
         clipboard.start()
+        updates.onAvailable = { [weak self] release in self?.updateAvailable(release) }
+        updates.start()
+    }
+
+    // MARK: - Pembaruan
+
+    private func updateAvailable(_ release: ReleaseInfo) {
+        if notch.isActive {
+            notch.present(.update(release))
+        } else {
+            Notifier.updateAvailable(version: release.version)
+        }
     }
 
     // MARK: - Cadangan

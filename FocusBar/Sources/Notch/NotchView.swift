@@ -56,6 +56,8 @@ struct NotchView: View {
                     BuildAlertContent(model: model, build: build)
                 case .prayer(let prayer):
                     PrayerAlertContent(model: model, alert: prayer)
+                case .update(let release):
+                    UpdateAlertContent(model: model, release: release)
                 }
             }
             .transition(.scaled(0.92, anchor: .top, reduced: reduceMotion))

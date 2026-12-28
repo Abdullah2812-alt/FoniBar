@@ -55,6 +55,10 @@ enum Notifier {
         Task { try? await UNUserNotificationCenter.current().add(request) }
     }
 
+    static func updateAvailable(version: String) {
+        post(title: "Fonibar \(version) tersedia", body: "Buka Pengaturan → Umum untuk mengunduh versi terbaru.")
+    }
+
     private static func post(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title

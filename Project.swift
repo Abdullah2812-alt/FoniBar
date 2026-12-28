@@ -32,8 +32,8 @@ let project = Project(
         // Sama seperti template Xcode terbaru: semua kode default di MainActor.
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
-        "MARKETING_VERSION": "0.1.1",
-        "CURRENT_PROJECT_VERSION": "2",
+        "MARKETING_VERSION": "0.1.2",
+        "CURRENT_PROJECT_VERSION": "3",
     ]),
     targets: [
         .target(
