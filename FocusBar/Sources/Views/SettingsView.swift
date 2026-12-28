@@ -96,6 +96,8 @@ private struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
 
+            UpdateSettingsSection()
+
             Section {
                 Toggle("Tampilkan ikon di menu bar", isOn: Binding(
                     get: { showMenuBarIcon || !MenuBarIconPolicy.canHide(notchEnabled: showNotch) },

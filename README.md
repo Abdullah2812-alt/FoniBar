@@ -65,6 +65,7 @@ Tidak punya notch? Fonibar menggambar notch virtual di menu bar monitor eksterna
 - **Widget, Shortcuts, Siri, dan Focus Filter.**
 - **Statistik dan Weekly Review** dengan heatmap jam fokus.
 - **Cadangan otomatis** harian, ekspor JSON/CSV.
+- **Pemberitahuan versi baru** langsung di notch, dengan tombol unduh.
 - **Aksesibilitas:** label VoiceOver dan dukungan Kurangi gerakan.
 
 ### Perintah Quick Capture
@@ -132,7 +133,7 @@ scripts/release.sh
 
 - **Tanpa server dan tanpa analitik.** Semua data (sesi, tugas, snippet) disimpan lokal di Mac-mu.
 - **Clipboard hanya di memori**, hilang saat app ditutup. Isi dari pengelola sandi tidak direkam.
-- **Internet hanya dipakai untuk mencari lokasi shalat** lewat MapKit. Jadwalnya sendiri dihitung offline.
+- **Internet hanya dipakai untuk dua hal:** mencari lokasi shalat lewat MapKit (jadwalnya sendiri dihitung offline), dan mengecek versi baru di halaman rilis GitHub sehari sekali. Pengecekan pembaruan bisa dimatikan di Pengaturan → Umum.
 - **Semua izin opsional** (Kalender, Automation, Accessibility) dan hanya diminta saat fiturnya kamu nyalakan.
 
 ## Struktur project

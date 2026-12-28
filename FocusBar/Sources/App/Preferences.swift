@@ -13,6 +13,8 @@ enum Preferences {
     static let autoStartNextKey = "autoStartNext"
     static let showNotchKey = "showNotch"
     static let showMenuBarIconKey = "showMenuBarIcon"
+    static let checkForUpdatesKey = "checkForUpdates"
+    static let skippedUpdateVersionKey = "skippedUpdateVersion"
     static let guardEnabledKey = "guardEnabled"
     static let blockedAppsKey = "blockedApps"
     static let blockedSitesKey = "blockedSites"
@@ -55,6 +57,7 @@ enum Preferences {
             autoStartNextKey: false,
             showNotchKey: true,
             showMenuBarIconKey: true,
+            checkForUpdatesKey: true,
             guardEnabledKey: true,
             blockedAppsKey: [String](),
             blockedSitesKey: [String](),
@@ -94,6 +97,11 @@ enum Preferences {
     static var autoStartNext: Bool { UserDefaults.standard.bool(forKey: autoStartNextKey) }
     static var showNotch: Bool { UserDefaults.standard.bool(forKey: showNotchKey) }
     static var showMenuBarIcon: Bool { UserDefaults.standard.bool(forKey: showMenuBarIconKey) }
+    static var checkForUpdates: Bool { UserDefaults.standard.bool(forKey: checkForUpdatesKey) }
+    static var skippedUpdateVersion: String? {
+        get { UserDefaults.standard.string(forKey: skippedUpdateVersionKey) }
+        set { UserDefaults.standard.set(newValue, forKey: skippedUpdateVersionKey) }
+    }
     static var guardEnabled: Bool { UserDefaults.standard.bool(forKey: guardEnabledKey) }
     static var dailyGoalMinutes: Int { max(1, UserDefaults.standard.integer(forKey: dailyGoalMinutesKey)) }
 

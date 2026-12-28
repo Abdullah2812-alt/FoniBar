@@ -15,6 +15,7 @@ enum NotchAlert: Equatable {
     case welcomeBack(away: TimeInterval)
     case build(BuildEvent)
     case prayer(PrayerAlert)
+    case update(ReleaseInfo)
 
     var duration: Duration {
         switch self {
@@ -23,6 +24,7 @@ enum NotchAlert: Equatable {
         case .welcomeBack: .seconds(45)
         case .build(let build): build.status == .failed ? .seconds(15) : .seconds(8)
         case .prayer(let prayer): prayer.arrived ? .seconds(60) : .seconds(20)
+        case .update: .seconds(20)
         }
     }
 }
