@@ -142,3 +142,14 @@ struct MediaColorTests {
         #expect(!MediaColor.isPreset("#123456"))
     }
 }
+
+@Suite struct NowPlayingConfirmDelayTests {
+    @Test("Suara singkat dari browser tanpa tab media tidak langsung tampil")
+    func browserNeedsMediaTabOrLongSound() {
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", hasMediaTab: false) >= 8)
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", hasMediaTab: true) < 1)
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.google.Chrome", hasMediaTab: false) >= 8)
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.spotify.client", hasMediaTab: false) < 1)
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Music", hasMediaTab: false) < 1)
+    }
+}
