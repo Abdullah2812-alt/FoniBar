@@ -117,6 +117,12 @@ nonisolated enum NowPlayingParser {
         return candidates.min { rank($0) < rank($1) || (rank($0) == rank($1) && $0 < $1) }
     }
 
+    /// Berapa lama suara harus terus terdengar sebelum notch menampilkannya. Browser tanpa
+    /// tab media yang dikenali (iklan, bunyi situs, AudioContext diam) butuh jauh lebih lama.
+    static func confirmDelay(bundleID: String, hasMediaTab: Bool) -> TimeInterval {
+        browsers.contains(bundleID) && !hasMediaTab ? 8 : 0.9
+    }
+
     private static func rank(_ bundleID: String) -> Int {
         switch bundleID {
         case "com.apple.Music", "com.spotify.client": 0

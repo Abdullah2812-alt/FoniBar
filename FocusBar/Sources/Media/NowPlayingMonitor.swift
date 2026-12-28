@@ -28,8 +28,9 @@ final class NowPlayingMonitor {
     @ObservationIgnored private var tracks: [String: TrackInfo] = [:]
     @ObservationIgnored private var browserTab: [String: (title: String, site: MediaSite)] = [:]
     @ObservationIgnored private var lastTabFetch: [String: Date] = [:]
-    /// Suara harus terdengar di dua pengecekan berturut-turut sebelum tampil (abaikan bunyi notifikasi).
+    /// App yang baru bersuara harus lolos `NowPlayingParser.confirmDelay` sebelum tampil.
     @ObservationIgnored private var candidate: String?
+    @ObservationIgnored private var candidateSince = Date.distantPast
     @ObservationIgnored private var lastHeard = Date.distantPast
     @ObservationIgnored private var poller: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -116,9 +117,16 @@ final class NowPlayingMonitor {
             return
         }
 
-        guard candidate == bundleID || current?.bundleID == bundleID else {
-            candidate = bundleID
-            return
+        if current?.bundleID != bundleID {
+            if candidate != bundleID {
+                candidate = bundleID
+                candidateSince = now
+            }
+            if NowPlayingParser.browsers.contains(bundleID) {
+                await refreshBrowserTab(bundleID: bundleID, now: now)
+            }
+            let delay = NowPlayingParser.confirmDelay(bundleID: bundleID, hasMediaTab: browserTab[bundleID] != nil)
+            guard now.timeIntervalSince(candidateSince) >= delay else { return }
         }
         lastHeard = now
 
