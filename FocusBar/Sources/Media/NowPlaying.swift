@@ -24,13 +24,11 @@ nonisolated struct NowPlaying: Equatable, Sendable {
     var appName: String
     var title: String?
     var artist: String?
-    /// Situs media yang dikenali di tab browser (YouTube, SoundCloud, ...).
     var site: MediaSite?
     var isPlaying: Bool
 
     var source: Source { Source(bundleID: bundleID) }
 
-    /// Baris kedua di notch: artis, nama situs, atau nama app.
     var subtitle: String {
         if let artist, !artist.isEmpty { return artist }
         if let site { return site.name }
@@ -52,7 +50,6 @@ nonisolated enum MediaSite: String, Equatable, Sendable, CaseIterable {
         }
     }
 
-    /// Akhiran yang ditambahkan situs ke judul tab.
     var titleSuffixes: [String] {
         switch self {
         case .youtube: [" - YouTube"]
@@ -72,7 +69,6 @@ nonisolated enum MediaSite: String, Equatable, Sendable, CaseIterable {
         if matches("music.youtube.com") {
             self = .youtubeMusic
         } else if matches("youtube.com") || host == "youtu.be" {
-            // Halaman beranda/pencarian YouTube tidak memutar apa-apa.
             guard path.hasPrefix("/watch") || path.hasPrefix("/shorts") || path.hasPrefix("/live") || host == "youtu.be" else { return nil }
             self = .youtube
         } else if matches("open.spotify.com") {
@@ -99,8 +95,6 @@ nonisolated struct TrackInfo: Equatable, Sendable {
 nonisolated enum NowPlayingParser {
     static let browsers: Set<String> = Set(BrowserBridge.supported.keys).union(["org.mozilla.firefox"])
 
-    /// App selain browser yang dianggap pemutar media. App lain (Slack, Zoom, Xcode)
-    /// sering bersuara singkat dan tidak perlu tampil di notch.
     static let mediaApps: Set<String> = [
         "com.apple.Music", "com.spotify.client", "com.apple.podcasts", "com.apple.TV",
         "com.apple.QuickTimePlayerX", "org.videolan.vlc", "com.colliderli.iina",
@@ -111,16 +105,24 @@ nonisolated enum NowPlayingParser {
         mediaApps.contains(bundleID) || browsers.contains(bundleID)
     }
 
-    /// Urutan prioritas kalau beberapa app bersuara bersamaan: app musik dulu, lalu browser.
     static func preferred(_ bundleIDs: Set<String>) -> String? {
         let candidates = bundleIDs.filter(isMediaSource)
         return candidates.min { rank($0) < rank($1) || (rank($0) == rank($1) && $0 < $1) }
     }
 
-    /// Berapa lama suara harus terus terdengar sebelum notch menampilkannya. Browser tanpa
-    /// tab media yang dikenali (iklan, bunyi situs, AudioContext diam) butuh jauh lebih lama.
-    static func confirmDelay(bundleID: String, hasMediaTab: Bool) -> TimeInterval {
-        browsers.contains(bundleID) && !hasMediaTab ? 8 : 0.9
+    enum TabKnowledge: Sendable {
+        case media
+        case noMedia
+        case unknown
+    }
+
+    static func confirmDelay(bundleID: String, tab: TabKnowledge) -> TimeInterval? {
+        guard browsers.contains(bundleID) else { return 0.9 }
+        switch tab {
+        case .media: return 0.9
+        case .noMedia: return nil
+        case .unknown: return 30
+        }
     }
 
     private static func rank(_ bundleID: String) -> Int {
@@ -131,8 +133,6 @@ nonisolated enum NowPlayingParser {
         }
     }
 
-    /// userInfo dari `com.apple.Music.playerInfo` dan `com.spotify.client.PlaybackStateChanged`
-    /// memakai kunci yang sama.
     static func track(from info: [AnyHashable: Any]) -> TrackInfo? {
         guard let state = info["Player State"] as? String else { return nil }
         let title = (info["Name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
@@ -148,7 +148,6 @@ nonisolated enum NowPlayingParser {
         return nil
     }
 
-    /// "(3) ▶ Lofi beats - YouTube" → "Lofi beats".
     static func cleanTitle(_ raw: String, site: MediaSite) -> String {
         var title = raw.trimmingCharacters(in: .whitespaces)
         // Jumlah notifikasi YouTube di depan judul.
