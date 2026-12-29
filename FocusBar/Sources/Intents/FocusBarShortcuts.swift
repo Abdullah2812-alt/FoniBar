@@ -7,7 +7,6 @@
 
 import AppIntents
 
-/// Muncul otomatis di Spotlight, Siri, dan Shortcuts. Setiap frasa wajib memuat \(.applicationName).
 nonisolated struct FocusBarShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

@@ -144,12 +144,64 @@ struct MediaColorTests {
 }
 
 @Suite struct NowPlayingConfirmDelayTests {
-    @Test("Suara singkat dari browser tanpa tab media tidak langsung tampil")
-    func browserNeedsMediaTabOrLongSound() {
-        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", hasMediaTab: false) >= 8)
-        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", hasMediaTab: true) < 1)
-        #expect(NowPlayingParser.confirmDelay(bundleID: "com.google.Chrome", hasMediaTab: false) >= 8)
-        #expect(NowPlayingParser.confirmDelay(bundleID: "com.spotify.client", hasMediaTab: false) < 1)
-        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Music", hasMediaTab: false) < 1)
+    @Test("Notifikasi WhatsApp Web tidak memunculkan notch musik")
+    func browserNeedsMediaTab() throws {
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", tab: .noMedia) == nil)
+        #expect(NowPlayingParser.confirmDelay(bundleID: "com.google.Chrome", tab: .noMedia) == nil)
+        #expect(try #require(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", tab: .media)) < 1)
+    }
+
+    @Test("Tanpa izin baca tab, browser harus bersuara lebih lama dari sisa audio WebKit")
+    func browserWithoutPermission() throws {
+        #expect(try #require(NowPlayingParser.confirmDelay(bundleID: "com.apple.Safari", tab: .unknown)) > 15.5)
+    }
+
+    @Test("App musik tetap langsung tampil")
+    func mediaApps() throws {
+        for id in ["com.spotify.client", "com.apple.Music", "org.videolan.vlc"] {
+            #expect(try #require(NowPlayingParser.confirmDelay(bundleID: id, tab: .unknown)) < 1)
+        }
+    }
+}
+
+@MainActor @Suite struct NowPlayingHideTests {
+    private let vlc = "org.videolan.vlc"
+    private let browser = "org.mozilla.firefox"
+
+    private func monitor(running: Set<String>) -> NowPlayingMonitor {
+        let monitor = NowPlayingMonitor()
+        monitor.isRunning = { running.contains($0) }
+        return monitor
+    }
+
+    @Test("Pause tetap menyembunyikan notch walau browser masih bersisa suara",
+          .enabled(if: UserDefaults.standard.object(forKey: "showNowPlaying") as? Bool ?? true))
+    func pauseWhileBrowserLingers() async {
+        let monitor = monitor(running: [vlc, browser])
+        let start = Date()
+        await monitor.update(playing: [vlc], now: start)
+        await monitor.update(playing: [vlc], now: start + 1)
+        #expect(monitor.current?.bundleID == vlc)
+
+        for second in 2...6 {
+            await monitor.update(playing: [browser], now: start + Double(second))
+        }
+        #expect(monitor.current == nil)
+    }
+
+    @Test("Menutup app pemutar langsung menyembunyikan notch",
+          .enabled(if: UserDefaults.standard.object(forKey: "showNowPlaying") as? Bool ?? true))
+    func closingApp() async {
+        var running: Set<String> = [vlc]
+        let monitor = NowPlayingMonitor()
+        monitor.isRunning = { running.contains($0) }
+        let start = Date()
+        await monitor.update(playing: [vlc], now: start)
+        await monitor.update(playing: [vlc], now: start + 1)
+        #expect(monitor.current?.bundleID == vlc)
+
+        running = []
+        await monitor.update(playing: [], now: start + 1.5)
+        #expect(monitor.current == nil)
     }
 }
