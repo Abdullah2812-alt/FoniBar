@@ -64,3 +64,27 @@ struct ClipboardTests {
         #expect(ClipClassifier.preview(long).count == 121)
     }
 }
+
+@MainActor @Suite struct ClipboardRemoveTests {
+    private func item(_ text: String) -> ClipItem {
+        ClipItem(text: text, kind: .text, date: .now, sourceBundleID: nil)
+    }
+
+    @Test("Menghapus satu item tidak menyentuh item lain")
+    func removeOne() {
+        let items = ["satu", "dua", "tiga"].map(item)
+        let history = ClipboardHistory(items: items)
+        history.remove(items[1])
+        #expect(history.items.map(\.text) == ["satu", "tiga"])
+    }
+
+    @Test("Item yang dinaikkan lewat salin ulang tetap bisa dihapus sendiri")
+    func removeAfterReinsert() {
+        let items = ["satu", "dua"].map(item)
+        var moved = items[1]
+        moved.date = .now
+        let history = ClipboardHistory(items: ClipClassifier.inserting(moved, into: items, limit: 30))
+        history.remove(moved)
+        #expect(history.items.map(\.text) == ["satu"])
+    }
+}

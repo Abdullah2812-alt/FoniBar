@@ -15,7 +15,6 @@ struct FocusBarApp: App {
     private let services = AppServices.shared
     @AppStorage(Preferences.showMenuBarIconKey) private var showMenuBarIcon = true
     @AppStorage(Preferences.showNotchKey) private var showNotch = true
-    /// Ikon selalu tampil sampai labelnya sempat muncul sekali (lihat MenuBarLabel).
     @State private var bridgeReady = false
 
     var body: some Scene {
@@ -28,7 +27,6 @@ struct FocusBarApp: App {
                 .modelContainer(services.container)
         } label: {
             MenuBarLabel(timer: services.timer) {
-                // Ditunda sebentar supaya label sempat terpasang sebelum ikon disembunyikan.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(300))
                     bridgeReady = true

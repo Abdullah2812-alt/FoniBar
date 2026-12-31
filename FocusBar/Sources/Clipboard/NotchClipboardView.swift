@@ -35,17 +35,9 @@ struct NotchClipboardView: View {
                             .font(.caption.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
-                        Button {
+                        ClearAllButton(count: history.items.count) {
                             withAnimation(Motion.animation()) { history.clear() }
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: 12, weight: .semibold))
-                                .frame(width: 28, height: 28)
-                                .background(.white.opacity(0.1), in: Circle())
                         }
-                        .buttonStyle(.plain)
-                        .help("Hapus semua riwayat")
-                        .accessibilityLabel("Hapus semua riwayat, \(history.items.count) item")
                     }
                 }
             }
@@ -64,6 +56,42 @@ struct NotchClipboardView: View {
     }
 }
 
+/// Hapus semua butuh dua klik: klik pertama mengubah tombol jadi merah "Hapus semua?",
+/// dan kembali normal sendiri setelah 3 detik.
+private struct ClearAllButton: View {
+    let count: Int
+    let action: () -> Void
+    @State private var armed = false
+    @State private var disarm: Task<Void, Never>?
+
+    var body: some View {
+        Button {
+            if armed {
+                disarm?.cancel()
+                armed = false
+                action()
+            } else {
+                withAnimation(Motion.animation(.snappy)) { armed = true }
+                disarm = Task {
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(Motion.animation(.snappy)) { armed = false }
+                }
+            }
+        } label: {
+            Image(systemName: armed ? "trash.fill" : "trash")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(armed ? .white : .primary)
+                .frame(width: 28, height: 28)
+                .background(armed ? AnyShapeStyle(.red) : AnyShapeStyle(.white.opacity(0.1)), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .help(armed ? "Klik lagi untuk menghapus semua \(count) item" : "Hapus semua riwayat")
+        .accessibilityLabel(armed ? "Konfirmasi hapus semua \(count) item" : "Hapus semua riwayat, \(count) item")
+        .onDisappear { disarm?.cancel() }
+    }
+}
+
 private struct ClipRow: View {
     let item: ClipItem
     let isCopied: Bool
@@ -71,52 +99,60 @@ private struct ClipRow: View {
     private var history: ClipboardHistory { AppServices.shared.clipboard }
 
     var body: some View {
-        Button {
-            withAnimation(Motion.animation(.snappy)) { history.copy(item) }
-        } label: {
-            HStack(spacing: 8) {
-                ClipKindIcon(kind: item.kind)
-                    .frame(width: 18)
-                Text(item.preview)
-                    .font(isCode ? .system(.callout, design: .monospaced) : .callout)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: 4)
-                if isCopied {
-                    Label("Disalin", systemImage: "checkmark")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.green)
-                        .transition(.opacity)
-                } else if isHovered {
-                    Button {
-                        withAnimation(Motion.animation()) { history.remove(item) }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                            .frame(width: 18, height: 18)
-                            .background(.white.opacity(0.12), in: Circle())
+        // Tombol hapus sejajar dengan tombol salin, bukan di dalamnya: tombol bertumpuk
+        // membuat klik × ikut memicu aksi baris.
+        HStack(spacing: 4) {
+            Button {
+                withAnimation(Motion.animation(.snappy)) { history.copy(item) }
+            } label: {
+                HStack(spacing: 8) {
+                    ClipKindIcon(kind: item.kind)
+                        .frame(width: 18)
+                    Text(item.preview)
+                        .font(isCode ? .system(.callout, design: .monospaced) : .callout)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer(minLength: 4)
+                    if isCopied {
+                        Label("Disalin", systemImage: "checkmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.green)
+                            .transition(.opacity)
+                    } else if !isHovered {
+                        if let icon = sourceIcon {
+                            Image(nsImage: icon)
+                                .resizable()
+                                .frame(width: 14, height: 14)
+                        }
+                        Text(item.date, format: .relative(presentation: .numeric, unitsStyle: .narrow))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .monospacedDigit()
                     }
-                    .buttonStyle(.plain)
-                    .help("Hapus dari riwayat")
-                    .accessibilityLabel("Hapus dari riwayat")
-                } else {
-                    if let icon = sourceIcon {
-                        Image(nsImage: icon)
-                            .resizable()
-                            .frame(width: 14, height: 14)
-                    }
-                    Text(item.date, format: .relative(presentation: .numeric, unitsStyle: .narrow))
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .monospacedDigit()
                 }
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 8)
-            .frame(height: 26)
-            .background(isHovered ? .white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 7))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+
+            if isHovered && !isCopied {
+                Button {
+                    withAnimation(Motion.animation()) { history.remove(item) }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .frame(width: 18, height: 18)
+                        .background(.white.opacity(0.12), in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Hapus item ini")
+                .accessibilityLabel("Hapus dari riwayat")
+            }
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+        .frame(height: 26)
+        .background(isHovered ? .white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 7))
         .onHover { isHovered = $0 }
         .help(item.text.count > 400 ? String(item.text.prefix(400)) + "…" : item.text)
         // Tombol hapus hanya muncul saat hover; VoiceOver mendapatkannya sebagai aksi.
