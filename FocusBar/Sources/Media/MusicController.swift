@@ -73,7 +73,6 @@ nonisolated enum MusicController {
     }
 }
 
-/// Hasil `currentTrack`: baris status, judul, artis, dan (Spotify) URL cover.
 nonisolated struct MusicTrack: Equatable, Sendable {
     var isPlaying: Bool
     var title: String?
