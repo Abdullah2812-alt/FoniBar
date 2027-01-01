@@ -37,6 +37,15 @@ nonisolated struct PowerState: Equatable, Sendable {
         return !old.onAC && new.onAC
     }
 
+    static let lowThresholds = [20, 10]
+
+    /// Batas baterai lemah yang baru saja dilewati saat memakai baterai, misalnya 21% → 20%.
+    /// Lompatan besar (Mac bangun dari tidur: 25% → 8%) hanya memberi satu peringatan, yang terendah.
+    static func lowBatteryLevel(from old: PowerState?, to new: PowerState) -> Int? {
+        guard let old, !new.onAC, let before = old.percent, let now = new.percent else { return nil }
+        return lowThresholds.filter { before > $0 && now <= $0 }.min()
+    }
+
     var isFull: Bool { isCharged || percent == 100 }
 
     var statusText: String {
@@ -51,6 +60,7 @@ nonisolated struct PowerState: Equatable, Sendable {
 final class PowerMonitor {
     private(set) var state: PowerState?
     @ObservationIgnored var onPluggedIn: ((PowerState) -> Void)?
+    @ObservationIgnored var onLowBattery: ((PowerState) -> Void)?
     @ObservationIgnored private var source: CFRunLoopSource?
 
     func start() {
@@ -77,6 +87,7 @@ final class PowerMonitor {
         let previous = state
         if next != state { state = next }
         if PowerState.pluggedIn(from: previous, to: next) { onPluggedIn?(next) }
+        if PowerState.lowBatteryLevel(from: previous, to: next) != nil { onLowBattery?(next) }
     }
 
     nonisolated static func read() -> PowerState? {

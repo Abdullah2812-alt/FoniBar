@@ -137,6 +137,7 @@ final class AppServices {
         updates.onAvailable = { [weak self] release in self?.updateAvailable(release) }
         updates.start()
         power.onPluggedIn = { [weak self] _ in self?.pluggedIn() }
+        power.onLowBattery = { [weak self] _ in self?.lowBattery() }
         power.start()
     }
 
@@ -145,6 +146,12 @@ final class AppServices {
     private func pluggedIn() {
         guard Preferences.chargingAlert, notch.isActive, !notch.model.isExpanded else { return }
         notch.flash(.charging)
+    }
+
+    /// Dipasang walau panel sedang terbuka: peringatan muncul begitu panel ditutup.
+    private func lowBattery() {
+        guard Preferences.lowBatteryAlert, notch.isActive else { return }
+        notch.flash(.lowBattery)
     }
 
     // MARK: - Pembaruan
