@@ -50,3 +50,29 @@ import Testing
         #expect(PowerState(onAC: true, percent: 100, isCharging: false, isCharged: false).statusText == "Terisi penuh")
     }
 }
+
+@Suite struct LowBatteryTests {
+    private func state(_ percent: Int, onAC: Bool = false) -> PowerState {
+        PowerState(onAC: onAC, percent: percent, isCharging: onAC, isCharged: false)
+    }
+
+    @Test("Peringatan saat turun melewati 20% dan 10%")
+    func crossing() {
+        #expect(PowerState.lowBatteryLevel(from: state(21), to: state(20)) == 20)
+        #expect(PowerState.lowBatteryLevel(from: state(11), to: state(10)) == 10)
+        #expect(PowerState.lowBatteryLevel(from: state(20), to: state(19)) == nil)
+        #expect(PowerState.lowBatteryLevel(from: state(50), to: state(49)) == nil)
+    }
+
+    @Test("Lompatan besar setelah tidur hanya memberi satu peringatan")
+    func jump() {
+        #expect(PowerState.lowBatteryLevel(from: state(25), to: state(8)) == 10)
+    }
+
+    @Test("Tidak memperingatkan saat mengisi, saat naik, atau saat app baru dibuka")
+    func quiet() {
+        #expect(PowerState.lowBatteryLevel(from: state(21, onAC: true), to: state(20, onAC: true)) == nil)
+        #expect(PowerState.lowBatteryLevel(from: state(9), to: state(10)) == nil)
+        #expect(PowerState.lowBatteryLevel(from: nil, to: state(5)) == nil)
+    }
+}

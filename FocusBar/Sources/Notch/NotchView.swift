@@ -67,8 +67,10 @@ struct NotchView: View {
         } else if model.isExpanded {
             ExpandedNotchContent(model: model)
                 .transition(.scaled(0.92, anchor: .top, reduced: reduceMotion))
-        } else if model.flash == .charging {
-            ChargingFlashContent(state: AppServices.shared.power.state, notchWidth: model.notchSize.width, notchHeight: model.notchSize.height)
+        } else if let flash = model.flash {
+            ChargingFlashContent(state: AppServices.shared.power.state, isLowWarning: flash == .lowBattery,
+                                 notchWidth: model.notchSize.width, notchHeight: model.notchSize.height)
+                .id(flash)
                 .transition(.opacity)
         } else if timer.state != .idle {
             LiveNotchContent(notchWidth: model.notchSize.width, media: media)

@@ -7,30 +7,45 @@
 
 import SwiftUI
 
-/// Notch turun sebentar saat charger dicolok: persentase di kanan, baterai mengisi di bawah.
+/// Notch turun sebentar saat charger dicolok (persentase di kanan, baterai mengisi di bawah),
+/// atau saat baterai lemah.
 struct ChargingFlashContent: View {
     let state: PowerState?
+    let isLowWarning: Bool
     let notchWidth: CGFloat
     let notchHeight: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fill: Double
+    private let startsFilled: Bool
     @State private var shimmer = false
 
     /// `startsFilled` untuk pratinjau statis, tanpa animasi mengisi dari nol.
-    init(state: PowerState?, notchWidth: CGFloat, notchHeight: CGFloat, startsFilled: Bool = false) {
+    init(state: PowerState?, isLowWarning: Bool = false, notchWidth: CGFloat, notchHeight: CGFloat, startsFilled: Bool = false) {
         self.state = state
+        self.isLowWarning = isLowWarning
+        self.startsFilled = startsFilled
         self.notchWidth = notchWidth
         self.notchHeight = notchHeight
         _fill = State(initialValue: startsFilled ? Double(state?.percent ?? 0) / 100 : 0)
     }
 
     private var percent: Int { state?.percent ?? 0 }
-    private var tint: Color { percent <= 20 && state?.isFull != true ? .yellow : .green }
+    private var tint: Color {
+        if isLowWarning { return percent <= 10 ? .red : .orange }
+        return percent <= 20 && state?.isFull != true ? .yellow : .green
+    }
+    private var symbol: String {
+        guard isLowWarning else { return "bolt.fill" }
+        return percent <= 10 ? "battery.0percent" : "battery.25percent"
+    }
+    private var status: String {
+        isLowWarning ? "Baterai lemah" : state?.statusText ?? "Mengisi daya"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Image(systemName: "bolt.fill")
+                Image(systemName: symbol)
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(tint)
                     .symbolEffect(.bounce, value: reduceMotion ? 0 : fill)
@@ -46,18 +61,19 @@ struct ChargingFlashContent: View {
             .frame(height: notchHeight)
 
             HStack(spacing: 10) {
-                Text(state?.statusText ?? "Mengisi daya")
+                Text(status)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                BatteryBar(fill: fill, tint: tint, shimmer: shimmer && state?.isCharging == true)
+                BatteryBar(fill: fill, tint: tint, shimmer: shimmer && !isLowWarning && state?.isCharging == true)
                     .frame(height: 12)
             }
             .padding(.horizontal, 18)
             .frame(maxHeight: .infinity)
         }
         .onAppear {
-            guard !reduceMotion else {
+            guard !startsFilled else { return }
+            guard !reduceMotion, !isLowWarning else {
                 fill = Double(percent) / 100
                 return
             }
@@ -68,7 +84,7 @@ struct ChargingFlashContent: View {
             withAnimation(Motion.animation(.easeOut(duration: 0.4), reduced: reduceMotion)) { fill = Double(value) / 100 }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(state?.statusText ?? "Mengisi daya"), \(percent) persen")
+        .accessibilityLabel(isLowWarning ? "\(status), \(percent) persen. Colok charger" : "\(status), \(percent) persen")
     }
 }
 

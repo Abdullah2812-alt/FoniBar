@@ -252,6 +252,7 @@ private struct NotchSettings: View {
     @AppStorage(Preferences.notchPlacementKey) private var notchPlacement = NotchPlacement.automatic
     @AppStorage(Preferences.showNowPlayingKey) private var showNowPlaying = true
     @AppStorage(Preferences.chargingAlertKey) private var chargingAlert = true
+    @AppStorage(Preferences.lowBatteryAlertKey) private var lowBatteryAlert = true
 
     var body: some View {
         SettingsPage {
@@ -295,14 +296,22 @@ private struct NotchSettings: View {
 
                 if AppServices.shared.power.state?.percent != nil {
                     Section {
-                        Toggle("Tampilkan saat charger dicolok", isOn: $chargingAlert)
-                        if chargingAlert {
-                            Button("Coba sekarang") { AppServices.shared.notch.flash(.charging) }
+                        LabeledContent {
+                            Button("Coba") { AppServices.shared.notch.flash(.charging) }
+                                .disabled(!chargingAlert)
+                        } label: {
+                            Toggle("Tampilkan saat charger dicolok", isOn: $chargingAlert)
+                        }
+                        LabeledContent {
+                            Button("Coba") { AppServices.shared.notch.flash(.lowBattery) }
+                                .disabled(!lowBatteryAlert)
+                        } label: {
+                            Toggle("Peringatkan saat baterai lemah", isOn: $lowBatteryAlert)
                         }
                     } header: {
                         Text("Daya")
                     } footer: {
-                        Text("Notch turun sebentar menampilkan persentase baterai dan status pengisian.")
+                        Text("Notch turun sebentar menampilkan persentase baterai dan status pengisian. Peringatan baterai lemah muncul di 20% dan 10%.")
                             .foregroundStyle(.secondary)
                     }
                 }

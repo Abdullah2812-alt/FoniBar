@@ -32,10 +32,12 @@ enum NotchAlert: Equatable {
 /// Kabar singkat yang membuat notch turun sedikit tanpa membuka panel penuh.
 enum NotchFlash: Equatable {
     case charging
+    case lowBattery
 
     var duration: Duration {
         switch self {
         case .charging: .seconds(4)
+        case .lowBattery: .seconds(8)
         }
     }
 }

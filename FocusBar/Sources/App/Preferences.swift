@@ -46,6 +46,7 @@ enum Preferences {
     static let prayerAlertStyleKey = "prayerAlertStyle"
     static let buildAlertsKey = "buildAlerts"
     static let chargingAlertKey = "chargingAlert"
+    static let lowBatteryAlertKey = "lowBatteryAlert"
     static let buildAlertMinSecondsKey = "buildAlertMinSeconds"
     static let hotKeyCodeKey = "hotKeyCode"
     static let hotKeyModifiersKey = "hotKeyModifiers"
@@ -87,6 +88,7 @@ enum Preferences {
             nowPlayingAnimationKey: MediaAnimationStyle.bars.rawValue,
             buildAlertsKey: true,
             chargingAlertKey: true,
+            lowBatteryAlertKey: true,
             buildAlertMinSecondsKey: 20,
             hotKeyCodeKey: Int(HotKeyCombo.default.keyCode),
             hotKeyModifiersKey: Int(HotKeyCombo.default.modifiers),
@@ -123,6 +125,7 @@ enum Preferences {
     }
     static var buildAlerts: Bool { UserDefaults.standard.bool(forKey: buildAlertsKey) }
     static var chargingAlert: Bool { UserDefaults.standard.bool(forKey: chargingAlertKey) }
+    static var lowBatteryAlert: Bool { UserDefaults.standard.bool(forKey: lowBatteryAlertKey) }
     static var buildAlertMinSeconds: Int { UserDefaults.standard.integer(forKey: buildAlertMinSecondsKey) }
 
     static var calendarEnabled: Bool { UserDefaults.standard.bool(forKey: calendarEnabledKey) }
