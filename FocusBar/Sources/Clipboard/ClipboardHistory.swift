@@ -113,6 +113,10 @@ final class ClipboardHistory {
     @ObservationIgnored private var lastChangeCount = NSPasteboard.general.changeCount
     @ObservationIgnored private var poller: Task<Void, Never>?
 
+    init(items: [ClipItem] = []) {
+        self.items = items
+    }
+
     func start() {
         guard poller == nil, Preferences.clipboardHistory else { return }
         lastChangeCount = NSPasteboard.general.changeCount

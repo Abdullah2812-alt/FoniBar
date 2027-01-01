@@ -23,7 +23,6 @@ nonisolated enum MediaAnimationStyle: String, CaseIterable, Identifiable, Sendab
         }
     }
 
-    /// Perbandingan lebar : tinggi gambar.
     var aspect: CGFloat {
         switch self {
         case .bars: 1.3
@@ -35,13 +34,11 @@ nonisolated enum MediaAnimationStyle: String, CaseIterable, Identifiable, Sendab
     }
 }
 
-/// Animasi media sesuai gaya pilihan. Tanpa `style`, memakai pilihan di Pengaturan.
 struct MediaAnimationView: View {
     var style: MediaAnimationStyle?
     var isPlaying: Bool
     var tint: Color
     var height: CGFloat = 14
-    /// Untuk preview dan snapshot: gambar satu frame pada waktu tertentu, tanpa animasi.
     var fixedTime: Double?
 
     @AppStorage(Preferences.nowPlayingAnimationKey) private var saved = MediaAnimationStyle.bars
@@ -49,25 +46,20 @@ struct MediaAnimationView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var current: MediaAnimationStyle { style ?? saved }
-    /// Pose diam yang tetap terlihat "bermain" (bukan pose jeda).
     static let stillTime = 0.35
-    /// Warna pilihan di Pengaturan menang; "Otomatis" memakai warna sumber (Music, Spotify, YouTube).
     private var color: Color { MediaColor.color(from: colorSetting) ?? tint }
 
     var body: some View {
         let tint = color
         return Group {
             if current == .bars {
-                // Batang equalizer yang terlalu tinggi terlihat berat; batasi.
                 EqualizerView(isPlaying: isPlaying, tint: tint, bars: height < 13 ? 3 : 4, height: min(height, 16))
             } else if let still = fixedTime ?? (reduceMotion ? MediaAnimationView.stillTime : nil) {
-                // Kurangi gerakan: animasi berulang diganti satu pose diam.
                 Canvas { graphics, size in
                     MediaPainter(context: graphics, size: size, time: still, playing: isPlaying, tint: tint).draw(current)
                 }
                 .frame(width: height * current.aspect, height: height)
             } else {
-                // Saat dijeda timeline berhenti; gambar memakai pose diam (kucing tidur, dsb).
                 TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isPlaying)) { context in
                     let time = context.date.timeIntervalSinceReferenceDate
                     Canvas { graphics, size in
@@ -82,7 +74,6 @@ struct MediaAnimationView: View {
     }
 }
 
-/// Semua gambar memakai satuan `u` = tinggi / 20, jadi skalanya ikut ukuran.
 private struct MediaPainter {
     let context: GraphicsContext
     let size: CGSize
@@ -91,7 +82,6 @@ private struct MediaPainter {
     let tint: Color
 
     private var u: CGFloat { size.height / 20 }
-    /// Sekitar 120 BPM: dua ketukan per detik.
     private var beat: Double { time * .pi * 2 }
 
     func draw(_ style: MediaAnimationStyle) {
@@ -104,8 +94,6 @@ private struct MediaPainter {
         case .vinyl: vinyl()
         }
     }
-
-    // MARK: Gelombang
 
     private func wave() {
         let mid = size.height / 2
@@ -126,8 +114,6 @@ private struct MediaPainter {
         }
     }
 
-    // MARK: Kucing dengan headphone
-
     private func cat() {
         let bob = playing ? -abs(sin(beat)) * 2.2 * u : 0
         let tilt = playing ? sin(beat / 2) * 0.22 : 0.12
@@ -137,13 +123,11 @@ private struct MediaPainter {
         head.rotate(by: .radians(tilt))
 
         let fur = Color(white: 0.93)
-        // Telinga, satu berkedut sesekali.
         let twitch = playing && sin(time * 1.3) > 0.93 ? 1.2 * u : 0
         head.fill(triangle(CGPoint(x: -6.8 * u, y: -2 * u), CGPoint(x: -5.4 * u, y: -9.5 * u + twitch), CGPoint(x: -1.6 * u, y: -5.2 * u)), with: .color(fur))
         head.fill(triangle(CGPoint(x: 6.8 * u, y: -2 * u), CGPoint(x: 5.4 * u, y: -9.5 * u), CGPoint(x: 1.6 * u, y: -5.2 * u)), with: .color(fur))
         head.fill(Path(ellipseIn: CGRect(x: -7.5 * u, y: -6.5 * u, width: 15 * u, height: 12.5 * u)), with: .color(fur))
 
-        // Headphone.
         var band = Path()
         band.move(to: CGPoint(x: -7.8 * u, y: -0.5 * u))
         band.addQuadCurve(to: CGPoint(x: 7.8 * u, y: -0.5 * u), control: CGPoint(x: 0, y: -15.5 * u))
@@ -152,7 +136,6 @@ private struct MediaPainter {
             head.fill(Path(roundedRect: CGRect(x: x, y: -3 * u, width: 3.2 * u, height: 5.6 * u), cornerRadius: 1.4 * u), with: .color(tint))
         }
 
-        // Mata: "^ ^" menikmati lagu, atau garis lengkung ke bawah saat tidur.
         let eye = Color(white: 0.15)
         for x in [-3 * u, 3 * u] {
             var path = Path()
@@ -166,18 +149,14 @@ private struct MediaPainter {
         playing ? notes() : sleeping()
     }
 
-    // MARK: Anak ayam melompat
-
     private func chick() {
         let hop = playing ? abs(sin(beat * 1.1)) : 0
-        // Gepeng saat mendarat, memanjang saat di udara.
         let landing = playing ? max(0, 1 - hop * 4) : 0
         let scaleX = 1 + 0.12 * landing
         let scaleY = 1 - 0.12 * landing + 0.05 * hop
 
         let ground = size.height * 0.92
         let orange = Color(red: 1, green: 0.55, blue: 0.1)
-        // Kaki tetap di tanah.
         for x in [size.width * 0.34, size.width * 0.44] {
             var leg = Path()
             leg.move(to: CGPoint(x: x, y: ground - 2.2 * u - hop * 3.5 * u))
@@ -192,20 +171,17 @@ private struct MediaPainter {
         let yellow = Color(red: 1, green: 0.84, blue: 0.24)
         body.fill(Path(ellipseIn: CGRect(x: -6.5 * u, y: -6.5 * u, width: 13 * u, height: 12.5 * u)), with: .color(yellow))
 
-        // Jambul.
         var tuft = Path()
         tuft.move(to: CGPoint(x: -0.5 * u, y: -6.2 * u))
         tuft.addQuadCurve(to: CGPoint(x: 1.5 * u, y: -9 * u), control: CGPoint(x: -1.5 * u, y: -9 * u))
         body.stroke(tuft, with: .color(yellow), style: StrokeStyle(lineWidth: 1.2 * u, lineCap: .round))
 
-        // Sayap mengepak.
         var wing = body
         wing.translateBy(x: 2.8 * u, y: 1 * u)
         wing.rotate(by: .radians(playing ? -0.7 * abs(sin(beat * 2.2)) : 0))
         wing.fill(Path(ellipseIn: CGRect(x: -0.5 * u, y: -1.6 * u, width: 5 * u, height: 3.2 * u)),
                   with: .color(Color(red: 0.96, green: 0.72, blue: 0.12)))
 
-        // Paruh dan mata.
         body.fill(triangle(CGPoint(x: -6 * u, y: -1.6 * u), CGPoint(x: -9 * u, y: -0.4 * u), CGPoint(x: -6 * u, y: 0.8 * u)), with: .color(orange))
         if playing {
             var eye = Path()
@@ -218,8 +194,6 @@ private struct MediaPainter {
 
         if playing { notes() }
     }
-
-    // MARK: Titik
 
     private func dots() {
         let radius = size.height * 0.17
@@ -234,8 +208,6 @@ private struct MediaPainter {
         }
     }
 
-    // MARK: Piringan hitam
-
     private func vinyl() {
         let radius = size.height / 2 * 0.96
         var disc = context
@@ -246,7 +218,6 @@ private struct MediaPainter {
             disc.stroke(Path(ellipseIn: CGRect(x: -r, y: -r, width: r * 2, height: r * 2)),
                         with: .color(.white.opacity(0.12)), lineWidth: max(0.5, 0.4 * u))
         }
-        // Kilau yang berputar membuat rotasinya terlihat (piringan polos tidak kelihatan berputar).
         disc.rotate(by: .radians(time * .pi * 2 * 0.55))
         var glint = Path()
         glint.move(to: CGPoint(x: radius * 0.45, y: 0))
@@ -261,9 +232,6 @@ private struct MediaPainter {
         disc.fill(Path(ellipseIn: CGRect(x: -hole, y: -hole, width: hole * 2, height: hole * 2)), with: .color(.black))
     }
 
-    // MARK: Hiasan
-
-    /// Dua not balok naik dan memudar di sisi kanan.
     private func notes() {
         for (index, symbol) in ["♪", "♫"].enumerated() {
             let progress = (time * 0.7 + Double(index) * 0.5).truncatingRemainder(dividingBy: 1)
@@ -292,8 +260,6 @@ private struct MediaPainter {
     }
 }
 
-/// Sengaja `Grid`, bukan `LazyVGrid`: di dalam `Form` macOS grid lazy bisa tidak menggambar
-/// ulang saat pilihan berubah, sehingga sorotan tertinggal di kotak lama.
 struct MediaAnimationPicker: View {
     private let columns = 3
 
@@ -316,8 +282,6 @@ struct MediaAnimationPicker: View {
     }
 }
 
-/// Tiap kotak membaca pilihan langsung dari UserDefaults, jadi sorotannya ikut
-/// berubah walau sel Form induknya tidak digambar ulang.
 private struct StyleTile: View {
     let style: MediaAnimationStyle
     @AppStorage(Preferences.nowPlayingAnimationKey) private var selection = MediaAnimationStyle.bars
