@@ -89,9 +89,9 @@ struct DistractionAlertContent: View {
     }
 
     private var message: String {
-        var text = "\(alert.site ?? alert.appName) ada di daftar pengalih"
+        var text = String(localized: "\(alert.site ?? alert.appName) ada di daftar pengalih")
         if let task = timer.focusTask {
-            text += ", padahal kamu sedang mengerjakan \"\(task.title)\""
+            text += String(localized: ", padahal kamu sedang mengerjakan \"\(task.title)\"")
         }
         return text + "."
     }

@@ -65,9 +65,9 @@ struct DoctorView: View {
     }
 
     private var summary: String {
-        if doctor.checks.isEmpty { return "Memeriksa…" }
+        if doctor.checks.isEmpty { return String(localized: "Memeriksa…") }
         switch doctor.attentionCount {
-        case 0: return "Semua siap dipakai"
+        case 0: return String(localized: "Semua siap dipakai")
         case 1: return "1 hal perlu perhatian"
         case let count: return "\(count) hal perlu perhatian"
         }

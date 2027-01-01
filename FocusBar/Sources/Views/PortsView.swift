@@ -107,7 +107,7 @@ struct PortsView: View {
         }
         .navigationTitle("Port")
         .navigationSubtitle(monitor.hasLoaded ? "\(rows.count) dari \(monitor.ports.count) port" : "")
-        .searchable(text: $search, prompt: "Port, proses, atau folder")
+        .searchable(text: $search, prompt: String(localized: "Port, proses, atau folder"))
         .toolbar {
             Picker("Tampilkan", selection: $showAll) {
                 Text("Dev & database").tag(false)
@@ -140,7 +140,7 @@ struct PortsView: View {
 
     private var stopTitle: String {
         guard let port = pendingStop else { return "" }
-        return "Hentikan \(port.displayName) di port \(port.port)?"
+        return String(localized: "Hentikan \(port.displayName) di port \(port.port)?")
     }
 
     private func stop(_ port: ListeningPort, force: Bool) {
@@ -148,7 +148,7 @@ struct PortsView: View {
             stopError = await monitor.stop(port, force: force)
             // SIGTERM diabaikan? Tawarkan paksa.
             if stopError == nil, !force, monitor.isRunning(port) {
-                stopError = "\(port.displayName) belum berhenti. Coba \"Paksa hentikan\"."
+                stopError = String(localized: "\(port.displayName) belum berhenti. Coba \"Paksa hentikan\".")
             }
         }
     }

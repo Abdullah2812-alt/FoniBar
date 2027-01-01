@@ -37,10 +37,10 @@ nonisolated enum SnippetDirectory: Codable, Equatable, Hashable, Sendable {
 /// Mengganti {project}, {branch}, {clipboard}, dan {date} di perintah.
 nonisolated enum SnippetExpander {
     static let variables: [(name: String, detail: String)] = [
-        ("project", "path project aktif"),
-        ("branch", "branch git project aktif"),
-        ("clipboard", "teks di clipboard"),
-        ("date", "tanggal hari ini (2026-12-26)"),
+        ("project", String(localized: "path project aktif")),
+        ("branch", String(localized: "branch git project aktif")),
+        ("clipboard", String(localized: "teks di clipboard")),
+        ("date", String(localized: "tanggal hari ini (2026-12-26)")),
     ]
 
     struct Result: Equatable {
@@ -121,15 +121,15 @@ nonisolated enum SnippetExpander {
 extension CommandSnippet {
     /// Contoh awal untuk developer iOS/Flutter; bisa diubah atau dihapus.
     static let defaults: [CommandSnippet] = [
-        .init(name: "Pod install", command: "pod install", directory: .activeProject),
-        .init(name: "Pod install (update repo)", command: "pod install --repo-update", directory: .activeProject),
+        .init(name: String(localized: "Pod install"), command: "pod install", directory: .activeProject),
+        .init(name: String(localized: "Pod install (update repo)"), command: "pod install --repo-update", directory: .activeProject),
         .init(name: "Flutter bersih", command: "flutter clean && flutter pub get", directory: .activeProject),
         .init(name: "Flutter run web", command: "flutter run -d chrome", directory: .activeProject),
         .init(name: "Git sinkron", command: "git fetch --all --prune && git status -sb", directory: .activeProject),
         .init(name: "Git push branch", command: "git push -u origin {branch}", directory: .activeProject),
         .init(name: "Swift test", command: "swift test", directory: .activeProject),
         .init(name: "Siapa di port 3000", command: "lsof -nP -iTCP:3000 -sTCP:LISTEN"),
-        .init(name: "Buka Simulator", command: "open -a Simulator"),
+        .init(name: String(localized: "Buka Simulator"), command: "open -a Simulator"),
     ]
 }
 
@@ -215,11 +215,11 @@ final class SnippetLibrary {
         let result = expanded(snippet)
         if let name = result.missing.first {
             return name == "project" || name == "branch"
-                ? "Belum ada project aktif untuk {\(name)}. Buka project di Xcode dulu."
-                : "Nilai {\(name)} kosong."
+                ? String(localized: "Belum ada project aktif untuk {\(name)}. Buka project di Xcode dulu.")
+                : String(localized: "Nilai {\(name)} kosong.")
         }
         if snippet.directory == .activeProject, directory(for: snippet) == nil {
-            return "Belum ada project aktif. Buka project di Xcode dulu."
+            return String(localized: "Belum ada project aktif. Buka project di Xcode dulu.")
         }
         return nil
     }
@@ -237,7 +237,7 @@ final class SnippetLibrary {
     func run(_ snippet: CommandSnippet) -> String? {
         if let problem = problem(with: snippet) { return problem }
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
-            return "Terminal tidak ditemukan."
+            return String(localized: "Terminal tidak ditemukan.")
         }
         let folder = FileManager.default.temporaryDirectory.appending(path: "Fonibar-snippets", directoryHint: .isDirectory)
         let file = folder.appending(path: "\(snippet.name.filter { $0.isLetter || $0.isNumber })-\(UUID().uuidString.prefix(6)).command")

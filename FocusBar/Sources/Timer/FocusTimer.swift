@@ -11,7 +11,7 @@ import Observation
 enum TimerPhase {
     case focus, rest
 
-    var title: String { self == .focus ? "Fokus" : "Istirahat" }
+    var title: String { self == .focus ? "Fokus" : String(localized: "Istirahat") }
     var symbol: String { self == .focus ? "brain.head.profile" : "cup.and.saucer.fill" }
 }
 

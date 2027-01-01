@@ -21,7 +21,7 @@ struct NextMeetingRow: View {
                     Text(meeting.title)
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(meeting.isOngoing ? "sekarang" : meeting.start.formatted(date: .omitted, time: .shortened))
+                    Text(meeting.isOngoing ? String(localized: "sekarang") : meeting.start.formatted(date: .omitted, time: .shortened))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     if let url = meeting.joinURL, meeting.isOngoing || meeting.start.timeIntervalSinceNow < 15 * 60 {

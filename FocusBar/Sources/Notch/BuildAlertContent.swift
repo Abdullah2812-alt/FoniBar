@@ -26,7 +26,7 @@ struct BuildAlertContent: View {
     private var headline: String {
         switch build.status {
         case .succeeded: build.warnings > 0 ? "Build berhasil · \(build.warnings) warning" : "Build berhasil"
-        case .failed: "Build gagal · \(build.errors) error"
+        case .failed: String(localized: "Build gagal · \(build.errors) error")
         case .cancelled: "Build dibatalkan"
         }
     }
@@ -62,10 +62,10 @@ struct BuildAlertContent: View {
                         .lineLimit(1)
 
                     HStack(spacing: 8) {
-                        button(build.status == .failed ? "Lihat error" : "Kembali ke Xcode", prominent: true) {
+                        button(build.status == .failed ? "Lihat error" : String(localized: "Kembali ke Xcode"), prominent: true) {
                             services.activateXcode()
                         }
-                        button("Tutup", prominent: false) {}
+                        button(String(localized: "Tutup"), prominent: false) {}
                     }
                     .padding(.top, 4)
                 }

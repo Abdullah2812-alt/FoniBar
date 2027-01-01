@@ -68,14 +68,14 @@ struct BuildsView: View {
         let today = stats.today
         let week = stats.thisWeek
         return HStack(spacing: 12) {
-            BuildCard(title: "Hari ini", value: stats.totalSeconds(today).buildDuration,
+            BuildCard(title: String(localized: "Hari ini"), value: stats.totalSeconds(today).buildDuration,
                       detail: "\(today.count) build", symbol: "hourglass")
-            BuildCard(title: "Minggu ini", value: stats.totalSeconds(week).buildDuration,
+            BuildCard(title: String(localized: "Minggu ini"), value: stats.totalSeconds(week).buildDuration,
                       detail: "\(week.count) build", symbol: "calendar")
             BuildCard(title: "Rata-rata", value: stats.averageSeconds(week).buildDuration,
-                      detail: "per build minggu ini", symbol: "gauge.with.dots.needle.50percent")
-            BuildCard(title: "Gagal", value: "\(stats.failureCount(week))",
-                      detail: week.isEmpty ? "–" : "dari \(week.count) build minggu ini",
+                      detail: String(localized: "per build minggu ini"), symbol: "gauge.with.dots.needle.50percent")
+            BuildCard(title: String(localized: "Gagal"), value: "\(stats.failureCount(week))",
+                      detail: week.isEmpty ? "–" : String(localized: "dari \(week.count) build minggu ini"),
                       symbol: "xmark.octagon", tint: stats.failureCount(week) > 0 ? .red : .secondary)
         }
     }

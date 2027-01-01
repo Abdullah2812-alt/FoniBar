@@ -39,7 +39,7 @@ struct ChargingFlashContent: View {
         return percent <= 10 ? "battery.0percent" : "battery.25percent"
     }
     private var status: String {
-        isLowWarning ? "Baterai lemah" : state?.statusText ?? "Mengisi daya"
+        isLowWarning ? String(localized: "Baterai lemah") : state?.statusText ?? String(localized: "Mengisi daya")
     }
 
     var body: some View {

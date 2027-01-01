@@ -47,18 +47,18 @@ struct MeetingAlertContent: View {
 
                     HStack(spacing: 8) {
                         if let url = meeting.joinURL {
-                            alertButton("Gabung", systemImage: "video.fill", prominent: true) {
+                            alertButton(String(localized: "Gabung"), systemImage: "video.fill", prominent: true) {
                                 if timer.state == .running { timer.pause() }
                                 NSWorkspace.shared.open(url)
                                 services.notch.dismissAlert()
                             }
                         } else if timer.state == .running {
-                            alertButton("Jeda fokus", systemImage: "pause.fill", prominent: true) {
+                            alertButton(String(localized: "Jeda fokus"), systemImage: "pause.fill", prominent: true) {
                                 timer.pause()
                                 services.notch.dismissAlert()
                             }
                         }
-                        alertButton("Tutup", systemImage: nil, prominent: false) {
+                        alertButton(String(localized: "Tutup"), systemImage: nil, prominent: false) {
                             services.notch.dismissAlert()
                         }
                     }
@@ -74,9 +74,9 @@ struct MeetingAlertContent: View {
 
     private var subtitle: String {
         let start = meeting.start.formatted(date: .omitted, time: .shortened)
-        var text = "Mulai \(start) · \(meeting.relativeText)"
+        var text = String(localized: "Mulai \(start) · \(meeting.relativeText)")
         if timer.state == .running && timer.phase == .focus {
-            text += " · fokus sisa \(timer.formattedRemaining)"
+            text += String(localized: " · fokus sisa \(timer.formattedRemaining)")
         }
         return text
     }

@@ -14,12 +14,12 @@ nonisolated enum PrayerName: String, CaseIterable, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .fajr: "Subuh"
+        case .fajr: String(localized: "Subuh")
         case .sunrise: "Terbit"
         case .dhuhr: "Dzuhur"
         case .asr: "Ashar"
         case .maghrib: "Maghrib" 
-        case .isha: "Isya"
+        case .isha: String(localized: "Isya")
         }
     }
 
@@ -64,13 +64,13 @@ nonisolated enum PrayerMethod: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .kemenag: "Kemenag RI (Indonesia)"
+        case .kemenag: String(localized: "Kemenag RI (Indonesia)")
         case .singapore: "MUIS (Singapura)"
         case .muslimWorldLeague: "Muslim World League"
         case .ummAlQura: "Umm al-Qura (Makkah)"
         case .egyptian: "Mesir"
         case .karachi: "Karachi"
-        case .northAmerica: "ISNA (Amerika Utara)"
+        case .northAmerica: String(localized: "ISNA (Amerika Utara)")
         case .turkey: "Diyanet (Turki)"
         }
     }
@@ -160,5 +160,5 @@ nonisolated enum PrayerCalculator {
 
 extension PrayerLocation {
     /// Hanya untuk pratinjau pengingat saat lokasi belum dipilih.
-    static let preview = PrayerLocation(name: "Jakarta", latitude: -6.1751, longitude: 106.8272, timeZoneID: "Asia/Jakarta")
+    static let preview = PrayerLocation(name: String(localized: "Jakarta"), latitude: -6.1751, longitude: 106.8272, timeZoneID: "Asia/Jakarta")
 }

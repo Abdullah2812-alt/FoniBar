@@ -46,9 +46,9 @@ struct RepoRow: View {
     private func tooltip(_ repo: RepoStatus) -> String {
         var lines = ["\(repo.name) · \(repo.branchLabel)"]
         if let subject = repo.lastCommitSubject, let date = repo.lastCommitDate {
-            lines.append("Commit terakhir \(date.formatted(.relative(presentation: .named))): \(subject)")
+            lines.append(String(localized: "Commit terakhir \(date.formatted(.relative(presentation: .named))): \(subject)"))
         }
-        if !repo.hasUpstream { lines.append("Branch belum punya upstream") }
+        if !repo.hasUpstream { lines.append(String(localized: "Branch belum punya upstream")) }
         return lines.joined(separator: "\n")
     }
 }

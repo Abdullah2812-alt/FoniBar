@@ -76,7 +76,7 @@ struct CalendarSettingsSection: View {
             }
         }
 
-        DisclosureGroup("Kalender yang dipakai (\(selectedIDs.isEmpty ? "semua" : "\(selectedIDs.count)"))") {
+        DisclosureGroup("Kalender yang dipakai (\(selectedIDs.isEmpty ? String(localized: "semua") : "\(selectedIDs.count)"))") {
             ForEach(calendar.calendars, id: \.calendarIdentifier) { item in
                 Toggle(isOn: binding(for: item.calendarIdentifier)) {
                     HStack(spacing: 6) {

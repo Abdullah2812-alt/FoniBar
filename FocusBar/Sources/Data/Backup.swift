@@ -56,8 +56,8 @@ struct ImportSummary: Equatable {
     var added: Int { sessionsAdded + tasksAdded + buildsAdded }
 
     var text: String {
-        "\(sessionsAdded) sesi, \(tasksAdded) tugas, \(buildsAdded) build ditambahkan"
-            + (skipped > 0 ? " · \(skipped) sudah ada, dilewati" : "")
+        String(localized: "\(sessionsAdded) sesi, \(tasksAdded) tugas, \(buildsAdded) build ditambahkan")
+            + (skipped > 0 ? String(localized: " · \(skipped) sudah ada, dilewati") : "")
     }
 }
 
@@ -67,7 +67,7 @@ enum BackupError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedVersion(let version):
-            "File cadangan versi \(version) dibuat oleh Fonibar yang lebih baru."
+            String(localized: "File cadangan versi \(version) dibuat oleh Fonibar yang lebih baru.")
         }
     }
 }

@@ -92,7 +92,7 @@ struct QuickCaptureView: View {
         case .failure(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
         case nil:
-            Text(suggestions.isEmpty ? command.hint : "↑↓ pilih · Tab lengkapi · \(command.hint)")
+            Text(suggestions.isEmpty ? command.hint : String(localized: "↑↓ pilih · Tab lengkapi · \(command.hint)"))
                 .foregroundStyle(.secondary)
         }
     }
@@ -133,7 +133,7 @@ struct QuickCaptureView: View {
         case .uuid:
             let uuid = UUID().uuidString
             AppServices.shared.clipboard.copyText(uuid)
-            feedback = .success("Disalin: \(uuid)")
+            feedback = .success(String(localized: "Disalin: \(uuid)"))
             Task {
                 try? await Task.sleep(for: .seconds(1.2))
                 onClose()
@@ -151,7 +151,7 @@ struct QuickCaptureView: View {
             if run {
                 onClose()
             } else {
-                feedback = .success("Disalin: \(snippet.name)")
+                feedback = .success(String(localized: "Disalin: \(snippet.name)"))
                 Task {
                     try? await Task.sleep(for: .seconds(1))
                     onClose()
@@ -164,7 +164,7 @@ struct QuickCaptureView: View {
             onClose()
         case .awake(let action):
             AppServices.shared.perform(action)
-            feedback = .success(action == .off ? "Mac boleh tidur lagi" : "Mac tetap menyala \(AppServices.shared.keepAwake.statusText())")
+            feedback = .success(action == .off ? String(localized: "Mac boleh tidur lagi") : "Mac tetap menyala \(AppServices.shared.keepAwake.statusText())")
             Task {
                 try? await Task.sleep(for: .seconds(1))
                 onClose()

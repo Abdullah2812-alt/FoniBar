@@ -56,7 +56,7 @@ struct SimulatorsView: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: "Cari simulator atau versi iOS")
+        .searchable(text: $search, prompt: String(localized: "Cari simulator atau versi iOS"))
         .navigationTitle("Simulator")
         .navigationSubtitle("\(service.devices.filter(\.isAvailable).count) tersedia · \(service.devices.filter(\.isBooted).count) menyala")
         .toolbar {
