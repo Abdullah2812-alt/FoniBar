@@ -251,6 +251,7 @@ private struct NotchSettings: View {
     @AppStorage(Preferences.showNotchKey) private var showNotch = true
     @AppStorage(Preferences.notchPlacementKey) private var notchPlacement = NotchPlacement.automatic
     @AppStorage(Preferences.showNowPlayingKey) private var showNowPlaying = true
+    @AppStorage(Preferences.chargingAlertKey) private var chargingAlert = true
 
     var body: some View {
         SettingsPage {
@@ -290,6 +291,20 @@ private struct NotchSettings: View {
                 } footer: {
                     Text("Apple Music, Spotify, dan app pemutar lain. Untuk YouTube dan situs lain di browser, judulnya tampil kalau izin Kontrol browser sudah diberikan.")
                         .foregroundStyle(.secondary)
+                }
+
+                if AppServices.shared.power.state?.percent != nil {
+                    Section {
+                        Toggle("Tampilkan saat charger dicolok", isOn: $chargingAlert)
+                        if chargingAlert {
+                            Button("Coba sekarang") { AppServices.shared.notch.flash(.charging) }
+                        }
+                    } header: {
+                        Text("Daya")
+                    } footer: {
+                        Text("Notch turun sebentar menampilkan persentase baterai dan status pengisian.")
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 

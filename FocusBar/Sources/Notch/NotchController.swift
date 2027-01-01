@@ -18,6 +18,7 @@ final class NotchController {
     private let expand = DelayedAction()
     private let collapse = DelayedAction()
     private var alertTask: Task<Void, Never>?
+    private var flashTask: Task<Void, Never>?
 
     /// Notch sedang tampil di layar (fisik atau virtual) dan fiturnya aktif.
     var isActive: Bool { panel != nil && screen != nil }
@@ -135,6 +136,16 @@ final class NotchController {
             try? await Task.sleep(for: alert.duration)
             guard !Task.isCancelled else { return }
             self?.dismissAlert()
+        }
+    }
+
+    func flash(_ flash: NotchFlash) {
+        model.flash = flash
+        flashTask?.cancel()
+        flashTask = Task { [weak self] in
+            try? await Task.sleep(for: flash.duration)
+            guard !Task.isCancelled else { return }
+            self?.model.flash = nil
         }
     }
 
