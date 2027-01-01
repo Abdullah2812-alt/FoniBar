@@ -15,12 +15,14 @@ struct NotchView: View {
 
     private var media: NowPlaying? { AppServices.shared.nowPlaying.current }
     private var isLive: Bool { timer.state != .idle || media != nil }
-    private var topRadius: CGFloat { model.isExpanded ? 14 : 6 }
-    private var bottomRadius: CGFloat { model.isExpanded ? 26 : 12 }
+    private var isFlashing: Bool { !model.isExpanded && model.flash != nil }
+    private var topRadius: CGFloat { model.isExpanded ? 14 : isFlashing ? 10 : 6 }
+    private var bottomRadius: CGFloat { model.isExpanded ? 26 : isFlashing ? 20 : 12 }
 
     /// Ukuran badan notch (tanpa lengkungan atas).
     private var bodySize: CGSize {
-        model.isExpanded ? NotchModel.expandedSize : model.collapsedSize(isLive: isLive)
+        if model.isExpanded { return NotchModel.expandedSize }
+        return isFlashing ? model.flashSize() : model.collapsedSize(isLive: isLive)
     }
 
     var body: some View {
@@ -38,6 +40,7 @@ struct NotchView: View {
         .environment(\.colorScheme, .dark)
         .animation(Motion.animation(.spring(response: 0.38, dampingFraction: 0.78), reduced: reduceMotion), value: model.isExpanded)
         .animation(Motion.animation(.spring(response: 0.4, dampingFraction: 0.85), reduced: reduceMotion), value: isLive)
+        .animation(Motion.animation(.spring(response: 0.45, dampingFraction: 0.72), reduced: reduceMotion), value: model.flash)
         .animation(Motion.animation(.spring(response: 0.4, dampingFraction: 0.85), reduced: reduceMotion), value: media?.bundleID)
     }
 
@@ -64,6 +67,11 @@ struct NotchView: View {
         } else if model.isExpanded {
             ExpandedNotchContent(model: model)
                 .transition(.scaled(0.92, anchor: .top, reduced: reduceMotion))
+        } else if let flash = model.flash {
+            ChargingFlashContent(state: AppServices.shared.power.state, isLowWarning: flash == .lowBattery,
+                                 notchWidth: model.notchSize.width, notchHeight: model.notchSize.height)
+                .id(flash)
+                .transition(.opacity)
         } else if timer.state != .idle {
             LiveNotchContent(notchWidth: model.notchSize.width, media: media)
                 .transition(.opacity)

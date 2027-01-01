@@ -251,6 +251,8 @@ private struct NotchSettings: View {
     @AppStorage(Preferences.showNotchKey) private var showNotch = true
     @AppStorage(Preferences.notchPlacementKey) private var notchPlacement = NotchPlacement.automatic
     @AppStorage(Preferences.showNowPlayingKey) private var showNowPlaying = true
+    @AppStorage(Preferences.chargingAlertKey) private var chargingAlert = true
+    @AppStorage(Preferences.lowBatteryAlertKey) private var lowBatteryAlert = true
 
     var body: some View {
         SettingsPage {
@@ -290,6 +292,28 @@ private struct NotchSettings: View {
                 } footer: {
                     Text("Apple Music, Spotify, dan app pemutar lain. Untuk YouTube dan situs lain di browser, judulnya tampil kalau izin Kontrol browser sudah diberikan.")
                         .foregroundStyle(.secondary)
+                }
+
+                if AppServices.shared.power.state?.percent != nil {
+                    Section {
+                        LabeledContent {
+                            Button("Coba") { AppServices.shared.notch.flash(.charging) }
+                                .disabled(!chargingAlert)
+                        } label: {
+                            Toggle("Tampilkan saat charger dicolok", isOn: $chargingAlert)
+                        }
+                        LabeledContent {
+                            Button("Coba") { AppServices.shared.notch.flash(.lowBattery) }
+                                .disabled(!lowBatteryAlert)
+                        } label: {
+                            Toggle("Peringatkan saat baterai lemah", isOn: $lowBatteryAlert)
+                        }
+                    } header: {
+                        Text("Daya")
+                    } footer: {
+                        Text("Notch turun sebentar menampilkan persentase baterai dan status pengisian. Peringatan baterai lemah muncul di 20% dan 10%.")
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
