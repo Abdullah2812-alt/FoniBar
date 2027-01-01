@@ -14,17 +14,17 @@ nonisolated enum NotchPlacement: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .automatic: "Otomatis"
-        case .followMouse: "Ikuti mouse"
-        case .primary: "Layar utama"
+        case .automatic: String(localized: "Otomatis")
+        case .followMouse: String(localized: "Ikuti mouse")
+        case .primary: String(localized: "Layar utama")
         }
     }
 
     var detail: String {
         switch self {
-        case .automatic: "Layar yang punya notch; kalau tidak ada, layar utama"
-        case .followMouse: "Pindah ke layar tempat kursor berada"
-        case .primary: "Selalu di layar yang memuat menu bar"
+        case .automatic: String(localized: "Layar yang punya notch; kalau tidak ada, layar utama")
+        case .followMouse: String(localized: "Pindah ke layar tempat kursor berada")
+        case .primary: String(localized: "Selalu di layar yang memuat menu bar")
         }
     }
 }

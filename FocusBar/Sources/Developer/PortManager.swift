@@ -142,7 +142,7 @@ nonisolated enum PortClassifier {
 
     static func note(command: String, port: Int) -> String? {
         if command.hasPrefix("ControlCe"), port == 5000 || port == 7000 {
-            return "AirPlay Receiver · matikan di Settings → AirDrop & Handoff"
+            return String(localized: "AirPlay Receiver · matikan di Settings → AirDrop & Handoff")
         }
         if port == 8081, command == "node" { return "Kemungkinan Metro bundler (React Native)." }
         if port == 5037 { return "ADB server (Android)." }
@@ -180,7 +180,7 @@ final class PortMonitor {
         let result = await Shell.run("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"], timeout: 10)
         // lsof keluar dengan status 1 kalau tidak ada yang cocok.
         guard result.succeeded || result.status == 1 else {
-            lastError = result.error.isEmpty ? "lsof gagal (\(result.status))" : result.error
+            lastError = result.error.isEmpty ? String(localized: "lsof gagal (\(result.status))") : result.error
             return
         }
         lastError = nil
@@ -221,7 +221,7 @@ final class PortMonitor {
     func stop(_ port: ListeningPort, force: Bool = false) async -> String? {
         if kill(port.pid, force ? SIGKILL : SIGTERM) != 0 {
             let code = errno
-            return code == EPERM ? "Tidak punya izin menghentikan \(port.displayName) (milik sistem atau user lain)."
+            return code == EPERM ? String(localized: "Tidak punya izin menghentikan \(port.displayName) (milik sistem atau user lain).")
                                  : String(cString: strerror(code))
         }
         // Beri waktu proses menutup port sebelum memindai ulang.

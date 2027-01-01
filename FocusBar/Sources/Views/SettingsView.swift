@@ -157,14 +157,14 @@ private struct TimerSettings: View {
         SettingsPage {
             Section("Timer") {
                 Stepper(value: $focusMinutes, in: 5...120, step: 5) {
-                    LabeledContent("Durasi fokus", value: "\(focusMinutes) menit")
+                    LabeledContent("Durasi fokus", value: String(localized: "\(focusMinutes) menit"))
                 }
                 Stepper(value: $breakMinutes, in: 1...30) {
-                    LabeledContent("Durasi istirahat", value: "\(breakMinutes) menit")
+                    LabeledContent("Durasi istirahat", value: String(localized: "\(breakMinutes) menit"))
                 }
                 Toggle("Mulai fase berikutnya otomatis", isOn: $autoStartNext)
                 Stepper(value: $dailyGoal, in: 15...600, step: 15) {
-                    LabeledContent("Target harian", value: "\(dailyGoal) menit")
+                    LabeledContent("Target harian", value: String(localized: "\(dailyGoal) menit"))
                 }
                 Picker("Jeda otomatis saat ditinggal", selection: $idlePauseMinutes) {
                     Text("Mati").tag(0)
@@ -273,7 +273,7 @@ private struct NotchSettings: View {
                 }
             } footer: {
                 if showNotch {
-                    Text(notchPlacement.detail + ". Di layar tanpa notch, Fonibar menggambar notch kecil di menu bar.")
+                    Text(notchPlacement.detail + String(localized: ". Di layar tanpa notch, Fonibar menggambar notch kecil di menu bar."))
                         .foregroundStyle(.secondary)
                 }
             }

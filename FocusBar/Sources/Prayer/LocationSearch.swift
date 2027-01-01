@@ -101,7 +101,7 @@ final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
     func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
         suggestions = []
         if !isOffline {
-            self.error = "Pencarian gagal. Coba lagi sebentar lagi."
+            self.error = String(localized: "Pencarian gagal. Coba lagi sebentar lagi.")
         }
     }
 
@@ -122,10 +122,10 @@ final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
                 title: suggestion.title, subtitle: suggestion.subtitle,
                 latitude: coordinate.latitude, longitude: coordinate.longitude, timeZone: item.timeZone
             )
-            if location == nil { error = "Koordinat lokasi ini tidak bisa dipakai." }
+            if location == nil { error = String(localized: "Koordinat lokasi ini tidak bisa dipakai.") }
             return location
         } catch {
-            self.error = "Lokasi tidak ditemukan. Periksa koneksi internet, lalu coba lagi."
+            self.error = String(localized: "Lokasi tidak ditemukan. Periksa koneksi internet, lalu coba lagi.")
             return nil
         }
     }

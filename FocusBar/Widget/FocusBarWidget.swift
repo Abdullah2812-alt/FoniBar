@@ -81,7 +81,7 @@ struct FocusBarWidgetView: View {
 
 private extension WidgetSnapshot {
     var tint: Color { phase == .focus ? .orange : .green }
-    var phaseTitle: String { phase == .focus ? "Fokus" : "Istirahat" }
+    var phaseTitle: String { phase == .focus ? "Fokus" : String(localized: "Istirahat") }
     var phaseSymbol: String { phase == .focus ? "brain.head.profile" : "cup.and.saucer.fill" }
 }
 
@@ -129,11 +129,11 @@ private struct TimerPanel: View {
     }
 
     private var statusTitle: String {
-        if entry.finished { return "\(snapshot.phaseTitle) selesai" }
+        if entry.finished { return String(localized: "\(snapshot.phaseTitle) selesai") }
         switch snapshot.state {
         case .running: return snapshot.phaseTitle
         case .paused: return "Dijeda"
-        case .idle: return "Siap fokus"
+        case .idle: return String(localized: "Siap fokus")
         }
     }
 

@@ -43,9 +43,9 @@ struct UpdateAlertContent: View {
                         .lineLimit(1)
 
                     HStack(spacing: 8) {
-                        button("Unduh", prominent: true) { services.updates.download(release) }
-                        button("Lewati versi ini", prominent: false) { services.updates.skip(release) }
-                        button("Nanti", prominent: false) {}
+                        button(String(localized: "Unduh"), prominent: true) { services.updates.download(release) }
+                        button(String(localized: "Lewati versi ini"), prominent: false) { services.updates.skip(release) }
+                        button(String(localized: "Nanti"), prominent: false) {}
                     }
                     .padding(.top, 4)
                 }
@@ -65,7 +65,7 @@ struct UpdateAlertContent: View {
             .split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .first { !$0.isEmpty && !$0.hasPrefix("#") }
-        let plain = (line ?? "Unduh DMG terbaru dari GitHub.")
+        let plain = (line ?? String(localized: "Unduh DMG terbaru dari GitHub."))
             .replacingOccurrences(of: "**", with: "")
             .trimmingCharacters(in: CharacterSet(charactersIn: "-* "))
         return plain

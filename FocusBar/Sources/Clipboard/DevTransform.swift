@@ -147,13 +147,13 @@ nonisolated enum DevTransformer {
                 .map { String(decoding: $0, as: UTF8.self) } ?? "{}"
         }
         var lines = ["// Header", pretty(jwt.header), "", "// Payload", pretty(jwt.payload)]
-        let times = [("iat", "Dibuat"), ("nbf", "Berlaku mulai"), ("exp", "Kedaluwarsa")]
+        let times = [("iat", "Dibuat"), ("nbf", String(localized: "Berlaku mulai")), ("exp", "Kedaluwarsa")]
         let described = times.compactMap { key, label -> String? in
             guard let seconds = (jwt.payload[key] as? NSNumber)?.doubleValue else { return nil }
             return "// \(label) (\(key)): \(describe(date: Date(timeIntervalSince1970: seconds), now: now))"
         }
         if !described.isEmpty { lines += [""] + described }
-        lines += ["", "// Tanda tangan tidak diverifikasi."]
+        lines += ["", String(localized: "// Tanda tangan tidak diverifikasi.")]
         return lines.joined(separator: "\n")
     }
 
@@ -292,7 +292,7 @@ nonisolated enum SwiftNames {
 
     static func type(_ name: String) -> String {
         let property = property(name)
-        return property.hasPrefix("_") ? "Item" + property.dropFirst() : capitalizedFirst(property)
+        return property.hasPrefix("_") ? String(localized: "Item") + property.dropFirst() : capitalizedFirst(property)
     }
 
     static func escaped(_ name: String) -> String {
@@ -305,7 +305,7 @@ nonisolated enum SwiftNames {
         if lower.hasSuffix("ies"), word.count > 3 { return word.dropLast(3) + "y" }
         if lower.hasSuffix("sses") { return String(word.dropLast(2)) }
         if lower.hasSuffix("s"), !lower.hasSuffix("ss"), word.count > 3 { return String(word.dropLast()) }
-        return word + "Item"
+        return word + String(localized: "Item")
     }
 
     private static func lowercasedFirst(_ word: String) -> String {

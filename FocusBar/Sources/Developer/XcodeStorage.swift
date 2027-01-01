@@ -37,15 +37,15 @@ nonisolated struct StorageItem: Identifiable, Hashable {
         var note: String {
             switch self {
             case .derivedData:
-                "Hasil build dan index. Aman dihapus; Xcode membuatnya ulang saat build berikutnya (build pertama jadi lebih lama)."
+                String(localized: "Hasil build dan index. Aman dihapus; Xcode membuatnya ulang saat build berikutnya (build pertama jadi lebih lama).")
             case .simulators:
-                "Disarankan: simulator yang runtime iOS-nya sudah dihapus, jadi tidak bisa dijalankan lagi. Simulator dihapus permanen lewat simctl."
+                String(localized: "Disarankan: simulator yang runtime iOS-nya sudah dihapus, jadi tidak bisa dijalankan lagi. Simulator dihapus permanen lewat simctl.")
             case .deviceSupport:
-                "Simbol debug per versi iOS dari iPhone yang pernah disambungkan. Dibuat ulang otomatis saat perangkat itu tersambung lagi."
+                String(localized: "Simbol debug per versi iOS dari iPhone yang pernah disambungkan. Dibuat ulang otomatis saat perangkat itu tersambung lagi.")
             case .archives:
-                "Berisi dSYM untuk membaca crash report. Hapus hanya versi yang sudah tidak beredar di App Store."
+                String(localized: "Berisi dSYM untuk membaca crash report. Hapus hanya versi yang sudah tidak beredar di App Store.")
             case .caches:
-                "Cache SwiftUI Previews dan simulator. Aman dihapus."
+                String(localized: "Cache SwiftUI Previews dan simulator. Aman dihapus.")
             }
         }
     }
@@ -173,7 +173,7 @@ final class XcodeStorage {
                 // Folder bersama seperti ModuleCache.noindex / CompilationCache.noindex.
                 let name = folder.lastPathComponent.replacingOccurrences(of: ".noindex", with: "")
                 return StorageItem(category: .derivedData, url: folder, name: name,
-                                   detail: "Cache bersama semua project", lastUsed: lastUsed,
+                                   detail: String(localized: "Cache bersama semua project"), lastUsed: lastUsed,
                                    isSuggested: daysAgo(lastUsed) > 30)
             }
 
@@ -185,7 +185,7 @@ final class XcodeStorage {
                 name: name,
                 detail: (workspace as NSString).abbreviatingWithTildeInPath,
                 lastUsed: lastUsed,
-                flag: missing ? "Project sudah tidak ada" : nil,
+                flag: missing ? String(localized: "Project sudah tidak ada") : nil,
                 isSuggested: missing || daysAgo(lastUsed) > 30
             )
         }
@@ -199,7 +199,7 @@ final class XcodeStorage {
                 category: .deviceSupport,
                 url: folder,
                 name: folder.lastPathComponent,
-                detail: "Simbol debug perangkat",
+                detail: String(localized: "Simbol debug perangkat"),
                 lastUsed: lastUsed,
                 isSuggested: daysAgo(lastUsed) > 90
             )
@@ -253,7 +253,7 @@ final class XcodeStorage {
             detail: device.runtimeName,
             lastUsed: device.lastUsedAt,
             size: device.dataSize,
-            flag: device.isAvailable ? nil : "Runtime tidak tersedia",
+            flag: device.isAvailable ? nil : String(localized: "Runtime tidak tersedia"),
             isSuggested: !device.isAvailable,
             simulatorUDID: device.udid
         )

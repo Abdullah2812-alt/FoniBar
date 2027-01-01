@@ -87,3 +87,14 @@ struct FormattingTests {
         #expect(seconds.shortDuration == expected)
     }
 }
+
+@Suite struct EnglishCommandAliasTests {
+    @Test("Perintah versi Inggris di petunjuk juga bisa dijalankan",
+          arguments: ["open build", "open doctor", "open storage", "open profiles", "open summary",
+                      "open simulators", "open stats", "open tasks", "focus 25"])
+    func aliases(_ text: String) {
+        let command = Command(text)
+        #expect(command != .task(text))
+        #expect(command != .empty)
+    }
+}

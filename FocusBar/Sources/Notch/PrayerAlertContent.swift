@@ -23,7 +23,7 @@ nonisolated enum PrayerAlertStyle: String, CaseIterable, Identifiable, Sendable 
     var title: String {
         switch self {
         case .sky: "Langit"
-        case .timeline: "Garis waktu"
+        case .timeline: String(localized: "Garis waktu")
         case .countdown: "Hitung mundur"
         case .calligraphy: "Kaligrafi"
         case .classic: "Klasik"
@@ -118,10 +118,10 @@ struct PrayerAlertInfo {
 
     /// "10 menit lagi" atau "Masuk 15.12".
     var timing: String {
-        alert.arrived ? "Masuk \(clock)" : "\(minutesLeft) menit lagi"
+        alert.arrived ? String(localized: "Masuk \(clock)") : String(localized: "\(minutesLeft) menit lagi")
     }
 
-    var headline: String { alert.arrived ? "Waktu shalat" : "Shalat sebentar lagi" }
+    var headline: String { alert.arrived ? String(localized: "Waktu shalat") : String(localized: "Shalat sebentar lagi") }
 
     /// Panjang jendela pengingat, untuk progres hitung mundur.
     var leadWindow: TimeInterval { TimeInterval(max(Preferences.prayerReminderMinutes, 10) * 60) }
@@ -169,24 +169,24 @@ private struct PrayerAlertActions: View {
     var body: some View {
         HStack(spacing: 8) {
             if alert.arrived {
-                button("Sudah shalat", systemImage: "checkmark", prominent: true) {
+                button(String(localized: "Sudah shalat"), systemImage: "checkmark", prominent: true) {
                     services.prayer.markPrayed(alert.time)
                     services.notch.dismissAlert()
                 }
                 if timer.state == .paused {
-                    button("Lanjutkan fokus", systemImage: "play.fill", prominent: false) {
+                    button(String(localized: "Lanjutkan fokus"), systemImage: "play.fill", prominent: false) {
                         timer.toggle()
                         services.notch.dismissAlert()
                     }
                 }
             } else if timer.state == .running {
-                button("Jeda fokus", systemImage: "pause.fill", prominent: true) {
+                button(String(localized: "Jeda fokus"), systemImage: "pause.fill", prominent: true) {
                     timer.pause()
                     services.notch.dismissAlert()
                 }
             }
             if !compact {
-                button("Tutup", systemImage: nil, prominent: false) {
+                button(String(localized: "Tutup"), systemImage: nil, prominent: false) {
                     services.notch.dismissAlert()
                 }
             }
@@ -344,7 +344,7 @@ private struct TimelinePrayerAlert: View {
                                 .monospacedDigit()
                                 .foregroundStyle(PrayerTheme.tint)
                         }
-                        Text(info.alert.pausedFocus ? "\(info.timing) · fokus dijeda" : info.timing)
+                        Text(info.alert.pausedFocus ? String(localized: "\(info.timing) · fokus dijeda") : info.timing)
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -544,7 +544,7 @@ private struct ClassicPrayerAlert: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(info.alert.arrived ? "Waktu \(info.name.title)" : "\(info.name.title) \(info.clock)")
                         .font(.title3.weight(.semibold))
-                    Text(info.alert.arrived ? (info.alert.pausedFocus ? "\(info.clock) · sesi fokus dijeda" : "Masuk pukul \(info.clock)") : info.timing)
+                    Text(info.alert.arrived ? (info.alert.pausedFocus ? String(localized: "\(info.clock) · sesi fokus dijeda") : String(localized: "Masuk pukul \(info.clock)")) : info.timing)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     PrayerAlertActions(alert: info.alert)

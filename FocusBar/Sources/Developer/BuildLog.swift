@@ -14,7 +14,7 @@ nonisolated enum BuildStatus: String, Sendable, Codable {
     var title: String {
         switch self {
         case .succeeded: "Berhasil"
-        case .failed: "Gagal"
+        case .failed: String(localized: "Gagal")
         case .cancelled: "Dibatalkan"
         }
     }

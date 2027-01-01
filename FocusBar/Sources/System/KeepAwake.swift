@@ -59,15 +59,15 @@ final class KeepAwake {
     /// "1j 45m lagi", "sampai dimatikan", atau "selama sesi fokus".
     func statusText(now: Date = .now) -> String {
         switch manualUntil {
-        case .indefinitely: "sampai dimatikan"
-        case .until(let end): "\(max(0, end.timeIntervalSince(now)).shortDuration) lagi"
-        case nil: focusHold ? "selama sesi fokus" : "mati"
+        case .indefinitely: String(localized: "sampai dimatikan")
+        case .until(let end): String(localized: "\(max(0, end.timeIntervalSince(now)).shortDuration) lagi")
+        case nil: focusHold ? String(localized: "selama sesi fokus") : String(localized: "mati")
         }
     }
 
     private func apply() {
         if isActive, assertionID == 0 {
-            let reason = "Fonibar: jaga Mac tetap menyala" as CFString
+            let reason = String(localized: "Fonibar: jaga Mac tetap menyala") as CFString
             let result = IOPMAssertionCreateWithName(
                 kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                 IOPMAssertionLevel(kIOPMAssertionLevelOn),

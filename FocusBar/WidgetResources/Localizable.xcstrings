@@ -1,0 +1,120 @@
+{
+  "sourceLanguage": "id",
+  "strings": {
+    "%@ selesai": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ finished"
+          }
+        }
+      }
+    },
+    "%lld hari": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days"
+          }
+        }
+      }
+    },
+    "%lld/%lldm": {
+      "localizations": {
+        "id": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld/%2$lldm"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "+%lld lainnya": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld more"
+          }
+        }
+      }
+    },
+    "00:00": {
+      "shouldTranslate": false
+    },
+    "Fonibar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonibar"
+          }
+        }
+      }
+    },
+    "Hari ini": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Istirahat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break"
+          }
+        }
+      }
+    },
+    "Semua beres 🎉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All done 🎉"
+          }
+        }
+      }
+    },
+    "Siap fokus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to focus"
+          }
+        }
+      }
+    },
+    "Timer fokus, target harian, dan tugas berikutnya.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus timer, daily goal, and next task."
+          }
+        }
+      }
+    },
+    "Tugas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

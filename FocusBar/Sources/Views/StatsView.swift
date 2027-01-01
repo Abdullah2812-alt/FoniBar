@@ -19,11 +19,11 @@ struct StatsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(spacing: 12) {
-                    StatCard(title: "Hari ini", value: "\(stats.today)", unit: "/ \(dailyGoal) menit",
+                    StatCard(title: String(localized: "Hari ini"), value: "\(stats.today)", unit: String(localized: "/ \(dailyGoal) menit"),
                              progress: Double(stats.today) / Double(max(dailyGoal, 1)))
-                    StatCard(title: "Minggu ini", value: "\(stats.thisWeek)", unit: "menit")
-                    StatCard(title: "Streak", value: "\(stats.streak)", unit: "hari")
-                    StatCard(title: "Gangguan hari ini", value: "\(stats.distractionsToday)", unit: "kali")
+                    StatCard(title: String(localized: "Minggu ini"), value: "\(stats.thisWeek)", unit: String(localized: "menit"))
+                    StatCard(title: "Streak", value: "\(stats.streak)", unit: String(localized: "hari"))
+                    StatCard(title: String(localized: "Gangguan hari ini"), value: "\(stats.distractionsToday)", unit: "kali")
                 }
 
                 VStack(alignment: .leading, spacing: 8) {

@@ -160,10 +160,10 @@ struct NowPlayingRow: View {
 
                 if monitor.supportsControls {
                     HStack(spacing: 2) {
-                        ControlButton(symbol: "backward.fill", help: "Lagu sebelumnya") { monitor.send(.previous) }
+                        ControlButton(symbol: "backward.fill", help: String(localized: "Lagu sebelumnya")) { monitor.send(.previous) }
                         ControlButton(symbol: media.isPlaying ? "pause.fill" : "play.fill",
                                       help: media.isPlaying ? "Jeda" : "Putar") { monitor.send(.playPause) }
-                        ControlButton(symbol: "forward.fill", help: "Lagu berikutnya") { monitor.send(.next) }
+                        ControlButton(symbol: "forward.fill", help: String(localized: "Lagu berikutnya")) { monitor.send(.next) }
                     }
                 } else {
                     MediaAnimationView(isPlaying: media.isPlaying, tint: media.tint, height: 14)

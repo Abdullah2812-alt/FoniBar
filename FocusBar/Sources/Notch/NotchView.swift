@@ -162,7 +162,7 @@ private struct ExpandedNotchContent: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                NotchTabButton(title: "Hari ini", symbol: "sun.max",
+                NotchTabButton(title: String(localized: "Hari ini"), symbol: "sun.max",
                                isSelected: model.tab == .focus) { model.tab = .focus }
                 NotchTabButton(title: tray.items.isEmpty ? "Tray" : "Tray \(tray.items.count)",
                                symbol: "tray.full",
@@ -184,11 +184,11 @@ private struct ExpandedNotchContent: View {
                     set: { pinnedTimer = $0; if $0 { model.tab = .focus } }
                 ))
                 KeepAwakeIndicator()
-                NotchHeaderButton(symbol: "rectangle.grid.2x2", help: "Buka Dashboard") {
+                NotchHeaderButton(symbol: "rectangle.grid.2x2", help: String(localized: "Buka Dashboard")) {
                     AppServices.shared.openDashboard()
                 }
                 .padding(.leading, 2)
-                NotchHeaderButton(symbol: "gearshape", help: "Pengaturan") {
+                NotchHeaderButton(symbol: "gearshape", help: String(localized: "Pengaturan")) {
                     AppServices.shared.openSettings()
                 }
             }

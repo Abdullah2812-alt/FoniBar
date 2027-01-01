@@ -164,29 +164,29 @@ struct WeeklyReport {
     }
 
     var markdown: String {
-        var lines = ["# Ringkasan Fokus · \(rangeText)", ""]
+        var lines = [String(localized: "# Ringkasan Fokus · \(rangeText)"), ""]
 
-        var total = "- **Total fokus:** \(TimeInterval(totalMinutes * 60).shortDuration)"
+        var total = String(localized: "- **Total fokus:** \(TimeInterval(totalMinutes * 60).shortDuration)")
         if let change = changeFromPreviousWeek {
-            total += " (\(change >= 0 ? "+" : "")\(change)% dari minggu lalu)"
+            total += String(localized: " (\(change >= 0 ? "+" : "")\(change)% dari minggu lalu)")
         }
         lines.append(total)
-        lines.append("- **Sesi:** \(sessionCount) · rata-rata \(averageSessionMinutes) menit")
-        lines.append("- **Gangguan:** \(distractions)")
+        lines.append(String(localized: "- **Sesi:** \(sessionCount) · rata-rata \(averageSessionMinutes) menit"))
+        lines.append(String(localized: "- **Gangguan:** \(distractions)"))
         if let best = bestDay {
-            lines.append("- **Hari terbaik:** \(best.day.formatted(.dateTime.weekday(.wide))) (\(best.minutes) menit)")
+            lines.append(String(localized: "- **Hari terbaik:** \(best.day.formatted(.dateTime.weekday(.wide))) (\(best.minutes) menit)"))
         }
         if let peak = peakHour {
-            lines.append("- **Jam paling fokus:** \(String(format: "%02d.00", peak))–\(String(format: "%02d.00", (peak + 1) % 24))")
+            lines.append(String(localized: "- **Jam paling fokus:** \(String(format: "%02d.00", peak))–\(String(format: "%02d.00", (peak + 1) % 24))"))
         }
 
-        lines += ["", "## Per hari", "", "| Hari | Menit |", "|---|---:|"]
+        lines += ["", String(localized: "## Per hari"), "", String(localized: "| Hari | Menit |"), "|---|---:|"]
         for day in dailyMinutes {
             lines.append("| \(day.day.formatted(.dateTime.weekday(.wide).day().month())) | \(day.minutes) |")
         }
 
         if !topTasks.isEmpty {
-            lines += ["", "## Tugas teratas", ""]
+            lines += ["", String(localized: "## Tugas teratas"), ""]
             for (index, task) in topTasks.enumerated() {
                 lines.append("\(index + 1). \(task.title) · \(TimeInterval(task.minutes * 60).shortDuration)")
             }

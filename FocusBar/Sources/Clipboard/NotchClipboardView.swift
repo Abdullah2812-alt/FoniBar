@@ -15,10 +15,10 @@ struct NotchClipboardView: View {
     var body: some View {
         Group {
             if !enabled {
-                placeholder(symbol: "doc.on.clipboard", text: "Riwayat clipboard dimatikan di Pengaturan")
+                placeholder(symbol: "doc.on.clipboard", text: String(localized: "Riwayat clipboard dimatikan di Pengaturan"))
             } else if history.items.isEmpty {
                 placeholder(symbol: "doc.on.clipboard",
-                            text: "Salin sesuatu, riwayatnya muncul di sini.\nHanya di memori, hilang saat Fonibar ditutup.")
+                            text: String(localized: "Salin sesuatu, riwayatnya muncul di sini.\nHanya di memori, hilang saat Fonibar ditutup."))
             } else {
                 HStack(alignment: .top, spacing: 8) {
                     ScrollView {

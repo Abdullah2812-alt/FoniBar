@@ -49,9 +49,9 @@ nonisolated struct PowerState: Equatable, Sendable {
     var isFull: Bool { isCharged || percent == 100 }
 
     var statusText: String {
-        if isFull { return "Terisi penuh" }
+        if isFull { return String(localized: "Terisi penuh") }
         // Pengisian teroptimasi macOS bisa menahan baterai di 80% walau charger tersambung.
-        return isCharging ? "Mengisi daya" : "Tersambung ke daya"
+        return isCharging ? String(localized: "Mengisi daya") : String(localized: "Tersambung ke daya")
     }
 }
 
