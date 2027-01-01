@@ -45,6 +45,7 @@ enum Preferences {
     static let prayerOffsetsKey = "prayerOffsets"
     static let prayerAlertStyleKey = "prayerAlertStyle"
     static let buildAlertsKey = "buildAlerts"
+    static let chargingAlertKey = "chargingAlert"
     static let buildAlertMinSecondsKey = "buildAlertMinSeconds"
     static let hotKeyCodeKey = "hotKeyCode"
     static let hotKeyModifiersKey = "hotKeyModifiers"
@@ -85,6 +86,7 @@ enum Preferences {
             prayerAlertStyleKey: PrayerAlertStyle.sky.rawValue,
             nowPlayingAnimationKey: MediaAnimationStyle.bars.rawValue,
             buildAlertsKey: true,
+            chargingAlertKey: true,
             buildAlertMinSecondsKey: 20,
             hotKeyCodeKey: Int(HotKeyCombo.default.keyCode),
             hotKeyModifiersKey: Int(HotKeyCombo.default.modifiers),
@@ -120,6 +122,7 @@ enum Preferences {
         NotchPlacement(rawValue: UserDefaults.standard.string(forKey: notchPlacementKey) ?? "") ?? .automatic
     }
     static var buildAlerts: Bool { UserDefaults.standard.bool(forKey: buildAlertsKey) }
+    static var chargingAlert: Bool { UserDefaults.standard.bool(forKey: chargingAlertKey) }
     static var buildAlertMinSeconds: Int { UserDefaults.standard.integer(forKey: buildAlertMinSecondsKey) }
 
     static var calendarEnabled: Bool { UserDefaults.standard.bool(forKey: calendarEnabledKey) }

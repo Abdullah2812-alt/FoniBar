@@ -29,6 +29,17 @@ enum NotchAlert: Equatable {
     }
 }
 
+/// Kabar singkat yang membuat notch turun sedikit tanpa membuka panel penuh.
+enum NotchFlash: Equatable {
+    case charging
+
+    var duration: Duration {
+        switch self {
+        case .charging: .seconds(4)
+        }
+    }
+}
+
 @Observable
 final class NotchModel {
     enum Tab { case focus, tray, clipboard }
@@ -38,6 +49,7 @@ final class NotchModel {
     var isDropTargeted = false
     /// Saat terisi, notch menampilkan alert, bukan isi biasa.
     var alert: NotchAlert?
+    var flash: NotchFlash?
     var isEditing = false
     /// Ukuran notch fisik, dibaca dari NSScreen.
     var notchSize = CGSize(width: 185, height: 32)
@@ -52,6 +64,10 @@ final class NotchModel {
     static let wingWidth: CGFloat = 70
     /// Window sedikit lebih besar dari panel expanded untuk ruang bayangan.
     static let windowSize = CGSize(width: 600, height: 230)
+
+    func flashSize() -> CGSize {
+        CGSize(width: notchSize.width + 180, height: notchSize.height + 40)
+    }
 
     func collapsedSize(isLive: Bool) -> CGSize {
         isLive
