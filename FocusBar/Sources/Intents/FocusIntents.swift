@@ -116,11 +116,11 @@ struct FocusStatusIntent: AppIntent {
         let status: String
         switch timer.state {
         case .idle:
-            status = "Tidak ada sesi aktif. Hari ini \(today) dari \(goal) menit."
+            status = String(localized: "Tidak ada sesi aktif. Hari ini \(today) dari \(goal) menit.")
         case .running, .paused:
-            let paused = timer.state == .paused ? " (dijeda)" : ""
-            let task = timer.focusTask.map { " untuk \"\($0.title)\"" } ?? ""
-            status = "\(timer.phase.title) \(timer.formattedRemaining) tersisa\(task)\(paused). Hari ini \(today) dari \(goal) menit."
+            let paused = timer.state == .paused ? String(localized: " (dijeda)") : ""
+            let task = timer.focusTask.map { String(localized: " untuk \"\($0.title)\"") } ?? ""
+            status = String(localized: "\(timer.phase.title) \(timer.formattedRemaining) tersisa\(task)\(paused). Hari ini \(today) dari \(goal) menit.")
         }
         return .result(value: status, dialog: "\(status)")
     }

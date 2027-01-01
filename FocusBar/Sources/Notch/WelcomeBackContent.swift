@@ -42,14 +42,14 @@ struct WelcomeBackContent: View {
                         .foregroundStyle(.secondary)
 
                     HStack(spacing: 8) {
-                        button("Lanjutkan", prominent: true) {
+                        button(String(localized: "Lanjutkan"), prominent: true) {
                             timer.start()
                         }
-                        button("Hitung \(away.shortDuration) itu", prominent: false) {
+                        button(String(localized: "Hitung \(away.shortDuration) itu"), prominent: false) {
                             timer.consume(away)
                             if timer.state == .paused { timer.start() }
                         }
-                        button("Nanti", prominent: false) {}
+                        button(String(localized: "Nanti"), prominent: false) {}
                     }
                     .padding(.top, 4)
                 }

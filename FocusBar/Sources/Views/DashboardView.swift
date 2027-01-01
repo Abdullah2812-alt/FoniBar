@@ -22,6 +22,23 @@ struct DashboardView: View {
         case snippets = "Snippet"
 
         var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .stats: String(localized: "Statistik")
+            case .review: String(localized: "Ringkasan Mingguan")
+            case .tasks: String(localized: "Tugas")
+            case .storage: String(localized: "Penyimpanan Xcode")
+            case .simulators: String(localized: "Simulator")
+            case .builds: String(localized: "Waktu Build")
+            case .doctor: String(localized: "Environment Doctor")
+            case .profiles: String(localized: "Provisioning Profile")
+            case .projects: String(localized: "Project")
+            case .ports: String(localized: "Port")
+            case .snippets: String(localized: "Snippet")
+            }
+        }
+
         static let focus: [Section] = [.stats, .review, .tasks]
         static let developer: [Section] = [.projects, .snippets, .ports, .builds, .storage, .simulators, .profiles, .doctor]
         var symbol: String {
@@ -48,12 +65,12 @@ struct DashboardView: View {
             List(selection: $router.section) {
                 SwiftUI.Section("Fokus") {
                     ForEach(Section.focus) { section in
-                        Label(section.rawValue, systemImage: section.symbol)
+                        Label(section.title, systemImage: section.symbol)
                     }
                 }
                 SwiftUI.Section("Developer") {
                     ForEach(Section.developer) { section in
-                        Label(section.rawValue, systemImage: section.symbol)
+                        Label(section.title, systemImage: section.symbol)
                     }
                 }
             }

@@ -59,20 +59,20 @@ struct WeeklyReviewView: View {
     private func summaryCards(_ report: WeeklyReport) -> some View {
         HStack(spacing: 12) {
             ReviewCard(
-                title: "Total fokus",
+                title: String(localized: "Total fokus"),
                 value: TimeInterval(report.totalMinutes * 60).shortDuration,
-                detail: report.changeFromPreviousWeek.map { "\($0 >= 0 ? "▲" : "▼") \(abs($0))% dari minggu lalu" }
-                    ?? "Minggu lalu kosong",
+                detail: report.changeFromPreviousWeek.map { String(localized: "\($0 >= 0 ? "▲" : "▼") \(abs($0))% dari minggu lalu") }
+                    ?? String(localized: "Minggu lalu kosong"),
                 detailColor: (report.changeFromPreviousWeek ?? 0) >= 0 ? .green : .orange
             )
-            ReviewCard(title: "Sesi", value: "\(report.sessionCount)",
-                       detail: "rata-rata \(report.averageSessionMinutes) menit")
-            ReviewCard(title: "Hari terbaik",
+            ReviewCard(title: String(localized: "Sesi"), value: "\(report.sessionCount)",
+                       detail: String(localized: "rata-rata \(report.averageSessionMinutes) menit"))
+            ReviewCard(title: String(localized: "Hari terbaik"),
                        value: report.bestDay?.day.formatted(.dateTime.weekday(.wide)) ?? "–",
-                       detail: report.bestDay.map { "\($0.minutes) menit" } ?? "Belum ada sesi")
-            ReviewCard(title: "Gangguan", value: "\(report.distractions)",
+                       detail: report.bestDay.map { "\($0.minutes) menit" } ?? String(localized: "Belum ada sesi"))
+            ReviewCard(title: String(localized: "Gangguan"), value: "\(report.distractions)",
                        detail: report.sessionCount > 0
-                           ? String(format: "%.1f per sesi", Double(report.distractions) / Double(report.sessionCount))
+                           ? String(format: String(localized: "%.1f per sesi"), Double(report.distractions) / Double(report.sessionCount))
                            : "–")
         }
     }
@@ -175,7 +175,7 @@ struct WeeklyReviewView: View {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         let stamp = report.week.start.formatted(.iso8601.year().month().day())
-        panel.nameFieldStringValue = "Ringkasan-Fokus-\(stamp).md"
+        panel.nameFieldStringValue = String(localized: "Ringkasan-Fokus-\(stamp).md")
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         try? report.markdown.write(to: url, atomically: true, encoding: .utf8)

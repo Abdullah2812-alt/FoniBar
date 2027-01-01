@@ -63,7 +63,7 @@ struct BlockedAppsEditor: View {
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
         panel.directoryURL = URL(filePath: "/Applications")
-        panel.prompt = "Tambahkan"
+        panel.prompt = String(localized: "Tambahkan")
         guard panel.runModal() == .OK else { return }
         add(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
     }

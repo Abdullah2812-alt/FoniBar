@@ -21,9 +21,9 @@ struct MeetingInfo: Identifiable, Equatable {
 
     /// "25m lagi", "1j 10m lagi", atau "sedang berlangsung".
     var relativeText: String {
-        if isOngoing { return "sedang berlangsung" }
+        if isOngoing { return String(localized: "sedang berlangsung") }
         let seconds = max(0, start.timeIntervalSinceNow)
-        return "\(seconds.shortDuration) lagi"
+        return String(localized: "\(seconds.shortDuration) lagi")
     }
 }
 
@@ -135,7 +135,7 @@ final class CalendarService {
         MeetingInfo(
             // Event berulang punya identifier sama, jadi tambahkan waktu mulainya.
             id: "\(event.eventIdentifier ?? UUID().uuidString)-\(event.startDate.timeIntervalSince1970)",
-            title: event.title?.isEmpty == false ? event.title : "(Tanpa judul)",
+            title: event.title?.isEmpty == false ? event.title : String(localized: "(Tanpa judul)"),
             start: event.startDate,
             end: event.endDate,
             color: event.calendar.map { Color(cgColor: $0.cgColor) } ?? .accentColor,

@@ -24,6 +24,12 @@ let appGroup = "D3AB7Z9945.app.focusbar"
 
 let project = Project(
     name: "FocusBar",
+    // Teks di kode ditulis dalam bahasa Indonesia; terjemahan Inggris ada di String Catalog.
+    options: .options(
+        automaticSchemesOptions: .disabled,
+        defaultKnownRegions: ["id", "en", "Base"],
+        developmentRegion: "id"
+    ),
     packages: [
         .remote(url: "https://github.com/batoulapps/adhan-swift", requirement: .upToNextMinor(from: "1.5.0")),
     ],
@@ -34,6 +40,8 @@ let project = Project(
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "MARKETING_VERSION": "0.1.2",
         "CURRENT_PROJECT_VERSION": "3",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     ]),
     targets: [
         .target(
@@ -89,6 +97,7 @@ let project = Project(
                 ],
             ]),
             sources: ["FocusBar/Widget/**", "FocusBar/Shared/**"],
+            resources: ["FocusBar/WidgetResources/**"],
             // Widget extension wajib di-sandbox.
             entitlements: .dictionary([
                 "com.apple.security.app-sandbox": true,
@@ -113,6 +122,15 @@ let project = Project(
                 // Tuist menebak nama file program dari nama target; app-nya sekarang Fonibar.app.
                 "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Fonibar.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fonibar",
             ]) { _, new in new })
+        ),
+    ],
+    schemes: [
+        // Tes membandingkan teks Indonesia, jadi dijalankan dalam bahasa sumber apa pun bahasa Mac-nya.
+        .scheme(
+            name: "FocusBar",
+            buildAction: .buildAction(targets: ["FocusBar"]),
+            testAction: .targets(["FocusBarTests"], options: .options(language: "id", region: "ID")),
+            runAction: .runAction(executable: "FocusBar")
         ),
     ]
 )

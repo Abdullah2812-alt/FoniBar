@@ -90,9 +90,9 @@ struct XcodeStorageView: View {
         let suggested = storage.totalSize(of: storage.items.filter(\.isSuggested))
         let selected = storage.totalSize(of: selectedItems)
         return HStack(spacing: 12) {
-            SummaryTile(title: "Total", value: total, tint: .primary)
-            SummaryTile(title: "Disarankan dibersihkan", value: suggested, tint: .orange)
-            SummaryTile(title: "Dipilih", value: selected, tint: .accentColor)
+            SummaryTile(title: String(localized: "Total"), value: total, tint: .primary)
+            SummaryTile(title: String(localized: "Disarankan dibersihkan"), value: suggested, tint: .orange)
+            SummaryTile(title: String(localized: "Dipilih"), value: selected, tint: .accentColor)
             if storage.isScanning {
                 ProgressView()
                     .controlSize(.small)
@@ -103,7 +103,7 @@ struct XcodeStorageView: View {
     }
 
     private var confirmTitle: String {
-        "Bersihkan \(selectedItems.count) item (\(storage.totalSize(of: selectedItems).formatted(.byteCount(style: .file))))?"
+        String(localized: "Bersihkan \(selectedItems.count) item (\(storage.totalSize(of: selectedItems).formatted(.byteCount(style: .file))))?")
     }
 
     private var confirmMessage: String {
@@ -111,12 +111,12 @@ struct XcodeStorageView: View {
         let others = selectedItems.count - simulators
         var parts: [String] = []
         if others > 0 {
-            parts.append("\(others) folder dipindahkan ke Trash dan masih bisa dipulihkan. Ruang baru benar-benar kosong setelah Trash dikosongkan.")
+            parts.append(String(localized: "\(others) folder dipindahkan ke Trash dan masih bisa dipulihkan. Ruang baru benar-benar kosong setelah Trash dikosongkan."))
         }
         if simulators > 0 {
-            parts.append("\(simulators) simulator dihapus permanen beserta app dan datanya.")
+            parts.append(String(localized: "\(simulators) simulator dihapus permanen beserta app dan datanya."))
         }
-        parts.append("Tutup Xcode dulu kalau project yang DerivedData-nya dihapus sedang terbuka.")
+        parts.append(String(localized: "Tutup Xcode dulu kalau project yang DerivedData-nya dihapus sedang terbuka."))
         return parts.joined(separator: "\n\n")
     }
 
@@ -129,7 +129,7 @@ struct XcodeStorageView: View {
             isRemoving = false
             var text = "\(outcome.freed.formatted(.byteCount(style: .file))) dibersihkan."
             if !outcome.failures.isEmpty {
-                text += " Gagal: \(outcome.failures.joined(separator: "; "))"
+                text += String(localized: " Gagal: \(outcome.failures.joined(separator: "; "))")
             }
             result = text
         }

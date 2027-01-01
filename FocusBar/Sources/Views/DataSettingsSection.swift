@@ -60,7 +60,7 @@ struct DataSettingsSection: View {
     }
 
     private func exportCSV() {
-        save(name: "Sesi Fonibar.csv", type: .commaSeparatedText) {
+        save(name: String(localized: "Sesi Fonibar.csv"), type: .commaSeparatedText) {
             let sessions = try BackupService.snapshot(of: context).sessions
             return Data(BackupService.sessionsCSV(sessions).utf8)
         }
@@ -73,7 +73,7 @@ struct DataSettingsSection: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data().write(to: url, options: .atomic)
-            message = ("Disimpan ke \(url.lastPathComponent)", false)
+            message = (String(localized: "Disimpan ke \(url.lastPathComponent)"), false)
         } catch {
             message = (error.localizedDescription, true)
         }
@@ -89,7 +89,7 @@ struct DataSettingsSection: View {
             let summary = try BackupService.merge(file, into: context)
             message = (summary.text, false)
         } catch let error as DecodingError {
-            message = ("Bukan file cadangan Fonibar yang valid (\(error.localizedDescription))", true)
+            message = (String(localized: "Bukan file cadangan Fonibar yang valid (\(error.localizedDescription))"), true)
         } catch {
             message = (error.localizedDescription, true)
         }

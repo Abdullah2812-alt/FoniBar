@@ -22,7 +22,7 @@ extension SimulatorService {
         }
 
         guard !booted.isEmpty else {
-            throw SimCommandError(message: "Tidak ada simulator yang menyala. Coba \"sim boot\".")
+            throw SimCommandError(message: String(localized: "Tidak ada simulator yang menyala. Coba \"sim boot\"."))
         }
         let names = booted.map(\.name).joined(separator: ", ")
 
@@ -43,23 +43,23 @@ extension SimulatorService {
         }
 
         return switch command {
-        case .appearance(let dark): "\(dark ? "Dark" : "Light") mode di \(names)"
-        case .statusBar: "Status bar 9:41 di \(names)"
-        case .resetStatusBar: "Status bar normal di \(names)"
-        case .screenshot: "Screenshot \(names) disimpan ke Desktop"
-        case .openURL(let url): "Membuka \(url) di \(names)"
-        case .shutdown: "\(names) dimatikan"
+        case .appearance(let dark): dark ? String(localized: "Dark mode di \(names)") : String(localized: "Light mode di \(names)")
+        case .statusBar: String(localized: "Status bar 9:41 di \(names)")
+        case .resetStatusBar: String(localized: "Status bar normal di \(names)")
+        case .screenshot: String(localized: "Screenshot \(names) disimpan ke Desktop")
+        case .openURL(let url): String(localized: "Membuka \(url) di \(names)")
+        case .shutdown: String(localized: "\(names) dimatikan")
         case .boot: ""
         }
     }
 
     private func bootMatching(_ query: String) async throws -> String {
         guard let device = Self.bestMatch(for: query, in: devices) else {
-            throw SimCommandError(message: "Tidak ada simulator yang cocok dengan \"\(query)\".")
+            throw SimCommandError(message: String(localized: "Tidak ada simulator yang cocok dengan \"\(query)\"."))
         }
         if device.isBooted {
             await showInSimulatorApp(device)
-            return "\(device.name) sudah menyala"
+            return String(localized: "\(device.name) sudah menyala")
         }
         await boot(device)
         if let lastError {

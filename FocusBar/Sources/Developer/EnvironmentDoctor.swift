@@ -96,7 +96,7 @@ nonisolated enum DoctorParser {
         if path.contains("/mise/") { return "mise" }
         if path.hasPrefix("/usr/bin/") { return "sistem" }
         if path.contains("homebrew") || path.hasPrefix("/usr/local/") { return "Homebrew" }
-        return "lainnya"
+        return String(localized: "lainnya")
     }
 
     // MARK: Evaluasi
@@ -110,9 +110,9 @@ nonisolated enum DoctorParser {
         var check = DoctorCheck(id: "xcode", title: "Xcode", symbol: "hammer", status: .ok, detail: "")
         guard !installs.isEmpty else {
             check.status = .problem
-            check.detail = "Tidak ditemukan"
-            check.problem = "Xcode belum terpasang di /Applications."
-            check.advice = "Pasang dari App Store atau developer.apple.com."
+            check.detail = String(localized: "Tidak ditemukan")
+            check.problem = String(localized: "Xcode belum terpasang di /Applications.")
+            check.advice = String(localized: "Pasang dari App Store atau developer.apple.com.")
             check.fix = .link(URL(string: "macappstore://apps.apple.com/app/id497799835")!)
             return check
         }
@@ -125,22 +125,22 @@ nonisolated enum DoctorParser {
         if installs.count > 1 {
             check.status = .info
             check.detail += " · \(installs.count) instalasi"
-            check.advice = "Terpasang: \(names.joined(separator: ", ")). Tiap versi bisa memakan 10 GB lebih."
+            check.advice = String(localized: "Terpasang: \(names.joined(separator: ", ")). Tiap versi bisa memakan 10 GB lebih.")
         }
 
         if versionError.localizedCaseInsensitiveContains("license") {
             check.status = .problem
-            check.problem = "Lisensi Xcode belum disetujui; xcodebuild, git, dan CocoaPods akan gagal."
-            check.advice = "Jalankan di Terminal (butuh password admin):"
+            check.problem = String(localized: "Lisensi Xcode belum disetujui; xcodebuild, git, dan CocoaPods akan gagal.")
+            check.advice = String(localized: "Jalankan di Terminal (butuh password admin):")
             check.fix = .command("sudo xcodebuild -license accept")
         } else if let selectedPath, selectedPath.contains("CommandLineTools") {
             check.status = .warning
-            check.problem = "xcode-select menunjuk ke Command Line Tools, bukan Xcode. xcodebuild dan simctl tidak bisa dipakai."
-            check.advice = "Arahkan ke Xcode (butuh password admin):"
+            check.problem = String(localized: "xcode-select menunjuk ke Command Line Tools, bukan Xcode. xcodebuild dan simctl tidak bisa dipakai.")
+            check.advice = String(localized: "Arahkan ke Xcode (butuh password admin):")
             check.fix = .command("sudo xcode-select -s \(installs[0].path)")
         } else if let selectedPath, !installs.contains(where: { selectedPath.hasPrefix($0.path) }) {
             check.status = .warning
-            check.problem = "xcode-select menunjuk ke \(selectedPath), yang tidak ada di daftar Xcode terpasang."
+            check.problem = String(localized: "xcode-select menunjuk ke \(selectedPath), yang tidak ada di daftar Xcode terpasang.")
             check.fix = .command("sudo xcode-select -s \(installs[0].path)")
         }
         return check
@@ -150,8 +150,8 @@ nonisolated enum DoctorParser {
         var check = DoctorCheck(id: "ruby", title: "Ruby", symbol: "diamond", status: .ok, detail: "")
         guard let active = paths.first else {
             check.status = .warning
-            check.detail = "Tidak ditemukan"
-            check.problem = "Ruby tidak ditemukan; CocoaPods butuh Ruby."
+            check.detail = String(localized: "Tidak ditemukan")
+            check.problem = String(localized: "Ruby tidak ditemukan; CocoaPods butuh Ruby.")
             check.fix = .command("brew install ruby")
             return check
         }
@@ -165,13 +165,13 @@ nonisolated enum DoctorParser {
         }
         if activeManager == "sistem" {
             check.status = .warning
-            check.problem = "Memakai Ruby bawaan macOS, yang sudah lama dan butuh sudo untuk memasang gem."
-            check.advice = "Pasang Ruby sendiri lewat Homebrew atau rbenv, lalu pasang ulang CocoaPods."
+            check.problem = String(localized: "Memakai Ruby bawaan macOS, yang sudah lama dan butuh sudo untuk memasang gem.")
+            check.advice = String(localized: "Pasang Ruby sendiri lewat Homebrew atau rbenv, lalu pasang ulang CocoaPods.")
             check.fix = .command("brew install ruby")
         } else if managers.count > 1 {
             check.status = .warning
-            check.problem = "Ada \(managers.count) pengelola Ruby (\(managers.joined(separator: ", "))). Yang aktif \(activeManager). Gem yang dipasang lewat satu tidak terlihat di yang lain, sumber klasik error \"pod: command not found\"."
-            check.advice = "Pilih satu, lalu hapus yang lain dari ~/.zshrc. Lihat urutannya dengan:"
+            check.problem = String(localized: "Ada \(managers.count) pengelola Ruby (\(managers.joined(separator: ", "))). Yang aktif \(activeManager). Gem yang dipasang lewat satu tidak terlihat di yang lain, sumber klasik error \"pod: command not found\".")
+            check.advice = String(localized: "Pilih satu, lalu hapus yang lain dari ~/.zshrc. Lihat urutannya dengan:")
             check.fix = .command("which -a ruby")
         }
         return check
@@ -181,35 +181,35 @@ nonisolated enum DoctorParser {
         var check = DoctorCheck(id: "android", title: "Android SDK", symbol: "apps.iphone", status: .ok, detail: "")
         guard let root, fileExists(root) else {
             check.status = .info
-            check.detail = "Tidak ditemukan"
-            check.advice = "Abaikan kalau tidak mengembangkan app Android atau Flutter untuk Android."
+            check.detail = String(localized: "Tidak ditemukan")
+            check.advice = String(localized: "Abaikan kalau tidak mengembangkan app Android atau Flutter untuk Android.")
             return check
         }
         check.detail = (root as NSString).abbreviatingWithTildeInPath
         var missing: [String] = []
-        if !fileExists("\(root)/platform-tools/adb") { missing.append("Platform-Tools (adb)") }
+        if !fileExists("\(root)/platform-tools/adb") { missing.append(String(localized: "Platform-Tools (adb)")) }
         if !fileExists("\(root)/cmdline-tools/latest/bin/sdkmanager") { missing.append("Command-line Tools") }
         if !missing.isEmpty {
             check.status = .warning
-            check.problem = "Belum ada: \(missing.joined(separator: ", ")). Tanpa Command-line Tools, `flutter doctor --android-licenses` gagal."
-            check.advice = "Android Studio → Settings → Languages & Frameworks → Android SDK → tab SDK Tools → centang \(missing.joined(separator: " dan ")) → Apply."
+            check.problem = String(localized: "Belum ada: \(missing.joined(separator: ", ")). Tanpa Command-line Tools, `flutter doctor --android-licenses` gagal.")
+            check.advice = String(localized: "Android Studio → Settings → Languages & Frameworks → Android SDK → tab SDK Tools → centang \(missing.joined(separator: " dan ")) → Apply.")
         }
         return check
     }
 
     static func diskCheck(freeBytes: Int64) -> DoctorCheck {
         let gigabytes = Double(freeBytes) / 1_000_000_000
-        var check = DoctorCheck(id: "disk", title: "Ruang disk", symbol: "internaldrive", status: .ok,
-                                detail: "\(Int(gigabytes)) GB kosong")
+        var check = DoctorCheck(id: "disk", title: String(localized: "Ruang disk"), symbol: "internaldrive", status: .ok,
+                                detail: String(localized: "\(Int(gigabytes)) GB kosong"))
         if gigabytes < 15 {
             check.status = .problem
-            check.problem = "Ruang hampir habis; build Xcode dan update simulator bisa gagal di tengah jalan."
+            check.problem = String(localized: "Ruang hampir habis; build Xcode dan update simulator bisa gagal di tengah jalan.")
         } else if gigabytes < 40 {
             check.status = .warning
-            check.problem = "Ruang mulai sempit untuk Xcode (DerivedData dan runtime simulator cepat membesar)."
+            check.problem = String(localized: "Ruang mulai sempit untuk Xcode (DerivedData dan runtime simulator cepat membesar).")
         }
         if check.status != .ok {
-            check.advice = "Bersihkan cache Xcode yang aman dihapus."
+            check.advice = String(localized: "Bersihkan cache Xcode yang aman dihapus.")
             check.fix = .openStorage
         }
         return check
@@ -222,8 +222,8 @@ nonisolated enum DoctorParser {
     ) -> DoctorCheck {
         guard let path else {
             return DoctorCheck(id: id, title: title, symbol: symbol,
-                               status: required ? .problem : .info, detail: "Tidak terpasang",
-                               problem: required ? "\(title) tidak ditemukan di PATH." : nil,
+                               status: required ? .problem : .info, detail: String(localized: "Tidak terpasang"),
+                               problem: required ? String(localized: "\(title) tidak ditemukan di PATH.") : nil,
                                advice: missingAdvice, fix: install)
         }
         let location = ((path as NSString).deletingLastPathComponent as NSString).abbreviatingWithTildeInPath
@@ -323,7 +323,7 @@ nonisolated enum DoctorChecks {
         return DoctorParser.toolCheck(id: "swift", title: "Swift", symbol: "swift",
                                       path: probe.which("swift"), version: text.flatMap(DoctorParser.swiftVersion),
                                       required: true, install: .command("xcode-select --install"),
-                                      missingAdvice: "Pasang Xcode atau Command Line Tools.")
+                                      missingAdvice: String(localized: "Pasang Xcode atau Command Line Tools."))
     }
 
     static func git(_ probe: DoctorProbe) async -> DoctorCheck {
@@ -331,7 +331,7 @@ nonisolated enum DoctorChecks {
         return DoctorParser.toolCheck(id: "git", title: "Git", symbol: "arrow.triangle.branch",
                                       path: probe.which("git"), version: text.flatMap(DoctorParser.version(in:)),
                                       required: true, install: .command("xcode-select --install"),
-                                      missingAdvice: "Git ikut terpasang bersama Command Line Tools.")
+                                      missingAdvice: String(localized: "Git ikut terpasang bersama Command Line Tools."))
     }
 
     static func homebrew(_ probe: DoctorProbe) async -> DoctorCheck {
@@ -339,7 +339,7 @@ nonisolated enum DoctorChecks {
         return DoctorParser.toolCheck(id: "brew", title: "Homebrew", symbol: "mug",
                                       path: probe.which("brew"), version: text.flatMap(DoctorParser.version(in:)),
                                       required: false, install: .link(URL(string: "https://brew.sh")!),
-                                      missingAdvice: "Opsional, tapi cara termudah memasang Ruby, CocoaPods, dan tool lain.")
+                                      missingAdvice: String(localized: "Opsional, tapi cara termudah memasang Ruby, CocoaPods, dan tool lain."))
     }
 
     static func ruby(_ probe: DoctorProbe) async -> DoctorCheck {
@@ -352,7 +352,7 @@ nonisolated enum DoctorChecks {
         return DoctorParser.toolCheck(id: "pods", title: "CocoaPods", symbol: "shippingbox",
                                       path: probe.which("pod"), version: text.flatMap(DoctorParser.version(in:)),
                                       required: false, install: .command("brew install cocoapods"),
-                                      missingAdvice: "Dibutuhkan project yang memakai Podfile (termasuk Flutter iOS dengan plugin).")
+                                      missingAdvice: String(localized: "Dibutuhkan project yang memakai Podfile (termasuk Flutter iOS dengan plugin)."))
     }
 
     static func flutter(_ probe: DoctorProbe) async -> DoctorCheck {
@@ -364,9 +364,9 @@ nonisolated enum DoctorChecks {
         var check = DoctorParser.toolCheck(id: "flutter", title: "Flutter", symbol: "bird",
                                            path: probe.which("flutter"), version: version,
                                            required: false, install: .link(URL(string: "https://docs.flutter.dev/get-started/install/macos")!),
-                                           missingAdvice: "Abaikan kalau tidak memakai Flutter.")
+                                           missingAdvice: String(localized: "Abaikan kalau tidak memakai Flutter."))
         if check.status == .ok {
-            check.advice = "Untuk pemeriksaan lengkap Flutter (lisensi Android, Chrome, dll.):"
+            check.advice = String(localized: "Untuk pemeriksaan lengkap Flutter (lisensi Android, Chrome, dll.):")
             check.fix = .command("flutter doctor -v")
         }
         return check
@@ -377,7 +377,7 @@ nonisolated enum DoctorChecks {
         return DoctorParser.toolCheck(id: "node", title: "Node.js", symbol: "curlybraces",
                                       path: probe.which("node"), version: text.flatMap(DoctorParser.version(in:)),
                                       required: false, install: .command("brew install node"),
-                                      missingAdvice: "Abaikan kalau tidak memakai React Native atau web.")
+                                      missingAdvice: String(localized: "Abaikan kalau tidak memakai React Native atau web."))
     }
 
     static func android(_ probe: DoctorProbe) -> DoctorCheck {

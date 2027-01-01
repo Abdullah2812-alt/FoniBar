@@ -76,7 +76,7 @@ struct ProjectsView: View {
         }
         .navigationTitle("Project")
         .navigationSubtitle(projects.hasLoaded ? "\(projects.projects.count) project" : "")
-        .searchable(text: $search, prompt: "Cari project")
+        .searchable(text: $search, prompt: String(localized: "Cari project"))
         .toolbar {
             Button("Muat ulang", systemImage: "arrow.clockwise") { Task { await projects.load() } }
                 .disabled(projects.isLoading)
@@ -142,6 +142,6 @@ private struct OpenButton: View {
         .menuStyle(.button)
         .controlSize(.small)
         .fixedSize()
-        .help(editor.map { "Buka di \($0.name)" } ?? "Tampilkan di Finder")
+        .help(editor.map { String(localized: "Buka di \($0.name)") } ?? String(localized: "Tampilkan di Finder"))
     }
 }

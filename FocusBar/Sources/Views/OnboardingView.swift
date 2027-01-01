@@ -87,10 +87,10 @@ private struct WelcomeStep: View {
                 .multilineTextAlignment(.center)
 
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 12) {
-                feature("timer", "Sesi fokus & istirahat", "Pomodoro dengan target harian dan statistik")
-                feature("shield.lefthalf.filled", "Penjaga fokus", "Diingatkan saat membuka app atau situs pengalih")
-                feature("hammer", "Alat developer", "Waktu build, simulator, pembersih Xcode, info git")
-                feature("calendar", "Sadar jadwal", "Sesi menyesuaikan meeting di kalender")
+                feature("timer", String(localized: "Sesi fokus & istirahat"), String(localized: "Pomodoro dengan target harian dan statistik"))
+                feature("shield.lefthalf.filled", String(localized: "Penjaga fokus"), String(localized: "Diingatkan saat membuka app atau situs pengalih"))
+                feature("hammer", String(localized: "Alat developer"), String(localized: "Waktu build, simulator, pembersih Xcode, info git"))
+                feature("calendar", String(localized: "Sadar jadwal"), String(localized: "Sesi menyesuaikan meeting di kalender"))
             }
             .padding(.top, 8)
             Spacer(minLength: 0)
@@ -114,17 +114,17 @@ private struct WelcomeStep: View {
 private struct NotchStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            StepHeader(symbol: "rectangle.topthird.inset.filled", title: "Semua ada di notch",
-                       subtitle: "Tidak perlu membuka window apa pun untuk bekerja.")
+            StepHeader(symbol: "rectangle.topthird.inset.filled", title: String(localized: "Semua ada di notch"),
+                       subtitle: String(localized: "Tidak perlu membuka window apa pun untuk bekerja."))
 
-            tip("cursorarrow.motionlines", "Arahkan kursor ke notch",
-                "Notch terbuka: timer, tugas, meeting berikutnya, dan status git.")
-            tip("tray.and.arrow.down", "Seret file ke notch",
-                "Simpan sementara di Tray, lalu seret keluar ke app lain.")
-            tip("keyboard", "Tekan \(Preferences.hotKey.display) di mana saja",
-                "Quick Capture: catat tugas atau jalankan perintah tanpa berpindah app.")
-            tip("rectangle.grid.2x2", "Tombol ▦ di notch",
-                "Membuka Dashboard: statistik, ringkasan mingguan, dan alat developer.")
+            tip("cursorarrow.motionlines", String(localized: "Arahkan kursor ke notch"),
+                String(localized: "Notch terbuka: timer, tugas, meeting berikutnya, dan status git."))
+            tip("tray.and.arrow.down", String(localized: "Seret file ke notch"),
+                String(localized: "Simpan sementara di Tray, lalu seret keluar ke app lain."))
+            tip("keyboard", String(localized: "Tekan \(Preferences.hotKey.display) di mana saja"),
+                String(localized: "Quick Capture: catat tugas atau jalankan perintah tanpa berpindah app."))
+            tip("rectangle.grid.2x2", String(localized: "Tombol ▦ di notch"),
+                String(localized: "Membuka Dashboard: statistik, ringkasan mingguan, dan alat developer."))
             Spacer(minLength: 0)
         }
     }
@@ -146,8 +146,8 @@ private struct NotchStep: View {
 private struct PermissionsStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            StepHeader(symbol: "lock.shield", title: "Izin",
-                       subtitle: "Semuanya opsional. Fitur yang izinnya tidak diberikan cukup tidak aktif.")
+            StepHeader(symbol: "lock.shield", title: String(localized: "Izin"),
+                       subtitle: String(localized: "Semuanya opsional. Fitur yang izinnya tidak diberikan cukup tidak aktif."))
             PermissionsList()
             Spacer(minLength: 0)
         }
@@ -156,18 +156,18 @@ private struct PermissionsStep: View {
 
 private struct CommandsStep: View {
     private let commands: [(String, String)] = [
-        ("fokus 25", "Mulai fokus 25 menit"),
-        ("beli kopi", "Teks biasa jadi tugas"),
-        ("branch", "Tugas dari branch git aktif"),
-        ("sim dark", "Dark mode di simulator"),
-        ("sim boot 16 pro", "Nyalakan simulator"),
-        ("buka build", "Buka halaman Waktu Build"),
+        (String(localized: "fokus 25"), String(localized: "Mulai fokus 25 menit")),
+        ("beli kopi", String(localized: "Teks biasa jadi tugas")),
+        ("branch", String(localized: "Tugas dari branch git aktif")),
+        ("sim dark", String(localized: "Dark mode di simulator")),
+        ("sim boot 16 pro", String(localized: "Nyalakan simulator")),
+        (String(localized: "buka build"), String(localized: "Buka halaman Waktu Build")),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            StepHeader(symbol: "command", title: "Perintah cepat",
-                       subtitle: "Ketik di Quick Capture (\(Preferences.hotKey.display)) atau di field tugas notch.")
+            StepHeader(symbol: "command", title: String(localized: "Perintah cepat"),
+                       subtitle: String(localized: "Ketik di Quick Capture (\(Preferences.hotKey.display)) atau di field tugas notch."))
             VStack(spacing: 0) {
                 ForEach(commands, id: \.0) { command, detail in
                     HStack {

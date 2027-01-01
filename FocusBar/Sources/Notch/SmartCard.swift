@@ -169,7 +169,7 @@ private struct TimerCard: View {
                         .foregroundStyle(.black)
                 }
                 .buttonStyle(.plain)
-                RoundIconButton(symbol: "forward.end.fill", help: "Lewati", action: timer.skip)
+                RoundIconButton(symbol: "forward.end.fill", help: String(localized: "Lewati"), action: timer.skip)
             }
         }
     }
@@ -222,7 +222,7 @@ private struct PrayerCard: View {
                 }
                 Spacer(minLength: 0)
                 if arrived {
-                    CardButton(title: "Sudah shalat", symbol: "checkmark", tint: .white, prominent: true) {
+                    CardButton(title: String(localized: "Sudah shalat"), symbol: "checkmark", tint: .white, prominent: true) {
                         prayer.markPrayed(time)
                     }
                 }
@@ -234,9 +234,9 @@ private struct PrayerCard: View {
 
     private func detail(_ time: PrayerTime, arrived: Bool) -> String {
         let clock = time.date.formatted(date: .omitted, time: .shortened)
-        if arrived { return "Masuk \(clock)" }
+        if arrived { return String(localized: "Masuk \(clock)") }
         let minutes = max(1, Int((time.date.timeIntervalSince(prayer.now) / 60).rounded(.up)))
-        return "\(clock) · \(minutes) menit lagi"
+        return String(localized: "\(clock) · \(minutes) menit lagi")
     }
 }
 
@@ -246,7 +246,7 @@ private struct MeetingCard: View {
     var body: some View {
         if let meeting {
             VStack(alignment: .leading, spacing: 8) {
-                CardLabel(title: meeting.isOngoing ? "Meeting berlangsung" : "Meeting berikutnya",
+                CardLabel(title: meeting.isOngoing ? String(localized: "Meeting berlangsung") : String(localized: "Meeting berikutnya"),
                           symbol: "calendar", tint: meeting.color)
                 HStack(spacing: 8) {
                     Capsule()
@@ -263,7 +263,7 @@ private struct MeetingCard: View {
                 }
                 Spacer(minLength: 0)
                 if let url = meeting.joinURL {
-                    CardButton(title: "Gabung", symbol: "video.fill", tint: meeting.color, prominent: true) {
+                    CardButton(title: String(localized: "Gabung"), symbol: "video.fill", tint: meeting.color, prominent: true) {
                         NSWorkspace.shared.open(url)
                     }
                 }
@@ -290,7 +290,7 @@ private struct BuildCard: View {
                         .font(.title2)
                         .foregroundStyle(tint)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(build.status == .failed ? "Gagal · \(build.errors) error" : build.status.title)
+                        Text(build.status == .failed ? String(localized: "Gagal · \(build.errors) error") : build.status.title)
                             .font(.headline)
                         Text("\(build.scheme) · \(build.duration.buildDuration)")
                             .font(.caption)
@@ -306,7 +306,7 @@ private struct BuildCard: View {
                     CardButton(title: "Xcode", symbol: "hammer", tint: tint, prominent: build.status == .failed) {
                         services.activateXcode()
                     }
-                    CardButton(title: "Riwayat", symbol: "chart.bar") {
+                    CardButton(title: String(localized: "Riwayat"), symbol: "chart.bar") {
                         services.openDashboard(.builds)
                     }
                 }
@@ -322,7 +322,7 @@ private struct MediaCard: View {
         if let media = monitor.current {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    CardLabel(title: "Sedang diputar", symbol: "music.note", tint: media.tint)
+                    CardLabel(title: String(localized: "Sedang diputar"), symbol: "music.note", tint: media.tint)
                     Spacer(minLength: 0)
                     MediaAnimationView(isPlaying: media.isPlaying, tint: media.tint, height: 12)
                 }
@@ -382,8 +382,8 @@ private struct MediaControl: View {
 
     private var label: String {
         switch symbol {
-        case "backward.fill": "Lagu sebelumnya"
-        case "forward.fill": "Lagu berikutnya"
+        case "backward.fill": String(localized: "Lagu sebelumnya")
+        case "forward.fill": String(localized: "Lagu berikutnya")
         case "pause.fill": "Jeda"
         default: "Putar"
         }
@@ -400,7 +400,7 @@ private struct SummaryCard: View {
     var body: some View {
         let stats = FocusStats(sessions: sessions)
         VStack(alignment: .leading, spacing: 8) {
-            CardLabel(title: "Hari ini", symbol: "sun.max.fill", tint: .orange)
+            CardLabel(title: String(localized: "Hari ini"), symbol: "sun.max.fill", tint: .orange)
             HStack(spacing: 12) {
                 GoalRing(showsLabel: false, lineWidth: 5, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
@@ -419,7 +419,7 @@ private struct SummaryCard: View {
                 }
             }
             Spacer(minLength: 0)
-            CardButton(title: "Mulai fokus \(focusMinutes) menit", symbol: "play.fill", tint: .orange, prominent: true) {
+            CardButton(title: String(localized: "Mulai fokus \(focusMinutes) menit"), symbol: "play.fill", tint: .orange, prominent: true) {
                 timer.start()
             }
         }

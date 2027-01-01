@@ -28,7 +28,7 @@ struct SnippetsView: View {
                         Button("Edit…") { editing = snippet }
                         Button("Duplikat") {
                             var copy = snippet
-                            copy.id = UUID(); copy.name += " (salinan)"; copy.useCount = 0; copy.lastUsed = nil
+                            copy.id = UUID(); copy.name += String(localized: " (salinan)"); copy.useCount = 0; copy.lastUsed = nil
                             library.upsert(copy)
                         }
                         Divider()
@@ -56,7 +56,7 @@ struct SnippetsView: View {
         }
         .navigationTitle("Snippet")
         .navigationSubtitle("\(library.snippets.count) perintah")
-        .searchable(text: $search, prompt: "Cari nama atau perintah")
+        .searchable(text: $search, prompt: String(localized: "Cari nama atau perintah"))
         .toolbar {
             Button("Snippet baru", systemImage: "plus") {
                 editing = CommandSnippet(name: "", command: "", directory: .activeProject)
@@ -217,7 +217,7 @@ private struct SnippetEditor: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Pilih"
+        panel.prompt = String(localized: "Pilih")
         if panel.runModal() == .OK, let url = panel.url { fixedPath = url.path }
     }
 }

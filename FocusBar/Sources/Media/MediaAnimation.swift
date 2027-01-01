@@ -380,7 +380,7 @@ struct MediaColorPicker: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            ColorSwatch(value: MediaColor.automatic, name: "Otomatis (warna sumber)")
+            ColorSwatch(value: MediaColor.automatic, name: String(localized: "Otomatis (warna sumber)"))
             ForEach(MediaColor.presets, id: \.hex) { preset in
                 ColorSwatch(value: preset.hex, name: preset.name)
             }

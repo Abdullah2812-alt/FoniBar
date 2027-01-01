@@ -14,6 +14,15 @@ struct ProfilesView: View {
         case valid = "Aktif"
         case expiring = "Segera habis"
         case removable = "Bisa dibuang"
+
+        var title: String {
+            switch self {
+            case .all: String(localized: "Semua")
+            case .valid: String(localized: "Aktif")
+            case .expiring: String(localized: "Segera habis")
+            case .removable: String(localized: "Bisa dibuang")
+            }
+        }
         var id: Self { self }
     }
 
@@ -73,7 +82,7 @@ struct ProfilesView: View {
             }
         }
         .navigationTitle("Provisioning Profile")
-        .searchable(text: $search, prompt: "Nama, bundle ID, tim, UUID")
+        .searchable(text: $search, prompt: String(localized: "Nama, bundle ID, tim, UUID"))
         .toolbar {
             ToolbarItem {
                 Button("Muat ulang", systemImage: "arrow.clockwise") { Task { await library.load() } }
@@ -91,7 +100,7 @@ struct ProfilesView: View {
                 let items = pendingTrash
                 Task {
                     let moved = await library.moveToTrash(items)
-                    message = "\(moved) profil dipindahkan ke Tempat Sampah"
+                    message = String(localized: "\(moved) profil dipindahkan ke Tempat Sampah")
                     if selected == nil { selection = nil }
                 }
             }
@@ -104,14 +113,14 @@ struct ProfilesView: View {
     }
 
     private var trashTitle: String {
-        pendingTrash.count == 1 ? "Pindahkan \"\(pendingTrash[0].name)\" ke Tempat Sampah?"
-            : "Pindahkan \(pendingTrash.count) profil ke Tempat Sampah?"
+        pendingTrash.count == 1 ? String(localized: "Pindahkan \"\(pendingTrash[0].name)\" ke Tempat Sampah?")
+            : String(localized: "Pindahkan \(pendingTrash.count) profil ke Tempat Sampah?")
     }
 
     private var header: some View {
         HStack(spacing: 12) {
             Picker("Filter", selection: $filter) {
-                ForEach(Filter.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Filter.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -137,11 +146,11 @@ struct ProfilesView: View {
     }
 
     private var summary: String {
-        if library.isLoading && !library.hasLoaded { return "Membaca profil…" }
+        if library.isLoading && !library.hasLoaded { return String(localized: "Membaca profil…") }
         let expired = library.expired().count
-        var parts = ["\(library.profiles.count) profil"]
-        if expired > 0 { parts.append("\(expired) kedaluwarsa") }
-        if !library.superseded.isEmpty { parts.append("\(library.superseded.count) versi lama") }
+        var parts = [String(localized: "\(library.profiles.count) profil")]
+        if expired > 0 { parts.append(String(localized: "\(expired) kedaluwarsa")) }
+        if !library.superseded.isEmpty { parts.append(String(localized: "\(library.superseded.count) versi lama")) }
         return parts.joined(separator: " · ")
     }
 
@@ -232,8 +241,8 @@ private struct ProfileDetail: View {
                 LabeledContent("Dikelola Xcode", value: profile.isXcodeManaged ? "Ya" : "Tidak")
             }
             Section("Isi") {
-                LabeledContent("Perangkat", value: profile.kind == .appStore ? "Semua (App Store)"
-                               : profile.kind == .enterprise ? "Semua (Enterprise)" : "\(profile.deviceCount)")
+                LabeledContent("Perangkat", value: profile.kind == .appStore ? String(localized: "Semua (App Store)")
+                               : profile.kind == .enterprise ? String(localized: "Semua (Enterprise)") : "\(profile.deviceCount)")
                 LabeledContent("Sertifikat", value: "\(profile.certificateCount)")
                 if let aps = profile.apsEnvironment { LabeledContent("Push", value: aps) }
                 LabeledContent("Dibuat", value: profile.created.formatted(date: .abbreviated, time: .omitted))
@@ -259,8 +268,8 @@ private struct ProfileDetail: View {
 extension ProvisioningProfile {
     func expiryText(now: Date = .now) -> String {
         let days = daysLeft(now: now)
-        if status(now: now) == .expired { return days > -1 ? "Habis hari ini" : "Habis \(-days) hari lalu" }
-        return days == 0 ? "Habis hari ini" : "\(days) hari lagi"
+        if status(now: now) == .expired { return days > -1 ? String(localized: "Habis hari ini") : String(localized: "Habis \(-days) hari lalu") }
+        return days == 0 ? String(localized: "Habis hari ini") : String(localized: "\(days) hari lagi")
     }
 }
 

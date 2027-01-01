@@ -27,25 +27,25 @@ nonisolated enum Permission: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .notifications: "Notifikasi"
-        case .calendar: "Kalender"
-        case .automationXcode: "Kontrol Xcode"
-        case .automationSafari: "Kontrol Safari"
-        case .automationChrome: "Kontrol Chrome"
-        case .automationMusic: "Kontrol Music"
-        case .automationSpotify: "Kontrol Spotify"
-        case .loginItem: "Buka saat login"
+        case .notifications: String(localized: "Notifikasi")
+        case .calendar: String(localized: "Kalender")
+        case .automationXcode: String(localized: "Kontrol Xcode")
+        case .automationSafari: String(localized: "Kontrol Safari")
+        case .automationChrome: String(localized: "Kontrol Chrome")
+        case .automationMusic: String(localized: "Kontrol Music")
+        case .automationSpotify: String(localized: "Kontrol Spotify")
+        case .loginItem: String(localized: "Buka saat login")
         }
     }
 
     var reason: String {
         switch self {
-        case .notifications: "Sesi selesai, target harian, build selesai"
-        case .calendar: "Pengingat meeting dan memendekkan sesi sebelum meeting"
-        case .automationXcode: "Membaca project yang terbuka untuk info git"
-        case .automationSafari, .automationChrome: "Situs pengalih saat fokus, judul video yang diputar"
-        case .automationMusic, .automationSpotify: "Tombol putar/jeda dan cover album di notch"
-        case .loginItem: "Fonibar langsung siap saat Mac menyala"
+        case .notifications: String(localized: "Sesi selesai, target harian, build selesai")
+        case .calendar: String(localized: "Pengingat meeting dan memendekkan sesi sebelum meeting")
+        case .automationXcode: String(localized: "Membaca project yang terbuka untuk info git")
+        case .automationSafari, .automationChrome: String(localized: "Situs pengalih saat fokus, judul video yang diputar")
+        case .automationMusic, .automationSpotify: String(localized: "Tombol putar/jeda dan cover album di notch")
+        case .loginItem: String(localized: "Fonibar langsung siap saat Mac menyala")
         }
     }
 

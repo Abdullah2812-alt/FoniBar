@@ -50,14 +50,14 @@ nonisolated struct FocusFilterConfig: Equatable, Sendable {
 
     var summary: String {
         var parts: [String] = []
-        if startFocus { parts.append("Mulai fokus \(minutes.map { "\($0) menit" } ?? "otomatis")") }
+        if startFocus { parts.append(String(localized: "Mulai fokus \(minutes.map { "\($0) menit" } ?? "otomatis")")) }
         switch guardMode {
         case .followSettings: break
-        case .on: parts.append("penjaga fokus nyala")
-        case .off: parts.append("penjaga fokus mati")
+        case .on: parts.append(String(localized: "penjaga fokus nyala"))
+        case .off: parts.append(String(localized: "penjaga fokus mati"))
         }
-        if let sound = sound.sound { parts.append(sound == .off ? "tanpa suara" : sound.title) }
-        return parts.isEmpty ? "Tidak mengubah apa pun" : parts.joined(separator: " · ")
+        if let sound = sound.sound { parts.append(sound == .off ? String(localized: "tanpa suara") : sound.title) }
+        return parts.isEmpty ? String(localized: "Tidak mengubah apa pun") : parts.joined(separator: " · ")
     }
 }
 

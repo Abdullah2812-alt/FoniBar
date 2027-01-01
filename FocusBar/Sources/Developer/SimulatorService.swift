@@ -145,7 +145,7 @@ final class SimulatorService {
             recordingURL = url
             recordingUDID = device.udid
         } catch {
-            lastError = "Gagal mulai merekam: \(error.localizedDescription)"
+            lastError = String(localized: "Gagal mulai merekam: \(error.localizedDescription)")
         }
     }
 
@@ -205,7 +205,7 @@ final class SimulatorService {
     func push(_ payload: String, to app: SimApp, on device: SimDevice) async -> Bool {
         guard let data = payload.data(using: .utf8),
               (try? JSONSerialization.jsonObject(with: data)) != nil else {
-            lastError = "Payload bukan JSON yang valid."
+            lastError = String(localized: "Payload bukan JSON yang valid.")
             return false
         }
         return await run(["simctl", "push", device.udid, app.bundleID, "-"], input: data)
@@ -224,7 +224,7 @@ final class SimulatorService {
         if result.succeeded {
             lastError = nil
         } else {
-            lastError = result.error.isEmpty ? "Perintah gagal: \(arguments.joined(separator: " "))" : result.error
+            lastError = result.error.isEmpty ? String(localized: "Perintah gagal: \(arguments.joined(separator: " "))") : result.error
         }
         return result.succeeded
     }

@@ -24,9 +24,9 @@ nonisolated enum AmbientSound: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .off: ""
-        case .white: "Desis rata, seperti TV tanpa siaran"
-        case .pink: "Lebih lembut, seperti hujan"
-        case .brown: "Dalam dan berat, seperti air terjun"
+        case .white: String(localized: "Desis rata, seperti TV tanpa siaran")
+        case .pink: String(localized: "Lebih lembut, seperti hujan")
+        case .brown: String(localized: "Dalam dan berat, seperti air terjun")
         }
     }
 }
