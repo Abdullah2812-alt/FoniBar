@@ -26,7 +26,7 @@ final class IdleMonitor {
     func start() {
         loop = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(for: .seconds(5), tolerance: .seconds(2))
                 self?.check()
             }
         }

@@ -26,6 +26,8 @@ final class QuickCaptureController {
         services.projects.refreshIfStale()
         services.snippets.load()
         Task { await services.ports.load() }
+        // Perintah "branch" butuh nama branch terbaru, bukan hasil cek semenit lalu.
+        Task { await services.git.refresh() }
         let root = QuickCaptureView(
             onClose: { [weak self] in self?.close() },
             onHeightChange: { [weak self] height in self?.resize(toHeight: height) }

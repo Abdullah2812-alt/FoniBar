@@ -34,12 +34,25 @@ final class GitService {
     @ObservationIgnored private var task: Task<Void, Never>?
     private nonisolated static let xcodeBundleID = "com.apple.dt.Xcode"
 
+    /// Tiap cek menjalankan osascript dan git, dan ikut membangunkan Xcode; saat notch tertutup cukup tiap menit.
+    var isVisible = false {
+        didSet { if isVisible, !oldValue, task != nil { restart() } }
+    }
+
+    nonisolated static func interval(visible: Bool) -> Duration { visible ? .seconds(8) : .seconds(60) }
+
     func start() {
         guard task == nil else { return }
+        restart()
+    }
+
+    private func restart() {
+        task?.cancel()
         task = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.refresh()
-                try? await Task.sleep(for: .seconds(8))
+                let interval = Self.interval(visible: self?.isVisible ?? false)
+                try? await Task.sleep(for: interval, tolerance: interval / 4)
             }
         }
     }

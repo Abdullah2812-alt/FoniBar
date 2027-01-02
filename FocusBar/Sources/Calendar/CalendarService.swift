@@ -60,7 +60,7 @@ final class CalendarService {
             while !Task.isCancelled {
                 self?.refresh()
                 self?.checkReminders()
-                try? await Task.sleep(for: .seconds(30))
+                try? await Task.sleep(for: .seconds(30), tolerance: .seconds(10))
             }
         }
     }
