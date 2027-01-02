@@ -64,7 +64,6 @@ Tidak punya notch? Fonibar menggambar notch virtual di menu bar monitor eksterna
 - **Keep Awake:** jaga Mac tetap menyala, manual atau selama sesi fokus.
 - **Widget, Shortcuts, Siri, dan Focus Filter.**
 - **Statistik dan Weekly Review** dengan heatmap jam fokus.
-- **Cadangan otomatis** harian, ekspor JSON/CSV.
 - **Pemberitahuan versi baru** langsung di notch, dengan tombol unduh.
 - **Aksesibilitas:** label VoiceOver dan dukungan Kurangi gerakan.
 
