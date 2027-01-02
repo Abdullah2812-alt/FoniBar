@@ -59,8 +59,6 @@ struct ProfilesView: View {
     }
 
     var body: some View {
-        // Panel detail biasa, bukan `.inspector`: inspector di dalam NavigationSplitView
-        // membuat AppKit masuk loop layout ("Update Constraints in Window pass") dan crash.
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 header

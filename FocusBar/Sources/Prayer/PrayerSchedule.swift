@@ -8,7 +8,6 @@
 import Adhan
 import Foundation
 
-/// Lima waktu shalat ditambah terbit (batas akhir Subuh, tanpa pengingat).
 nonisolated enum PrayerName: String, CaseIterable, Codable, Sendable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
 
@@ -18,7 +17,7 @@ nonisolated enum PrayerName: String, CaseIterable, Codable, Sendable {
         case .sunrise: "Terbit"
         case .dhuhr: "Dzuhur"
         case .asr: "Ashar"
-        case .maghrib: "Maghrib" 
+        case .maghrib: "Maghrib"
         case .isha: String(localized: "Isya")
         }
     }
@@ -56,7 +55,6 @@ nonisolated struct PrayerTime: Identifiable, Equatable, Sendable {
     var id: String { "\(name.rawValue)-\(date.timeIntervalSince1970)" }
 }
 
-/// Metode perhitungan. Default Kemenag: Subuh −20°, Isya −18°, plus ihtiyat.
 nonisolated enum PrayerMethod: String, CaseIterable, Identifiable, Sendable {
     case kemenag, singapore, muslimWorldLeague, ummAlQura, egyptian, karachi, northAmerica, turkey
 
@@ -78,8 +76,6 @@ nonisolated enum PrayerMethod: String, CaseIterable, Identifiable, Sendable {
     fileprivate var parameters: CalculationParameters {
         switch self {
         case .kemenag:
-            // Sama dengan metode `.indonesia` di Adhan versi terbaru (belum dirilis): sudut Kemenag,
-            // ihtiyat +2 menit (Dzuhur +3 sesuai jadwal terbitan Kemenag), dibulatkan ke atas.
             var params = CalculationMethod.other.params
             params.fajrAngle = 20
             params.ishaAngle = 18
@@ -103,7 +99,6 @@ nonisolated struct PrayerLocation: Codable, Equatable, Hashable, Sendable, Ident
     var latitude: Double
     var longitude: Double
     var timeZoneID: String
-    /// "Tangerang Selatan, Banten" untuk lokasi dari pencarian; nil untuk kota bawaan.
     var detail: String? = nil
 
     var id: String { name }
@@ -111,7 +106,6 @@ nonisolated struct PrayerLocation: Codable, Equatable, Hashable, Sendable, Ident
 }
 
 nonisolated enum PrayerCalculator {
-    /// Jadwal satu hari (tanggal menurut zona waktu lokasi).
     static func times(
         on day: Date,
         location: PrayerLocation,
@@ -125,7 +119,6 @@ nonisolated enum PrayerCalculator {
 
         var params = method.parameters
         params.madhab = hanafiAsr ? .hanafi : .shafi
-        // Koreksi pengguna ditambahkan di atas koreksi metode.
         params.adjustments.fajr += offsets[.fajr] ?? 0
         params.adjustments.sunrise += offsets[.sunrise] ?? 0
         params.adjustments.dhuhr += offsets[.dhuhr] ?? 0
@@ -138,19 +131,16 @@ nonisolated enum PrayerCalculator {
         return PrayerName.allCases.map { PrayerTime(name: $0, date: times.time(for: $0.adhan)) }
     }
 
-    /// Shalat berikutnya setelah `now` (bisa Subuh besok). Terbit dilewati.
     static func next(after now: Date, in schedule: [PrayerTime]) -> PrayerTime? {
         schedule.filter { $0.name.isPrayer && $0.date > now }.min { $0.date < $1.date }
     }
 
-    /// Shalat yang waktunya sedang berjalan (sejak masuk sampai waktu berikutnya / terbit).
     static func current(at now: Date, in schedule: [PrayerTime]) -> PrayerTime? {
         let passed = schedule.filter { $0.date <= now }.max { $0.date < $1.date }
         guard let passed, passed.name.isPrayer else { return nil }
         return passed
     }
 
-    /// Arah kiblat dalam derajat dari utara.
     static func qibla(for location: PrayerLocation) -> Double {
         Qibla(coordinates: Coordinates(latitude: location.latitude, longitude: location.longitude)).direction
     }
@@ -159,6 +149,5 @@ nonisolated enum PrayerCalculator {
 // MARK: - Kota
 
 extension PrayerLocation {
-    /// Hanya untuk pratinjau pengingat saat lokasi belum dipilih.
     static let preview = PrayerLocation(name: String(localized: "Jakarta"), latitude: -6.1751, longitude: 106.8272, timeZoneID: "Asia/Jakarta")
 }

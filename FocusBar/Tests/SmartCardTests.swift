@@ -35,9 +35,9 @@ struct SmartCardTests {
     @Test("Meeting tampil 15 menit sebelum mulai sampai selesai")
     func meetingWindow() {
         #expect(choose(meetingIn: 14 * 60, media: true) == .meeting)
-        #expect(choose(meetingIn: -10 * 60, media: true) == .meeting)       // sedang berlangsung
-        #expect(choose(meetingIn: 16 * 60, media: true) == .media)          // masih lama
-        #expect(choose(meetingIn: -40 * 60, media: true) == .media)         // sudah selesai
+        #expect(choose(meetingIn: -10 * 60, media: true) == .meeting)
+        #expect(choose(meetingIn: 16 * 60, media: true) == .media)
+        #expect(choose(meetingIn: -40 * 60, media: true) == .media)
     }
 
     @Test("Build baru selesai tampil 10 menit, build gagal 30 menit")

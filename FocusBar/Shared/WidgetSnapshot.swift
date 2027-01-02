@@ -7,17 +7,13 @@
 
 import Foundation
 
-/// Dikompilasi di app dan widget; keduanya bertukar data lewat JSON di App Group.
 nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     enum Phase: String, Codable, Sendable { case focus, rest }
     enum State: String, Codable, Sendable { case idle, running, paused }
 
     var phase: Phase
     var state: State
-    /// Saat berjalan: kapan sesi selesai. Widget menghitung mundur sendiri dari sini.
     var endDate: Date?
-    /// Sisa waktu saat dijeda atau diam. Saat berjalan selalu 0, supaya snapshot
-    /// tidak "berubah" setiap detik dan memboroskan jatah reload widget.
     var remaining: TimeInterval
     var total: TimeInterval
     var taskTitle: String?

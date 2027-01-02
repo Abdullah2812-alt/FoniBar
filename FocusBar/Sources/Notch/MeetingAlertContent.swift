@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Notch turun beberapa menit sebelum meeting dimulai.
 struct MeetingAlertContent: View {
     let model: NotchModel
     let meeting: MeetingInfo

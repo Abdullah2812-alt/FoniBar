@@ -32,7 +32,6 @@ struct KeepAwakeTests {
         #expect(Command("awake 2j") == .awake(.on(7200)))
         #expect(Command("Awake OFF") == .awake(.off))
         #expect(Command("awake mati") == .awake(.off))
-        // Kalimat biasa tetap jadi tugas.
         #expect(Command("awake pagi-pagi") == .task("awake pagi-pagi"))
         #expect(Command("awake jam 5 besok") == .task("awake jam 5 besok"))
     }
@@ -46,7 +45,7 @@ struct KeepAwakeTests {
         keepAwake.start(for: nil)
         #expect(keepAwake.statusText() == "sampai dimatikan")
         keepAwake.stop()
-        #expect(keepAwake.isActive) // sesi fokus masih menahan
+        #expect(keepAwake.isActive)
         keepAwake.setFocusHold(false)
         #expect(!keepAwake.isActive)
     }

@@ -9,10 +9,9 @@ import Foundation
 let sampleRate = 48_000.0
 let duration = 44.0
 let count = Int(sampleRate * duration)
-let beat = 0.5          // 120 BPM
+let beat = 0.5
 let bar = 2.0
 
-// Am – F – C – G, satu chord per bar.
 let roots: [Double] = [110.00, 87.31, 130.81, 98.00]
 let chords: [[Double]] = [
     [220.00, 261.63, 329.63],
@@ -32,7 +31,6 @@ var rng = SystemRandomNumberGenerator()
 func noise() -> Double { Double.random(in: -1...1, using: &rng) }
 
 // MARK: Pad — saw lembut (aditif), crossfade antar bar.
-// Bar 18 (detik 36) = penutup: satu chord panjang sampai akhir.
 for barIndex in 0..<19 {
     let start = Double(barIndex) * bar
     let chord = chords[barIndex % 4]
@@ -112,7 +110,6 @@ while b < 32 - 0.01 {
     if b >= 26 { hat(at: b + beat / 2) }
     b += beat
 }
-// Breakdown 32–36: hanya hat ringan.
 b = 32
 while b < 36 { hat(at: b + beat / 2, level: 0.045); b += beat }
 
@@ -167,7 +164,6 @@ riser(from: 30.5, to: 32)
 impact(at: 8)
 impact(at: 32, level: 0.6)
 impact(at: 36)
-// Transisi adegan Clipboard (daftar → kode) dan potongan cepat.
 whoosh(at: 19.6)
 for cut in stride(from: 27.0, through: 31.0, by: 1.0) { whoosh(at: cut) }
 
@@ -178,7 +174,6 @@ func duck(_ t: Double) -> Double {
     return 1 - 0.6 * exp(-since / 0.12)
 }
 
-/// Reverb Schroeder sederhana: 4 comb paralel + 2 allpass.
 func reverb(_ input: [Double], mix: Double) -> [Double] {
     let combs = [1557, 1617, 1491, 1422].map { $0 * 2 }
     var out = [Double](repeating: 0, count: input.count)
@@ -217,14 +212,12 @@ for i in 0..<count {
     let t = Double(i) / sampleRate
     let d = duck(t)
     var s = wetPad[i] * d + wetPluck[i] + drums[i] + bass[i] * d + fx[i]
-    // Fade akhir.
     if t > duration - 1.5 { s *= max(0, (duration - t) / 1.5) }
     s = tanh(s * 1.3)
     mixed[i] = s
     peak = max(peak, abs(s))
 }
 let gain = 0.89 / peak
-// Sedikit lebar stereo: pluck agak ke kanan, pad delay 12 ms di kiri.
 let haas = Int(0.012 * sampleRate)
 for i in 0..<count {
     let base = mixed[i] * gain

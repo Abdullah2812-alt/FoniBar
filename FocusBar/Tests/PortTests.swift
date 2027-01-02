@@ -11,7 +11,6 @@ import Testing
 
 @Suite("Port Manager")
 struct PortTests {
-    /// Potongan output `lsof -nP -iTCP -sTCP:LISTEN -Fpcn` asli (dengan field tambahan yang diabaikan).
     static let lsof = """
     p644
     crapportd

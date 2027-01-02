@@ -13,7 +13,6 @@ struct SettingsView: View {
         case general, timer, focus, notch, calendar, prayer, developer, permissions
     }
 
-    /// Tab terakhir yang dibuka diingat.
     @AppStorage("settingsTab") private var tab = Tab.general
 
     var body: some View {
@@ -50,7 +49,6 @@ struct SettingsView: View {
             .tabItem { Label("Izin", systemImage: "lock.shield") }
             .tag(Tab.permissions)
         }
-        // Tinggi tetap: tab yang panjang bisa di-scroll, window tidak keluar layar.
         .frame(width: 640, height: 520)
     }
 }

@@ -103,7 +103,6 @@ private struct MediaPainter {
             for step in 0...Int(size.width) {
                 let x = CGFloat(step)
                 let progress = x / size.width
-                // Ujung gelombang mengecil supaya tidak terpotong kasar.
                 let envelope = sin(progress * .pi)
                 let phase = Double(progress) * .pi * 2 * 1.6 - time * 5 + Double(layer) * 1.4
                 let y = mid + amplitude * envelope * CGFloat(sin(phase)) * (layer == 0 ? 1 : 0.6)
@@ -313,7 +312,6 @@ private struct StyleTile: View {
 
 // MARK: - Warna
 
-/// Warna animasi: "auto" atau hex "#RRGGBB", disimpan di UserDefaults.
 nonisolated enum MediaColor {
     static let automatic = "auto"
 
@@ -322,7 +320,6 @@ nonisolated enum MediaColor {
         ("Hijau", "#34C759"), ("Biru", "#0A84FF"), ("Ungu", "#BF5AF2"), ("Putih", "#FFFFFF"),
     ]
 
-    /// nil berarti otomatis (atau nilai rusak): pakai warna sumber.
     static func color(from setting: String) -> Color? {
         guard let rgb = ClipClassifier.hexColor(setting) else { return nil }
         return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
@@ -355,7 +352,6 @@ struct MediaColorPicker: View {
             ), supportsOpacity: false)
             .labelsHidden()
             .overlay {
-                // Penanda saat warna bebas (bukan preset) sedang dipakai.
                 if setting != MediaColor.automatic && !MediaColor.isPreset(setting) {
                     RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(Color.accentColor, lineWidth: 2)
@@ -369,8 +365,6 @@ struct MediaColorPicker: View {
     }
 }
 
-/// Tiap swatch membaca pilihan sendiri (pelajaran dari pemilih animasi: sel Form
-/// induk belum tentu digambar ulang).
 private struct ColorSwatch: View {
     let value: String
     let name: String
@@ -386,7 +380,6 @@ private struct ColorSwatch: View {
                 if let color = MediaColor.color(from: value) {
                     Circle().fill(color)
                 } else {
-                    // Otomatis: campuran warna Music, Spotify, dan YouTube.
                     Circle().fill(AngularGradient(colors: [
                         Color(red: 0.98, green: 0.24, blue: 0.36),
                         Color(red: 0.12, green: 0.84, blue: 0.38),

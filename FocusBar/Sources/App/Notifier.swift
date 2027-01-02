@@ -75,7 +75,6 @@ enum Notifier {
         case .focus:
             content.title = String(localized: "Sesi fokus selesai")
             content.body = String(localized: "Kerja bagus. Waktunya istirahat sebentar.")
-            // Momen yang pas untuk commit sebelum istirahat.
             if let repo, repo.totalChanges > 0 {
                 content.body += String(localized: " \(repo.totalChanges) file belum di-commit di \(repo.branchLabel).")
             }

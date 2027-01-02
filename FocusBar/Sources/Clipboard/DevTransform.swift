@@ -7,7 +7,6 @@
 
 import Foundation
 
-/// Alat developer untuk isi clipboard. Hanya alat yang cocok dengan isinya yang ditawarkan.
 nonisolated enum DevTransform: String, CaseIterable, Identifiable, Sendable {
     case formatJSON
     case minifyJSON
@@ -47,7 +46,6 @@ nonisolated enum DevTransform: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Alat yang masuk akal untuk teks ini, urut dari yang paling mungkin dicari.
     static func available(for text: String) -> [DevTransform] {
         allCases.filter { $0.applies(to: text) }
     }
@@ -105,7 +103,6 @@ nonisolated enum DevTransformer {
         return (try? JSONSerialization.data(withJSONObject: object, options: options)).map { String(decoding: $0, as: UTF8.self) }
     }
 
-    /// Base64 biasa maupun versi URL (- dan _), dengan atau tanpa padding.
     static func base64Data(_ text: String) -> Data? {
         var value = text.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         guard !value.isEmpty, value.allSatisfy({ $0.isLetter || $0.isNumber || "+/=".contains($0) }), value.allSatisfy(\.isASCII) else { return nil }
@@ -113,7 +110,6 @@ nonisolated enum DevTransformer {
         return Data(base64Encoded: value)
     }
 
-    /// Hanya kalau hasilnya teks yang bisa dibaca: kata biasa seperti "Halo" juga Base64 yang sah.
     static func base64Decode(_ text: String) -> String? {
         guard text.count >= 8, !text.contains(" "), let data = base64Data(text),
               let decoded = String(data: data, encoding: .utf8), !decoded.isEmpty else { return nil }
@@ -157,7 +153,6 @@ nonisolated enum DevTransformer {
         return lines.joined(separator: "\n")
     }
 
-    /// Unix timestamp detik (10 digit) atau milidetik (13 digit) di antara tahun 2000 dan 2100.
     static func timestamp(_ text: String) -> Date? {
         guard text.allSatisfy(\.isNumber), text.count == 10 || text.count == 13, let value = Double(text) else { return nil }
         let seconds = text.count == 13 ? value / 1000 : value
@@ -176,8 +171,6 @@ nonisolated enum DevTransformer {
 
 // MARK: - JSON → Swift
 
-/// Membuat struct Codable dari contoh JSON. Key snake_case jadi camelCase lewat CodingKeys,
-/// field yang kadang tidak ada atau null jadi Optional.
 nonisolated enum SwiftCodableGenerator {
     static func generate(from json: Any, rootName: String = "Response") -> String? {
         var builder = Builder()
@@ -203,7 +196,7 @@ nonisolated enum SwiftCodableGenerator {
         mutating func makeStruct(named name: String, from objects: [[String: Any]]) -> String {
             let typeName = uniqueName(SwiftNames.type(name))
             let index = definitions.count
-            definitions.append("") // tempat struct ini, supaya induk tertulis sebelum anaknya
+            definitions.append("")
 
             let keys = Set(objects.flatMap(\.keys)).sorted()
             var properties: [String] = []
@@ -235,7 +228,7 @@ nonisolated enum SwiftCodableGenerator {
         mutating func type(for samples: [Any], name: String) -> (type: String, optional: Bool) {
             let values = samples.filter { !($0 is NSNull) }
             let optional = values.count < samples.count
-            guard !values.isEmpty else { return ("String", true) } // hanya null: tipe tidak diketahui
+            guard !values.isEmpty else { return ("String", true) }
 
             if values.allSatisfy({ $0 is [String: Any] }) {
                 return (makeStruct(named: name, from: values.compactMap { $0 as? [String: Any] }), optional)
@@ -253,7 +246,7 @@ nonisolated enum SwiftCodableGenerator {
                 let isDouble = numbers.contains { CFNumberIsFloatType($0) && $0.doubleValue.rounded() != $0.doubleValue }
                 return (isDouble ? "Double" : "Int", optional)
             }
-            return ("String", optional) // campuran tipe
+            return ("String", optional)
         }
 
         mutating func uniqueName(_ name: String) -> String {
@@ -278,7 +271,6 @@ nonisolated enum SwiftNames {
         "rethrows", "super", "self", "throw", "throws", "true", "try", "Type", "Any", "Self",
     ]
 
-    /// "user_id" → "userID", "avatar-url" → "avatarURL", "Name" → "name".
     static func property(_ key: String) -> String {
         let words = key.split { "_- .".contains($0) }.map(String.init).filter { !$0.isEmpty }
         guard let first = words.first else { return "value" }
@@ -299,7 +291,6 @@ nonisolated enum SwiftNames {
         keywords.contains(name) ? "`\(name)`" : name
     }
 
-    /// "categories" → "category", "addresses" → "address", "items" → "item".
     static func singular(_ word: String) -> String {
         let lower = word.lowercased()
         if lower.hasSuffix("ies"), word.count > 3 { return word.dropLast(3) + "y" }
@@ -309,7 +300,6 @@ nonisolated enum SwiftNames {
     }
 
     private static func lowercasedFirst(_ word: String) -> String {
-        // "URL" → "url", "ID" → "id", "UserName" → "userName"
         if word == word.uppercased() { return word.lowercased() }
         return word.prefix(1).lowercased() + word.dropFirst()
     }

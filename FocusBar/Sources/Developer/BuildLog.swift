@@ -41,8 +41,6 @@ nonisolated struct BuildEvent: Identifiable, Hashable, Sendable {
     var duration: TimeInterval { max(0, end.timeIntervalSince(start)) }
 }
 
-/// Riwayat build disimpan sendiri, karena Xcode hanya menyimpan
-/// sekitar 10 log terakhir per project.
 @Model
 final class BuildRecord {
     @Attribute(.unique) var logID: String
@@ -74,7 +72,6 @@ final class BuildRecord {
     }
 }
 
-/// Membaca `Logs/Build/LogStoreManifest.plist` di folder DerivedData.
 nonisolated enum BuildLogParser {
     static func parse(manifest data: Data, fallbackProject: String) -> [BuildEvent] {
         guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
@@ -85,7 +82,6 @@ nonisolated enum BuildLogParser {
                   let stopped = log["timeStoppedRecording"] as? Double,
                   (log["domainType"] as? String)?.hasSuffix("BuildLog") ?? true else { return nil }
 
-            // "Clean FocusBar" juga tercatat di sini, tapi bukan build.
             let title = log["title"] as? String ?? ""
             guard !title.hasPrefix("Clean") else { return nil }
 
@@ -98,7 +94,6 @@ nonisolated enum BuildLogParser {
                 id: id,
                 project: projectName(log["schemeIdentifier-containerName"] as? String) ?? fallbackProject,
                 scheme: log["schemeIdentifier-schemeName"] as? String ?? title.replacingOccurrences(of: "Build ", with: ""),
-                // Xcode menyimpan waktu sebagai detik sejak 1 Januari 2001.
                 start: Date(timeIntervalSinceReferenceDate: started),
                 end: Date(timeIntervalSinceReferenceDate: stopped),
                 status: status,
@@ -109,7 +104,6 @@ nonisolated enum BuildLogParser {
         .sorted { $0.end < $1.end }
     }
 
-    /// "S" = sukses, "W" = sukses dengan warning, "E" = error. Kode lain dianggap dibatalkan.
     static func status(code: String?, errors: Int) -> BuildStatus {
         if errors > 0 || code == "E" { return .failed }
         switch code {
@@ -118,7 +112,6 @@ nonisolated enum BuildLogParser {
         }
     }
 
-    /// "FocusBar project" / "App workspace" → "FocusBar" / "App".
     static func projectName(_ container: String?) -> String? {
         guard let container, !container.isEmpty else { return nil }
         for suffix in [" project", " workspace"] where container.hasSuffix(suffix) {
@@ -156,7 +149,6 @@ struct BuildStats {
         builds.isEmpty ? 0 : totalSeconds(builds) / Double(builds.count)
     }
 
-    /// Menit build per hari untuk N hari terakhir, termasuk hari tanpa build.
     func lastDays(_ count: Int) -> [DayStat] {
         let today = calendar.startOfDay(for: now)
         return (0..<count).reversed().compactMap { offset in
@@ -186,7 +178,6 @@ struct BuildStats {
 }
 
 extension TimeInterval {
-    /// Durasi build dengan presisi detik: "42d", "1m 05d", "1j 3m".
     nonisolated var buildDuration: String {
         let total = Int(self.rounded())
         if total < 60 { return "\(total)d" }

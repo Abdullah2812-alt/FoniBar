@@ -8,7 +8,6 @@
 import SwiftUI
 import Carbon.HIToolbox
 
-/// Klik, lalu tekan kombinasi baru. Esc untuk batal.
 struct HotKeyRecorder: View {
     @State private var combo = Preferences.hotKey
     @State private var isRecording = false
@@ -35,7 +34,6 @@ struct HotKeyRecorder: View {
 
     private func start() {
         isRecording = true
-        // Lepas hotkey lama supaya menekannya tidak membuka panel saat merekam.
         AppServices.shared.suspendHotKey()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             if event.keyCode == UInt16(kVK_Escape) {

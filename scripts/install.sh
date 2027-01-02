@@ -15,7 +15,6 @@ scripts/release.sh
 
 APP="build/release/Build/Products/Release/Fonibar.app"
 TARGET="/Applications/Fonibar.app"
-# Versi sebelum ganti nama. Bundle ID-nya sama, jadi jangan dibiarkan berdampingan.
 OLD_APPS=("/Applications/FocusBar.app" "/Applications/Brim.app")
 BUNDLE_ID="app.focusbar.FocusBar"
 
@@ -23,7 +22,6 @@ running() { pgrep -xq Fonibar || pgrep -xq Brim || pgrep -xq FocusBar; }
 
 if running; then
     echo "▸ Menutup Fonibar yang sedang jalan"
-    # Minta keluar dengan sopan (seperti ⌘Q), bukan dipaksa mati.
     osascript -e "tell application id \"$BUNDLE_ID\" to quit" > /dev/null 2>&1 || true
     for _ in {1..20}; do
         running || break

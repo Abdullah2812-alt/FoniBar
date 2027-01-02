@@ -60,7 +60,6 @@ final class NowPlayingMonitor {
         if command == .playPause { current?.isPlaying.toggle() }
         Task {
             await MusicController.send(command, to: media.bundleID)
-            // Izin mungkin baru saja diberikan: muat ulang lagu & cover.
             fetchedInitial.remove(media.bundleID)
             artworkKey = nil
             try? await Task.sleep(for: .milliseconds(600))
@@ -198,7 +197,6 @@ final class NowPlayingMonitor {
             }
             let data: Data?
             if media.bundleID == "com.spotify.client" {
-                // URL cover dibaca ulang karena notifikasi Spotify tidak menyertakannya.
                 await self?.refreshTrack(bundleID: media.bundleID)
                 if let url = self?.spotifyArtworkURL {
                     data = try? await URLSession.shared.data(from: url).0

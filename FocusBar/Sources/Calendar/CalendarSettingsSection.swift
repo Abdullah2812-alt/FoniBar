@@ -92,8 +92,6 @@ struct CalendarSettingsSection: View {
         }
     }
 
-    /// Set kosong berarti "semua". Mematikan satu kalender dari kondisi "semua"
-    /// mengubahnya jadi daftar eksplisit tanpa kalender itu.
     private func binding(for id: String) -> Binding<Bool> {
         Binding(
             get: { selectedIDs.isEmpty || selectedIDs.contains(id) },

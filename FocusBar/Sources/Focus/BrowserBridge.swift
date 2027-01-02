@@ -7,20 +7,16 @@
 
 import AppKit
 
-/// Bicara dengan browser lewat AppleScript (Apple Events).
-/// Firefox tidak didukung karena tidak menyediakan URL lewat AppleScript.
 nonisolated enum BrowserBridge {
     enum Family: Sendable {
         case safari, chromium
 
-        /// Nama properti tab aktif di kamus AppleScript masing-masing browser.
         var activeTab: String { self == .safari ? "current tab" : "active tab" }
     }
 
     enum TabResult: Sendable {
         case url(URL)
         case noWindow
-        /// User menolak izin Automation untuk browser ini (error -1743).
         case denied
         case failed
     }
@@ -32,7 +28,7 @@ nonisolated enum BrowserBridge {
         "com.google.Chrome.canary": .chromium,
         "com.brave.Browser": .chromium,
         "com.microsoft.edgemac": .chromium,
-        "company.thebrowser.Browser": .chromium, // Arc
+        "company.thebrowser.Browser": .chromium,
         "com.vivaldi.Vivaldi": .chromium,
         "com.operasoftware.Opera": .chromium,
     ]
@@ -41,8 +37,6 @@ nonisolated enum BrowserBridge {
         supported[bundleID] != nil
     }
 
-    /// Hanya panggil saat browser sedang jalan: `tell application` akan
-    /// membuka app-nya kalau belum terbuka.
     static func activeTabURL(bundleID: String) async -> TabResult {
         guard let family = supported[bundleID] else { return .failed }
         let source = """
@@ -51,11 +45,9 @@ nonisolated enum BrowserBridge {
             return URL of \(family.activeTab) of front window
         end tell
         """
-        // Apple Event bisa memblokir lama kalau browser sibuk, jadi jangan di main thread.
         return await Task.detached(priority: .utility) { run(source) }.value
     }
 
-    /// Judul dan URL semua tab di semua window, untuk mencari tab yang memutar media.
     static func allTabs(bundleID: String) async -> [(title: String, url: String)] {
         guard let family = supported[bundleID] else { return [] }
         let titleProperty = family == .safari ? "name" : "title"
@@ -102,10 +94,7 @@ nonisolated enum BrowserBridge {
     }
 }
 
-/// Mencocokkan host dengan daftar domain, termasuk subdomain
-/// (m.youtube.com cocok dengan youtube.com).
 nonisolated enum SiteMatcher {
-    /// "https://www.YouTube.com/watch?v=1" → "youtube.com"
     static func normalize(_ input: String) -> String? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let range = text.range(of: "://") {

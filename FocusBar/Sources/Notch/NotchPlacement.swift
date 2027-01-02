@@ -29,20 +29,16 @@ nonisolated enum NotchPlacement: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Informasi layar secukupnya untuk memilih, supaya logikanya bisa dites tanpa NSScreen.
 nonisolated struct ScreenCandidate: Equatable, Sendable {
     let frame: CGRect
     let hasNotch: Bool
 
-    /// Seperti `frame.contains`, tapi tepi atas ikut dihitung: kursor yang
-    /// menempel di tepi atas layar punya y == maxY.
     func contains(_ point: CGPoint) -> Bool {
         point.x >= frame.minX && point.x < frame.maxX && point.y >= frame.minY && point.y <= frame.maxY
     }
 }
 
 nonisolated enum NotchScreenChooser {
-    /// Index layar yang dipakai. `screens[0]` adalah layar utama (yang memuat menu bar).
     static func choose(_ screens: [ScreenCandidate], placement: NotchPlacement, mouse: CGPoint) -> Int? {
         guard !screens.isEmpty else { return nil }
         let notched = screens.firstIndex(where: \.hasNotch)
@@ -56,8 +52,6 @@ nonisolated enum NotchScreenChooser {
         }
     }
 
-    /// Tinggi notch virtual: setinggi menu bar, dengan batas wajar kalau menu bar
-    /// disembunyikan otomatis (selisihnya jadi 0).
     static func virtualHeight(frameMaxY: CGFloat, visibleMaxY: CGFloat) -> CGFloat {
         let menuBar = frameMaxY - visibleMaxY
         return (22...44).contains(menuBar) ? menuBar : 24

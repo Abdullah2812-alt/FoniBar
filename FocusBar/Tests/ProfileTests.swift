@@ -41,7 +41,6 @@ struct ProfileTests {
         #expect(profile.deviceCount == 2)
         #expect(profile.certificateCount == 2)
         #expect(profile.apsEnvironment == "development")
-        // Entitlement bawaan disembunyikan.
         #expect(profile.entitlements == ["aps-environment", "com.apple.security.application-groups"])
     }
 

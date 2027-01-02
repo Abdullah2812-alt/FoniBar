@@ -8,15 +8,12 @@
 import SwiftData
 import SwiftUI
 
-/// Kartu besar di kiri notch yang terbuka; isinya mengikuti situasi.
 nonisolated enum SmartCardKind: Equatable, Sendable {
     case timer, prayer, meeting, build, media, summary
 }
 
 nonisolated enum SmartCardChooser {
-    /// Meeting tampil mulai 15 menit sebelum dimulai sampai selesai.
     static let meetingLead: TimeInterval = 15 * 60
-    /// Build yang baru selesai tampil 10 menit; build gagal 30 menit.
     static let buildRecent: TimeInterval = 10 * 60
     static let failedBuildRecent: TimeInterval = 30 * 60
 
@@ -28,9 +25,7 @@ nonisolated enum SmartCardChooser {
         prayerDue: Bool = false,
         now: Date = .now
     ) -> SmartCardKind {
-        // Sesi fokus yang berjalan selalu menang: itu yang sedang dikerjakan.
         if timerActive { return .timer }
-        // Menjelang dan awal waktu shalat (rentangnya dihitung PrayerService).
         if prayerDue { return .prayer }
         if let meeting, meeting.end > now, meeting.start.timeIntervalSince(now) <= meetingLead {
             return .meeting
@@ -83,7 +78,6 @@ struct SmartCardView: View {
         .transition(.scaled(0.96, reduced: reduceMotion))
     }
 
-    /// Kartu shalat memakai warna langit sesuai waktunya (gaya "Langit").
     @ViewBuilder
     private var cardBackground: some View {
         if kind == .prayer, let name = AppServices.shared.prayer.cardPrayer?.name {
@@ -132,7 +126,6 @@ private struct CardButton: View {
     }
 }
 
-/// Sesi fokus berjalan (atau kapsul timer diklik): timer besar dengan kontrolnya.
 private struct TimerCard: View {
     @Environment(FocusTimer.self) private var timer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -155,7 +148,7 @@ private struct TimerCard: View {
             FocusTaskBadge()
             ProgressView(value: timer.progress)
                 .tint(timer.phase.tint)
-                .accessibilityHidden(true) // sudah dibacakan bersama angka timer
+                .accessibilityHidden(true)
             HStack(spacing: 6) {
                 RoundIconButton(symbol: "arrow.counterclockwise", help: "Reset", action: timer.reset)
                     .disabled(timer.state == .idle)
@@ -390,7 +383,6 @@ private struct MediaControl: View {
     }
 }
 
-/// Tidak ada yang mendesak: ringkasan hari ini dan ajakan mulai fokus.
 private struct SummaryCard: View {
     @Environment(FocusTimer.self) private var timer
     @AppStorage(Preferences.dailyGoalMinutesKey) private var goal = 120
@@ -426,8 +418,6 @@ private struct SummaryCard: View {
     }
 }
 
-/// Kapsul timer di header: selalu ada, jadi timer tidak pernah hilang.
-/// Klik angkanya untuk menampilkan kartu timer; klik ▶︎ untuk mulai/jeda.
 struct TimerPill: View {
     @Binding var pinned: Bool
     @Environment(FocusTimer.self) private var timer

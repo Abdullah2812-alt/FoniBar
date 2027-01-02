@@ -9,14 +9,11 @@ import Foundation
 import Observation
 
 nonisolated struct DoctorCheck: Identifiable, Equatable, Sendable {
-    /// Urutan dari baik ke buruk, supaya ringkasan bisa mengambil yang terburuk.
     enum Status: Int, Comparable, Sendable {
         case ok, info, warning, problem
         static func < (lhs: Status, rhs: Status) -> Bool { lhs.rawValue < rhs.rawValue }
     }
 
-    /// Cara memperbaiki: perintah untuk disalin (tidak pernah dijalankan otomatis),
-    /// tautan, atau halaman lain di FocusBar.
     enum Fix: Equatable, Sendable {
         case command(String)
         case link(URL)
@@ -27,7 +24,6 @@ nonisolated struct DoctorCheck: Identifiable, Equatable, Sendable {
     let title: String
     let symbol: String
     var status: Status
-    /// Versi atau keterangan singkat, misalnya "27.0 (27A266a)".
     var detail: String
     var problem: String?
     var advice: String?
@@ -39,8 +35,6 @@ nonisolated struct DoctorCheck: Identifiable, Equatable, Sendable {
 nonisolated enum DoctorParser {
     static let marker = "@@FOCUSBAR@@"
 
-    /// Skrip untuk shell login interaktif: mencetak variabel yang dibutuhkan, diberi penanda
-    /// supaya tidak tercampur dengan teks sambutan dari .zshrc.
     static let environmentScript = ["PATH", "ANDROID_HOME", "ANDROID_SDK_ROOT"]
         .map { "echo \"\(marker)\($0)=$\($0)\"" }
         .joined(separator: "; ")
@@ -57,7 +51,6 @@ nonisolated enum DoctorParser {
         return result
     }
 
-    /// PATH dari shell pengguna ditambah lokasi umum, tanpa duplikat, urutan dipertahankan.
     static func searchPath(shellPath: String?, home: String) -> [String] {
         let fallback = ["/opt/homebrew/bin", "/usr/local/bin", "\(home)/.rbenv/shims", "\(home)/.local/bin",
                         "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -80,7 +73,6 @@ nonisolated enum DoctorParser {
         text.firstMatch(of: /Swift version (\d+(?:\.\d+)*)/).map { String($0.1) }
     }
 
-    /// `flutter --version --machine` mencetak JSON, kadang didahului baris lain.
     static func flutter(_ text: String) -> (version: String, channel: String?, dart: String?)? {
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"),
               let object = try? JSONSerialization.jsonObject(with: Data(text[start...end].utf8)) as? [String: Any],
@@ -158,7 +150,6 @@ nonisolated enum DoctorParser {
         let activeManager = rubyManager(for: active)
         check.detail = [activeVersion, activeManager].compactMap { $0 }.joined(separator: " · ")
 
-        // Satu pengelola bisa muncul dua kali di PATH (shims ganda); hitung yang berbeda saja.
         var managers: [String] = []
         for manager in paths.map(rubyManager(for:)) where manager != "sistem" && !managers.contains(manager) {
             managers.append(manager)
@@ -234,8 +225,6 @@ nonisolated enum DoctorParser {
 
 // MARK: - Menjalankan pemeriksaan di Mac ini
 
-/// Lingkungan seperti yang dilihat Terminal: app GUI tidak mewarisi PATH dari .zshrc,
-/// jadi PATH diambil dari shell login interaktif pengguna.
 nonisolated struct DoctorProbe: Sendable {
     let environment: [String: String]
     let path: [String]
@@ -251,7 +240,6 @@ nonisolated struct DoctorProbe: Sendable {
         let path = DoctorParser.searchPath(shellPath: found["PATH"], home: home)
         environment["PATH"] = path.joined(separator: ":")
         for key in ["ANDROID_HOME", "ANDROID_SDK_ROOT"] { environment[key] = found[key] }
-        // CocoaPods mengeluh soal encoding kalau LANG kosong (umum di app GUI).
         if environment["LANG"] == nil { environment["LANG"] = "en_US.UTF-8" }
         return DoctorProbe(environment: environment, path: path, home: home)
     }
@@ -262,7 +250,6 @@ nonisolated struct DoctorProbe: Sendable {
 
     func which(_ name: String) -> String? { whichAll(name).first }
 
-    /// Teks stdout (atau stderr kalau stdout kosong); nil kalau tool tidak ada.
     func output(_ name: String, _ arguments: [String], timeout: TimeInterval = 15) async -> String? {
         guard let executable = which(name) else { return nil }
         let result = await Shell.run(executable, arguments, environment: environment, timeout: timeout)
@@ -272,7 +259,6 @@ nonisolated struct DoctorProbe: Sendable {
 
 nonisolated enum DoctorChecks {
     static func all(_ probe: DoctorProbe) async -> [DoctorCheck] {
-        // Urutan tampilan; dijalankan bersamaan karena flutter bisa butuh beberapa detik.
         let order = ["xcode", "swift", "git", "brew", "ruby", "pods", "flutter", "node", "android", "disk"]
         let results = await withTaskGroup(of: DoctorCheck.self) { group in
             group.addTask { await xcode(probe) }
@@ -298,7 +284,6 @@ nonisolated enum DoctorChecks {
         return folders.flatMap { folder -> [DoctorParser.XcodeInstall] in
             let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             return apps.filter { $0.pathExtension == "app" }.compactMap { app in
-                // Bundle ID, bukan nama: "Xcodes.app" (pengelola versi) bukan Xcode.
                 guard let bundle = Bundle(url: app), bundle.bundleIdentifier == "com.apple.dt.Xcode" else { return nil }
                 let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
                 return .init(path: app.path, version: version)

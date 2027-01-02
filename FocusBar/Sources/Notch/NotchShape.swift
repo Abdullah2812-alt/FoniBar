@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// Bentuk notch: sudut atas melengkung keluar (menyatu dengan tepi layar),
-/// sudut bawah membulat. Bisa dianimasikan antar ukuran radius.
 nonisolated struct NotchShape: Shape {
     var topRadius: CGFloat
     var bottomRadius: CGFloat

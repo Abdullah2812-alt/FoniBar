@@ -110,7 +110,6 @@ struct ProjectsView: View {
     }
 }
 
-/// Tombol "Buka" dengan editor bawaan, plus menu editor lain.
 private struct OpenButton: View {
     let project: DevProject
     private var projects: ProjectLibrary { AppServices.shared.projects }

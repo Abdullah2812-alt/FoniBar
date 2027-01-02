@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Tampil sekali saat FocusBar pertama kali dibuka; bisa dibuka lagi dari Pengaturan.
 struct OnboardingView: View {
     private enum Step: Int, CaseIterable {
         case welcome, notch, permissions, commands
@@ -224,7 +223,6 @@ struct PermissionsList: View {
             }
         }
         .task {
-            // Izin bisa diubah dari System Settings; cek ulang selama terlihat.
             while !Task.isCancelled {
                 await center.refresh()
                 try? await Task.sleep(for: .seconds(2))

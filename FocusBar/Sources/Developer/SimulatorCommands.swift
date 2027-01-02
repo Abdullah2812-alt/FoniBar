@@ -69,8 +69,6 @@ extension SimulatorService {
         return "Menyalakan \(device.name) (\(device.runtimeName))"
     }
 
-    /// Semua kata harus ada di nama ("16 pro" cocok dengan "iPhone 16 Pro"). Kalau beberapa cocok: nama
-    /// persis dulu, lalu iOS terbaru, lalu yang terakhir dipakai. Query kosong = terakhir dipakai.
     nonisolated static func bestMatch(for query: String, in devices: [SimDevice]) -> SimDevice? {
         let words = query.lowercased().split(separator: " ").map(String.init)
         let candidates = devices.filter { device in

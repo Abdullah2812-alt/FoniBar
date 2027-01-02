@@ -8,8 +8,6 @@
 import AppIntents
 import SwiftData
 
-// Protokol AppIntent tidak terikat MainActor: struct-nya `nonisolated`, hanya `perform()` di MainActor.
-
 struct StartFocusIntent: AppIntent {
     static let title: LocalizedStringResource = "Mulai Fokus"
     static let description = IntentDescription("Mulai sesi fokus di Fonibar, opsional untuk satu tugas.")
@@ -127,7 +125,6 @@ struct FocusStatusIntent: AppIntent {
 }
 
 enum TaskLookup {
-    /// Cari tugas yang belum selesai dengan judul sama; kalau tidak ada, buat baru.
     static func openTask(titled title: String, in context: ModelContext) -> TaskItem {
         let descriptor = FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isDone })
         let open = (try? context.fetch(descriptor)) ?? []

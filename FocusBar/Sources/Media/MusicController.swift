@@ -7,8 +7,6 @@
 
 import AppKit
 
-/// Mengendalikan Apple Music dan Spotify lewat AppleScript (Apple Events).
-/// Keduanya punya kamus AppleScript yang hampir sama.
 nonisolated enum MusicController {
     enum Command: Sendable {
         case playPause, next, previous
@@ -26,18 +24,13 @@ nonisolated enum MusicController {
 
     static func supports(_ bundleID: String) -> Bool { supported.contains(bundleID) }
 
-    /// Kalau izin belum pernah ditanya, macOS menampilkan dialog di sini; aman karena
-    /// selalu dipicu klik tombol oleh user.
     static func send(_ command: Command, to bundleID: String) async {
         guard supports(bundleID) else { return }
         _ = await run("tell application id \"\(bundleID)\" to \(command.verb)")
     }
 
-    /// Lagu yang sedang aktif, untuk saat FocusBar dibuka ketika musik sudah diputar
-    /// (notifikasi Music/Spotify hanya dikirim saat ada perubahan).
     static func currentTrack(bundleID: String) async -> MusicTrack? {
         guard supports(bundleID) else { return nil }
-        // Spotify menyediakan URL cover; Music tidak, cover-nya diambil terpisah.
         let artwork = bundleID == "com.spotify.client" ? " & linefeed & (artwork url of t)" : ""
         let source = """
         tell application id "\(bundleID)"
@@ -50,14 +43,10 @@ nonisolated enum MusicController {
         return MusicTrack(scriptOutput: output)
     }
 
-    /// Cover album dari Apple Music (data gambar mentah). Lagu streaming yang tidak
-    /// punya artwork lokal mengembalikan nil.
     static func musicArtwork() async -> Data? {
         await run("tell application id \"com.apple.Music\" to get raw data of artwork 1 of current track")?.data
     }
 
-    /// `NSAppleEventDescriptor` tidak Sendable, jadi isinya dibaca di dalam task
-    /// dan yang keluar hanya teks/data.
     private struct ScriptResult: Sendable {
         var text: String?
         var data: Data
@@ -94,7 +83,6 @@ nonisolated struct MusicTrack: Equatable, Sendable {
             let text = lines[index].trimmingCharacters(in: .whitespaces)
             return text.isEmpty || text == "missing value" ? nil : text
         }
-        // AppleScript mengembalikan "playing" atau kode «constant ****kPSP».
         isPlaying = state == "playing" || state.contains("kPSP")
         title = value(1)
         artist = value(2)

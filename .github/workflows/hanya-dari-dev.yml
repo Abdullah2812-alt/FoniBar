@@ -1,6 +1,5 @@
 name: Asal PR ke main
 
-# main hanya menerima PR dari branch Dev di repo ini; cek ini wajib di proteksi main.
 on:
   pull_request:
     branches: [main]

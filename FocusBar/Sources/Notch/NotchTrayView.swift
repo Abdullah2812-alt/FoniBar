@@ -93,14 +93,12 @@ private struct TrayTile: View {
         .background(isHovering ? .white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 10))
         .onHover { isHovering = $0 }
         .help(item.url.path)
-        // Drag keluar ke Finder, Mail, Slack, dll.
         .onDrag {
             NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
         }
         .onTapGesture(count: 2) {
             NSWorkspace.shared.open(item.url)
         }
-        // Tile hanya bisa di-double-click dan diklik kanan; beri VoiceOver aksi yang sama.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.url.lastPathComponent)
         .accessibilityAddTraits(.isButton)
@@ -120,7 +118,6 @@ private struct TrayTile: View {
     }
 }
 
-/// Preview file lewat QuickLook; kalau tidak ada, pakai ikon dari Finder.
 struct FileThumbnail: View {
     let url: URL
     let size: CGFloat

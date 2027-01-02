@@ -7,7 +7,6 @@
 
 import AppKit
 
-/// `.nonactivatingPanel`: bisa menerima ketikan tanpa merebut fokus dari app yang sedang dipakai.
 final class FloatingPanel: NSPanel {
     init() {
         super.init(
@@ -31,11 +30,9 @@ final class FloatingPanel: NSPanel {
         }
     }
 
-    // NSPanel tanpa title bar biasa tidak bisa jadi key window; kita paksa bisa.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    // Klik di luar panel → tutup, seperti Spotlight.
     override func resignKey() {
         super.resignKey()
         close()

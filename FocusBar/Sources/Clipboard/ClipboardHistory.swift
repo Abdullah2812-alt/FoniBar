@@ -11,7 +11,6 @@ import Observation
 nonisolated enum ClipKind: Equatable, Sendable {
     case text
     case url(URL)
-    /// Warna hex seperti #FF8800, dengan komponen RGB 0...1.
     case color(red: Double, green: Double, blue: Double)
     case code
     case file(URL)
@@ -28,8 +27,6 @@ nonisolated struct ClipItem: Identifiable, Equatable, Sendable {
 }
 
 nonisolated enum ClipClassifier {
-    /// Penanda dari nspasteboard.org yang dipakai pengelola sandi dan app lain untuk
-    /// isi yang tidak boleh direkam.
     static let ignoredTypes: Set<String> = [
         "org.nspasteboard.ConcealedType",
         "org.nspasteboard.TransientType",
@@ -37,7 +34,6 @@ nonisolated enum ClipClassifier {
         "com.agilebits.onepassword",
     ]
 
-    /// Pengelola sandi: isinya dilewati walau tidak memberi penanda di atas.
     static let ignoredApps: Set<String> = [
         "com.apple.keychainaccess", "com.apple.Passwords",
         "com.1password.1password", "com.agilebits.onepassword7",
@@ -67,7 +63,6 @@ nonisolated enum ClipClassifier {
         return .text
     }
 
-    /// "#F80", "#FF8800" (tanda # wajib, supaya angka biasa seperti "123456" tidak dianggap warna).
     static func hexColor(_ text: String) -> (red: Double, green: Double, blue: Double)? {
         guard text.hasPrefix("#") else { return nil }
         var hex = String(text.dropFirst())
@@ -84,13 +79,11 @@ nonisolated enum ClipClassifier {
         return lineCount >= 2 ? (symbols || hasKeyword) : (symbols && hasKeyword)
     }
 
-    /// Satu baris ringkas untuk ditampilkan: spasi dirapatkan, maksimal 120 karakter.
     static func preview(_ text: String) -> String {
         let collapsed = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return collapsed.count > 120 ? String(collapsed.prefix(120)) + "…" : collapsed
     }
 
-    /// Item baru masuk paling atas; teks yang sama tidak diduplikasi, cukup dinaikkan.
     static func inserting(_ item: ClipItem, into items: [ClipItem], limit: Int) -> [ClipItem] {
         var result = items.filter { $0.text != item.text }
         result.insert(item, at: 0)
@@ -98,16 +91,12 @@ nonisolated enum ClipClassifier {
     }
 }
 
-/// Riwayat clipboard, **hanya di memori**: tidak pernah ditulis ke disk dan
-/// hilang saat FocusBar ditutup.
 @Observable
 final class ClipboardHistory {
     private(set) var items: [ClipItem] = []
-    /// Item yang baru disalin ulang dari riwayat, untuk umpan balik "Disalin".
     private(set) var justCopied: ClipItem.ID?
 
     static let limit = 30
-    /// Teks yang sangat panjang (log, file utuh) tidak disimpan.
     static let maxLength = 50_000
 
     @ObservationIgnored private var lastChangeCount = NSPasteboard.general.changeCount
@@ -120,7 +109,6 @@ final class ClipboardHistory {
     func start() {
         guard poller == nil, Preferences.clipboardHistory else { return }
         lastChangeCount = NSPasteboard.general.changeCount
-        // macOS tidak punya notifikasi perubahan clipboard; changeCount dicek berkala (murah).
         poller = Task { [weak self] in
             while !Task.isCancelled {
                 self?.check()
@@ -147,7 +135,6 @@ final class ClipboardHistory {
         } else {
             pasteboard.setString(item.text, forType: .string)
         }
-        // Jangan tercatat sebagai item baru; cukup naikkan ke atas.
         lastChangeCount = pasteboard.changeCount
         var moved = item
         moved.date = .now
@@ -159,7 +146,6 @@ final class ClipboardHistory {
         }
     }
 
-    /// Salin teks baru (hasil alat developer, UUID) dan catat sebagai item teratas.
     func copyText(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -188,7 +174,6 @@ final class ClipboardHistory {
         lastChangeCount = pasteboard.changeCount
 
         let types = (pasteboard.types ?? []).map(\.rawValue)
-        // App yang sedang di depan hampir pasti yang baru saja menyalin.
         let source = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         guard source != Bundle.main.bundleIdentifier,
               !ClipClassifier.shouldIgnore(types: types, sourceBundleID: source) else { return }
@@ -201,7 +186,7 @@ final class ClipboardHistory {
                   text.count <= Self.maxLength {
             item = ClipItem(text: text, kind: ClipClassifier.kind(for: text), date: .now, sourceBundleID: source)
         } else {
-            return // gambar, data biner, atau teks raksasa
+            return
         }
         items = ClipClassifier.inserting(item, into: items, limit: Self.limit)
     }

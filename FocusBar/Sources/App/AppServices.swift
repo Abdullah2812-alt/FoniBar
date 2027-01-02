@@ -8,8 +8,6 @@
 import AppKit
 import SwiftData
 
-/// Satu tempat untuk objek yang dipakai bersama oleh scene SwiftUI dan
-/// window AppKit (panel quick capture tidak punya akses ke environment SwiftUI).
 final class AppServices {
     static let shared = AppServices()
 
@@ -54,10 +52,7 @@ final class AppServices {
     }
     private(set) lazy var widgetSync = WidgetSync(timer: timer, container: container)
 
-    /// Diisi oleh view di dalam scene SwiftUI (lihat MenuBarLabel), karena
-    /// `openWindow` hanya ada di environment scene, bukan di panel AppKit seperti notch.
     var windowOpener: ((String) -> Void)?
-    /// Sama seperti `windowOpener`, untuk window Pengaturan.
     var settingsOpener: (() -> Void)?
 
     func openSettings() {
@@ -81,7 +76,6 @@ final class AppServices {
 
     private init() {
         do {
-            // Saat unit test, pakai database di memori supaya data asli tidak tersentuh.
             let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
             container = try ModelContainer(
                 for: FocusSession.self, TaskItem.self, BuildRecord.self,
@@ -93,7 +87,6 @@ final class AppServices {
         idleMonitor = IdleMonitor(timer: timer)
         builds = BuildWatcher(container: container)
         distractionGuard = DistractionGuard(timer: timer)
-        // Closure yang menangkap `self` baru boleh dibuat setelah semua property terisi.
         idleMonitor.onReturn = { [weak self] away in
             self?.welcomeBack(away: away)
         }
@@ -109,7 +102,6 @@ final class AppServices {
         timer.focusLimit = { [weak self] in
             guard Preferences.fitFocusToMeetings,
                   let seconds = self?.calendar.secondsUntilNextMeeting() else { return nil }
-            // Selesai 1 menit sebelum meeting, dibulatkan ke menit penuh.
             return (seconds / 60).rounded(.down) * 60 - 60
         }
         timer.onPhaseFinished = { [weak self] phase, startedAt, duration in
@@ -147,7 +139,6 @@ final class AppServices {
         notch.flash(.charging)
     }
 
-    /// Dipasang walau panel sedang terbuka: peringatan muncul begitu panel ditutup.
     private func lowBattery() {
         guard Preferences.lowBatteryAlert, notch.isActive else { return }
         notch.flash(.lowBattery)
@@ -173,8 +164,6 @@ final class AppServices {
         updateAmbient()
     }
 
-    /// Kalau FocusBar dibuka saat Focus sudah menyala, `perform()` tidak dipanggil
-    /// lagi, jadi konfigurasinya diambil sendiri. Tanpa mulai sesi otomatis.
     private func restoreFocusFilter() {
         Task {
             guard let current = try? await FocusBarFocusFilter.current else { return }
@@ -194,8 +183,6 @@ final class AppServices {
 
     private static let xcodeBundleID = "com.apple.dt.Xcode"
 
-    /// Diberi tahu hanya kalau kamu sedang tidak melihat Xcode, dan build-nya
-    /// cukup lama (atau gagal), supaya build cepat tidak jadi gangguan.
     private func buildFinished(_ build: BuildEvent) {
         guard Preferences.buildAlerts,
               NSWorkspace.shared.frontmostApplication?.bundleIdentifier != Self.xcodeBundleID,
@@ -231,8 +218,6 @@ final class AppServices {
 
     // MARK: - Suara latar
 
-    /// Observation di luar SwiftUI: `withObservationTracking` hanya memanggil
-    /// `onChange` sekali, jadi harus didaftarkan ulang setiap kali.
     private func observeTimer() {
         withObservationTracking {
             _ = timer.state
@@ -246,7 +231,6 @@ final class AppServices {
         }
     }
 
-    /// Suara hanya menyala selama fase fokus yang sedang berjalan.
     func updateAmbient() {
         guard !isPreviewingAmbient else { return }
         if timer.state == .running && timer.phase == .focus {
@@ -256,7 +240,6 @@ final class AppServices {
         }
     }
 
-    /// Putar 3 detik dari Pengaturan untuk mencoba suara.
     func previewAmbient() {
         isPreviewingAmbient = true
         ambient.play(Preferences.ambientSound, volume: Preferences.ambientVolume)
@@ -267,7 +250,6 @@ final class AppServices {
         }
     }
 
-    /// Tampilkan contoh pengingat dari Pengaturan. Tidak menjeda timer.
     func previewPrayer(arrived: Bool) {
         let name = prayer.next?.name ?? .dhuhr
         let lead = TimeInterval(max(Preferences.prayerReminderMinutes, 10) * 60)
@@ -290,7 +272,6 @@ final class AppServices {
         case .arrived(let time):
             let pause = Preferences.prayerPauseFocus && timer.state == .running && timer.phase == .focus
             if pause { timer.pause() }
-            // Notifikasi bersuara selalu dikirim: bisa jadi kamu sedang tidak melihat layar.
             Notifier.prayer(time, arrived: true, pausedFocus: pause)
             if notch.isActive {
                 notch.present(.prayer(PrayerAlert(time: time, arrived: true, pausedFocus: pause)))
@@ -315,7 +296,6 @@ final class AppServices {
     }
 
     func registerHotKey() {
-        // Lepas yang lama dulu; Carbon menolak kombinasi yang sudah terdaftar.
         hotKey = nil
         let combo = Preferences.hotKey
         hotKey = GlobalHotKey(keyCode: combo.keyCode, modifiers: combo.modifiers) { [weak self] in

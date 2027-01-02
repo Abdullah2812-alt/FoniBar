@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Tab Clipboard di notch: klik baris untuk menyalin ulang.
 struct NotchClipboardView: View {
     private var history: ClipboardHistory { AppServices.shared.clipboard }
     @AppStorage(Preferences.clipboardHistoryKey) private var enabled = true
@@ -56,8 +55,6 @@ struct NotchClipboardView: View {
     }
 }
 
-/// Hapus semua butuh dua klik: klik pertama mengubah tombol jadi merah "Hapus semua?",
-/// dan kembali normal sendiri setelah 3 detik.
 private struct ClearAllButton: View {
     let count: Int
     let action: () -> Void
@@ -99,8 +96,6 @@ private struct ClipRow: View {
     private var history: ClipboardHistory { AppServices.shared.clipboard }
 
     var body: some View {
-        // Tombol hapus sejajar dengan tombol salin, bukan di dalamnya: tombol bertumpuk
-        // membuat klik × ikut memicu aksi baris.
         HStack(spacing: 4) {
             Button {
                 withAnimation(Motion.animation(.snappy)) { history.copy(item) }
@@ -155,7 +150,6 @@ private struct ClipRow: View {
         .background(isHovered ? .white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 7))
         .onHover { isHovered = $0 }
         .help(item.text.count > 400 ? String(item.text.prefix(400)) + "…" : item.text)
-        // Tombol hapus hanya muncul saat hover; VoiceOver mendapatkannya sebagai aksi.
         .accessibilityLabel("\(item.kind.accessibilityName): \(item.preview)")
         .accessibilityValue(isCopied ? "Disalin" : "")
         .accessibilityHint("Salin lagi")

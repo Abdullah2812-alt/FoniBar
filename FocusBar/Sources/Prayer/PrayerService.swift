@@ -8,10 +8,8 @@
 import Foundation
 import Observation
 
-/// Kapan pengingat perlu muncul. Murni, supaya kasus seperti Mac bangun dari sleep bisa dites.
 nonisolated enum PrayerEvents {
     enum Event: Equatable, Sendable {
-        /// Beberapa menit sebelum masuk waktu.
         case reminder(PrayerTime)
         case arrived(PrayerTime)
 
@@ -23,7 +21,6 @@ nonisolated enum PrayerEvents {
         }
     }
 
-    /// Lewat dari ini, "sudah masuk waktu" tidak diumumkan lagi (misalnya Mac baru bangun dari sleep).
     static let arrivalWindow: TimeInterval = 5 * 60
 
     static func due(
@@ -49,12 +46,10 @@ nonisolated enum PrayerEvents {
 
 @Observable
 final class PrayerService {
-    /// Hari ini dan besok (untuk Subuh besok setelah Isya).
     private(set) var schedule: [PrayerTime] = []
     private(set) var today: [PrayerTime] = []
     private(set) var next: PrayerTime?
     private(set) var current: PrayerTime?
-    /// Shalat yang sudah ditandai "Sudah shalat" (id jadwal).
     private(set) var prayed: Set<String> = []
     private(set) var now = Date.now
 
@@ -67,7 +62,6 @@ final class PrayerService {
     var isEnabled: Bool { Preferences.prayerEnabled && location != nil }
     var location: PrayerLocation? { Preferences.prayerLocation }
 
-    /// Kartu di notch: 15 menit sebelum, sampai 20 menit setelah masuk (kecuali sudah shalat).
     var cardPrayer: PrayerTime? {
         guard isEnabled else { return nil }
         if let current, now.timeIntervalSince(current.date) < 20 * 60, !prayed.contains(current.id) { return current }
@@ -86,7 +80,6 @@ final class PrayerService {
         }
     }
 
-    /// Hitung ulang (pengaturan berubah, ganti hari, ganti zona waktu).
     func refresh() {
         guard isEnabled, let location else {
             schedule = []; today = []; next = nil; current = nil
@@ -102,7 +95,6 @@ final class PrayerService {
         schedule = today + tomorrowTimes
         computedDay = dayComponents(now, location)
         update(now: now)
-        // Jadwal baru: jangan umumkan ulang waktu yang sudah lewat saat pengaturan diubah.
         fired.formUnion(PrayerEvents.due(now: now, schedule: schedule, enabled: Set(PrayerName.prayers),
                                          leadMinutes: Preferences.prayerReminderMinutes, fired: [])
             .filter { if case .arrived(let time) = $0 { return now.timeIntervalSince(time.date) > 60 } else { return false } }
@@ -140,6 +132,5 @@ final class PrayerService {
 }
 
 extension PrayerTime {
-    /// "Dzuhur 12:00"
     var label: String { "\(name.title) \(date.formatted(date: .omitted, time: .shortened))" }
 }

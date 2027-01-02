@@ -11,7 +11,6 @@ import Testing
 
 @Suite("Log build Xcode")
 struct BuildLogTests {
-    /// Bentuk manifest sama seperti `LogStoreManifest.plist` asli.
     private func manifest(_ logs: [String: [String: Any]]) throws -> Data {
         try PropertyListSerialization.data(
             fromPropertyList: ["logFormatVersion": 11, "logs": logs],
@@ -119,8 +118,8 @@ struct BuildStatsTests {
         let builds = [
             build("1", day: 26, seconds: 60),
             build("2", day: 26, hour: 11, seconds: 120, status: .failed),
-            build("3", day: 22, seconds: 30),  // Selasa, minggu yang sama
-            build("4", day: 20, seconds: 600), // Minggu lalu
+            build("3", day: 22, seconds: 30),
+            build("4", day: 20, seconds: 600),
         ]
         let stats = BuildStats(builds: builds, calendar: calendar, now: date(26, 15))
 

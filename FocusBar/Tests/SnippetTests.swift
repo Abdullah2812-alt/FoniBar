@@ -46,7 +46,6 @@ struct SnippetTests {
         #expect(lines.last == "exec zsh -l")
         #expect(!SnippetExpander.script(command: "ls", directory: nil).contains("cd "))
 
-        // Jalankan tanpa clear dan tanpa shell interaktif di akhir.
         let folder = FileManager.default.temporaryDirectory.appending(path: "snip test \(UUID().uuidString.prefix(4))")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -93,7 +92,6 @@ struct SnippetTests {
         third.load()
         #expect(third.snippets == CommandSnippet.defaults)
 
-        // File rusak tidak ditimpa contoh bawaan.
         try Data("bukan json".utf8).write(to: file)
         let broken = SnippetLibrary(fileURL: file)
         broken.load()
