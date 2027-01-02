@@ -1,0 +1,25 @@
+name: Asal PR ke main
+
+# main hanya menerima PR dari branch Dev di repo ini; cek ini wajib di proteksi main.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  hanya-dari-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek branch asal
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REF" = "Dev" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
+            echo "PR dari Dev, boleh di-merge."
+          else
+            echo "::error::PR ke main hanya boleh dari Dev (ini dari $HEAD_REPO:$HEAD_REF). Buka PR ke Dev dulu."
+            exit 1
+          fi
