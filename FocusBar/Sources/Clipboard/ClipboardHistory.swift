@@ -124,7 +124,7 @@ final class ClipboardHistory {
         poller = Task { [weak self] in
             while !Task.isCancelled {
                 self?.check()
-                try? await Task.sleep(for: .milliseconds(600))
+                try? await Task.sleep(for: .milliseconds(600), tolerance: .milliseconds(200))
             }
         }
     }

@@ -62,7 +62,7 @@ final class DistractionGuard {
 
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: .seconds(2), tolerance: .milliseconds(500))
                 await self?.checkBrowser()
             }
         }

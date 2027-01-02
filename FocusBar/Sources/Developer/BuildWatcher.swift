@@ -38,7 +38,7 @@ final class BuildWatcher {
             // Pemindaian pertama hanya mengimpor riwayat lama, tanpa pemberitahuan.
             await self?.poll(notify: false)
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(3))
+                try? await Task.sleep(for: .seconds(3), tolerance: .seconds(1))
                 await self?.poll(notify: true)
             }
         }

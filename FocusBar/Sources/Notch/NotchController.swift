@@ -76,6 +76,7 @@ final class NotchController {
         panel?.close()
         panel = nil
         model.isExpanded = false
+        AppServices.shared.git.isVisible = false
     }
 
     /// Dipanggil saat pilihan layar di Pengaturan berubah.
@@ -242,6 +243,7 @@ final class NotchController {
         guard let panel, model.isExpanded != expanded else { return }
 
         model.isExpanded = expanded
+        AppServices.shared.git.isVisible = expanded
         panel.ignoresMouseEvents = !expanded
 
         if !expanded {
