@@ -130,7 +130,6 @@ final class AppServices {
         git.start()
         observeTimer()
         restoreFocusFilter()
-        scheduleAutoBackup()
         widgetSync.start()
         nowPlaying.start()
         clipboard.start()
@@ -161,20 +160,6 @@ final class AppServices {
             notch.present(.update(release))
         } else {
             Notifier.updateAvailable(version: release.version)
-        }
-    }
-
-    // MARK: - Cadangan
-
-    /// Dicek saat app dibuka dan tiap 6 jam (app ini bisa jalan berhari-hari).
-    private func scheduleAutoBackup() {
-        Task {
-            while !Task.isCancelled {
-                if Preferences.autoBackup {
-                    _ = try? BackupService.autoBackupIfNeeded(context: container.mainContext)
-                }
-                try? await Task.sleep(for: .seconds(6 * 3600))
-            }
         }
     }
 

@@ -76,16 +76,6 @@
         }
       }
     },
-    " · %lld sudah ada, dilewati" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " · %lld already existed, skipped"
-          }
-        }
-      }
-    },
     " · fokus sisa %@" : {
       "localizations" : {
         "en" : {
@@ -754,22 +744,6 @@
         }
       }
     },
-    "%lld sesi, %lld tugas, %lld build ditambahkan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sessions, %lld tasks, %lld builds added"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld sesi, %2$lld tugas, %3$lld build ditambahkan"
-          }
-        }
-      }
-    },
     "%lld simulator dihapus permanen beserta app dan datanya." : {
       "localizations" : {
         "en" : {
@@ -1068,16 +1042,6 @@
         }
       }
     },
-    "7 cadangan harian terakhir disimpan di Application Support/FocusBar/Backups. Impor menggabungkan data; yang sudah ada tidak diduplikasi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The last 7 daily backups are kept in Application Support/FocusBar/Backups. Importing merges data; existing items aren't duplicated."
-          }
-        }
-      }
-    },
     "7 hari terakhir" : {
       "localizations" : {
         "en" : {
@@ -1330,16 +1294,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Low battery"
-          }
-        }
-      }
-    },
-    "Belum ada" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None yet"
           }
         }
       }
@@ -1950,16 +1904,6 @@
         }
       }
     },
-    "Bukan file cadangan Fonibar yang valid (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not a valid Fonibar backup file (%@)"
-          }
-        }
-      }
-    },
     "Bundle ID" : {
       "localizations" : {
         "en" : {
@@ -1986,26 +1930,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shared cache for all projects"
-          }
-        }
-      }
-    },
-    "Cadangan otomatis harian" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily automatic backup"
-          }
-        }
-      }
-    },
-    "Cadangan terakhir" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last backup"
           }
         }
       }
@@ -2256,16 +2180,6 @@
         }
       }
     },
-    "Data" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data"
-          }
-        }
-      }
-    },
     "Daya" : {
       "localizations" : {
         "en" : {
@@ -2506,16 +2420,6 @@
         }
       }
     },
-    "Disimpan ke %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved to %@"
-          }
-        }
-      }
-    },
     "Disimpan ke Desktop." : {
       "localizations" : {
         "en" : {
@@ -2592,26 +2496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit…"
-          }
-        }
-      }
-    },
-    "Ekspor JSON…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export JSON…"
-          }
-        }
-      }
-    },
-    "Ekspor sesi CSV…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export Sessions as CSV…"
           }
         }
       }
@@ -2894,16 +2778,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Files can be restored from the Trash. Xcode re-downloads profiles that are still needed."
-          }
-        }
-      }
-    },
-    "File cadangan versi %lld dibuat oleh Fonibar yang lebih baru." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup file version %lld was created by a newer Fonibar."
           }
         }
       }
@@ -3616,16 +3490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use settings"
-          }
-        }
-      }
-    },
-    "Impor…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import…"
           }
         }
       }
@@ -6514,16 +6378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessions"
-          }
-        }
-      }
-    },
-    "Sesi Fonibar.csv" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonibar Sessions.csv"
           }
         }
       }
