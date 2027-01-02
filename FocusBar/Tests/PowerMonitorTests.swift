@@ -39,7 +39,6 @@ import Testing
         #expect(PowerState.pluggedIn(from: battery, to: charger))
         #expect(!PowerState.pluggedIn(from: charger, to: charger))
         #expect(!PowerState.pluggedIn(from: charger, to: battery))
-        // Status pertama saat app dibuka bukan "baru dicolok".
         #expect(!PowerState.pluggedIn(from: nil, to: charger))
     }
 

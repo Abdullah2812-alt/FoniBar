@@ -19,9 +19,7 @@ nonisolated struct CommandSnippet: Identifiable, Codable, Equatable, Hashable, S
 }
 
 nonisolated enum SnippetDirectory: Codable, Equatable, Hashable, Sendable {
-    /// Folder home (Terminal biasa).
     case none
-    /// Project Xcode yang sedang terbuka, atau project yang terakhir dibuka.
     case activeProject
     case fixed(String)
 
@@ -34,7 +32,6 @@ nonisolated enum SnippetDirectory: Codable, Equatable, Hashable, Sendable {
     }
 }
 
-/// Mengganti {project}, {branch}, {clipboard}, dan {date} di perintah.
 nonisolated enum SnippetExpander {
     static let variables: [(name: String, detail: String)] = [
         ("project", String(localized: "path project aktif")),
@@ -45,18 +42,15 @@ nonisolated enum SnippetExpander {
 
     struct Result: Equatable {
         let command: String
-        /// Variabel yang dipakai tapi nilainya tidak ada (misalnya belum ada project).
         let missing: [String]
     }
 
-    /// Nilai dimasukkan dalam tanda kutip tunggal supaya spasi atau karakter aneh aman di shell.
     static func expand(_ command: String, values: [String: String]) -> Result {
         var output = ""
         var missing: [String] = []
         var rest = Substring(command)
         while let open = rest.firstIndex(of: "{") {
             let afterOpen = rest.index(after: open)
-            // "{" tanpa pasangan: sisa teks ditambahkan apa adanya setelah loop.
             guard let close = rest[afterOpen...].firstIndex(of: "}") else { break }
             output += rest[..<open]
             let name = String(rest[afterOpen..<close])
@@ -68,7 +62,6 @@ nonisolated enum SnippetExpander {
                     output += "{\(name)}"
                 }
             } else {
-                // Bukan variabel kita (misalnya ${HOME} atau kurung kurawal shell): biarkan apa adanya.
                 output += rest[open...close]
             }
             rest = rest[rest.index(after: close)...]
@@ -85,12 +78,9 @@ nonisolated enum SnippetExpander {
         "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
-    /// Isi file .command yang dibuka Terminal: pindah folder, tampilkan perintah, jalankan,
-    /// lalu tetap di shell supaya hasilnya bisa dibaca.
     static func script(command: String, directory: String?) -> String {
         var lines = ["#!/bin/zsh -l", "clear"]
         if let directory { lines.append("cd \(shellQuoted(directory)) || exit 1") }
-        // Hanya tanda ❯ yang diwarnai; perintahnya dicetak apa adanya (aman untuk %).
         lines.append("print -nP '%F{208}❯%f '")
         lines.append("print -r -- \(shellQuoted(command))")
         lines.append(command)
@@ -99,7 +89,6 @@ nonisolated enum SnippetExpander {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// Cocokkan nama atau isi perintah; yang sering dipakai di atas.
     static func match(_ query: String, in snippets: [CommandSnippet]) -> [CommandSnippet] {
         let words = query.lowercased().split(separator: " ").map(String.init)
         let sorted = snippets.sorted {
@@ -110,7 +99,6 @@ nonisolated enum SnippetExpander {
             let haystack = "\(snippet.name) \(snippet.command)".lowercased()
             return words.allSatisfy { haystack.contains($0) }
         }
-        // Nama yang diawali kata pertama didahulukan.
         .sorted { lhs, rhs in
             let l = lhs.name.lowercased().hasPrefix(words[0]), r = rhs.name.lowercased().hasPrefix(words[0])
             return l && !r
@@ -119,7 +107,6 @@ nonisolated enum SnippetExpander {
 }
 
 extension CommandSnippet {
-    /// Contoh awal untuk developer iOS/Flutter; bisa diubah atau dihapus.
     static let defaults: [CommandSnippet] = [
         .init(name: String(localized: "Pod install"), command: "pod install", directory: .activeProject),
         .init(name: String(localized: "Pod install (update repo)"), command: "pod install --repo-update", directory: .activeProject),
@@ -150,7 +137,6 @@ final class SnippetLibrary {
            let decoded = try? Self.decoder.decode([CommandSnippet].self, from: data) {
             snippets = decoded
         } else if !FileManager.default.fileExists(atPath: fileURL.path) {
-            // Pertama kali: isi contoh. File rusak tidak ditimpa diam-diam.
             snippets = CommandSnippet.defaults
             save()
         }
@@ -210,7 +196,6 @@ final class SnippetLibrary {
         }
     }
 
-    /// Pesan error, atau nil kalau siap dipakai.
     func problem(with snippet: CommandSnippet) -> String? {
         let result = expanded(snippet)
         if let name = result.missing.first {
@@ -232,7 +217,6 @@ final class SnippetLibrary {
         return nil
     }
 
-    /// Jalankan di jendela Terminal baru lewat file .command (tanpa izin Automation).
     @discardableResult
     func run(_ snippet: CommandSnippet) -> String? {
         if let problem = problem(with: snippet) { return problem }
@@ -269,7 +253,6 @@ final class SnippetLibrary {
             encoder.dateEncodingStrategy = .iso8601
             try encoder.encode(snippets).write(to: fileURL, options: .atomic)
         } catch {
-            // Penyimpanan gagal bukan alasan untuk crash; perubahan tetap ada sampai app ditutup.
         }
     }
 }

@@ -56,10 +56,8 @@ nonisolated struct StorageItem: Identifiable, Hashable {
     let detail: String
     let lastUsed: Date?
     var size: Int64?
-    /// Label peringatan singkat, misalnya "Project sudah tidak ada".
     var flag: String?
     var isSuggested: Bool
-    /// Untuk simulator: dihapus lewat `simctl delete`, bukan Trash.
     var simulatorUDID: String?
 
     var id: String { url.path }
@@ -96,7 +94,6 @@ final class XcodeStorage {
         let simulatorItems = await devices.map(Self.item(for:))
         items = (await files) + simulatorItems
 
-        // Ukuran simulator sudah dari simctl; sisanya dihitung paralel.
         let pending = items.filter { $0.size == nil }.map(\.url)
         await withTaskGroup(of: (URL, Int64).self) { group in
             for url in pending {
@@ -111,8 +108,6 @@ final class XcodeStorage {
         items.removeAll { $0.category == .caches && $0.size == 0 }
     }
 
-    /// Memindahkan item ke Trash; simulator dihapus lewat simctl.
-    /// Mengembalikan total byte yang dibersihkan dan daftar yang gagal.
     func remove(_ ids: Set<String>) async -> (freed: Int64, failures: [String]) {
         var freed: Int64 = 0
         var failures: [String] = []
@@ -170,7 +165,6 @@ final class XcodeStorage {
             let lastUsed = info?["LastAccessedDate"] as? Date ?? modified(folder)
 
             guard let workspace else {
-                // Folder bersama seperti ModuleCache.noindex / CompilationCache.noindex.
                 let name = folder.lastPathComponent.replacingOccurrences(of: ".noindex", with: "")
                 return StorageItem(category: .derivedData, url: folder, name: name,
                                    detail: String(localized: "Cache bersama semua project"), lastUsed: lastUsed,

@@ -10,7 +10,6 @@ import Observation
 
 nonisolated struct RepoStatus: Equatable, Sendable {
     let root: URL
-    /// nil saat detached HEAD.
     let branch: String?
     let commit: String?
     let changed: Int
@@ -26,7 +25,6 @@ nonisolated struct RepoStatus: Equatable, Sendable {
     var branchLabel: String { branch ?? commit.map { "detached @ \($0.prefix(7))" } ?? "detached" }
 }
 
-/// Status git dari project yang sedang terbuka di Xcode.
 @Observable
 final class GitService {
     private(set) var status: RepoStatus?
@@ -34,7 +32,6 @@ final class GitService {
     @ObservationIgnored private var task: Task<Void, Never>?
     private nonisolated static let xcodeBundleID = "com.apple.dt.Xcode"
 
-    /// Tiap cek menjalankan osascript dan git, dan ikut membangunkan Xcode; saat notch tertutup cukup tiap menit.
     var isVisible = false {
         didSet { if isVisible, !oldValue, task != nil { restart() } }
     }
@@ -58,7 +55,6 @@ final class GitService {
     }
 
     func refresh() async {
-        // Tanpa Xcode yang jalan, tidak ada "project aktif" untuk ditampilkan.
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: Self.xcodeBundleID).isEmpty,
               let directory = await Self.activeProjectDirectory() else {
             status = nil
@@ -70,8 +66,6 @@ final class GitService {
 
     // MARK: - Project aktif
 
-    /// Bertanya ke Xcode lewat AppleScript (izin Automation, diminta sekali).
-    /// Kalau ditolak, pakai project yang terakhir dibuka menurut DerivedData.
     private nonisolated static func activeProjectDirectory() async -> URL? {
         let script = """
         tell application id "\(xcodeBundleID)"
@@ -99,7 +93,6 @@ final class GitService {
             .0
     }
 
-    /// ".../App.xcodeproj/project.xcworkspace" → ".../", "Package.swift" → foldernya.
     nonisolated static func projectDirectory(forWorkspacePath path: String) -> URL {
         var url = URL(filePath: path)
         while ["xcodeproj", "xcworkspace", "swift", "playground"].contains(url.pathExtension) {
@@ -111,15 +104,12 @@ final class GitService {
     // MARK: - Git
 
     private nonisolated static func git(_ directory: URL, _ arguments: [String]) async -> ShellResult {
-        // --no-optional-locks: jangan menulis index.lock supaya tidak bentrok dengan git milikmu.
         await Shell.run("/usr/bin/git", ["--no-optional-locks", "-C", directory.path] + arguments)
     }
 
     private nonisolated static func status(at directory: URL) async -> RepoStatus? {
         let topResult = await git(directory, ["rev-parse", "--show-toplevel"])
         guard topResult.succeeded else { return nil }
-        // Repo di home folder (misalnya untuk dotfiles) bukan repo project. Dicek
-        // sebelum `git status`, yang kalau tidak akan memindai seluruh home folder.
         let root = URL(filePath: topResult.text).standardizedFileURL
         guard root != URL.homeDirectory.standardizedFileURL else { return nil }
 
@@ -154,7 +144,6 @@ nonisolated enum GitParser {
         var hasUpstream = false
     }
 
-    /// Format `git status --porcelain=v2 --branch`.
     static func parseStatus(_ output: String) -> Status {
         var status = Status()
         for line in output.split(separator: "\n") {
@@ -167,7 +156,6 @@ nonisolated enum GitParser {
             } else if line.hasPrefix("# branch.upstream ") {
                 status.hasUpstream = true
             } else if line.hasPrefix("# branch.ab ") {
-                // "# branch.ab +2 -1"
                 for part in line.dropFirst("# branch.ab ".count).split(separator: " ") {
                     if part.hasPrefix("+") { status.ahead = Int(part.dropFirst()) ?? 0 }
                     if part.hasPrefix("-") { status.behind = Int(part.dropFirst()) ?? 0 }
@@ -181,7 +169,6 @@ nonisolated enum GitParser {
         return status
     }
 
-    /// Format `git log -1 --format=%s%x00%ct`: subject, NUL, waktu Unix.
     static func parseLastCommit(_ output: String) -> (String?, Date?) {
         let parts = output.split(separator: "\0", omittingEmptySubsequences: false)
         guard parts.count == 2, let seconds = TimeInterval(parts[1]) else { return (nil, nil) }
@@ -190,8 +177,6 @@ nonisolated enum GitParser {
 
     private static let mainBranches: Set<String> = ["main", "master", "develop", "dev", "trunk"]
 
-    /// "feature/LOGIN-123-add-otp" → "LOGIN-123 add otp", "fix/crash_on_launch" → "Crash on launch".
-    /// Branch utama (main, develop, …) tidak menghasilkan judul.
     static func taskTitle(fromBranch branch: String) -> String? {
         guard !mainBranches.contains(branch.lowercased()),
               let last = branch.split(separator: "/").last else { return nil }
@@ -199,7 +184,6 @@ nonisolated enum GitParser {
         var words = last.split(whereSeparator: { $0 == "-" || $0 == "_" }).map(String.init)
         guard !words.isEmpty else { return nil }
 
-        // Kode tiket seperti "LOGIN-123" dipertahankan utuh dan huruf besar.
         var ticket: String?
         if words.count >= 2, words[0].allSatisfy(\.isLetter), Int(words[1]) != nil,
            words[0] == words[0].uppercased() || words[1].count >= 2 {

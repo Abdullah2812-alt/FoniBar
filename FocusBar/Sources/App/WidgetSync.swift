@@ -9,8 +9,6 @@ import Foundation
 import SwiftData
 import WidgetKit
 
-/// Menulis `WidgetSnapshot` ke App Group dan meminta widget dimuat ulang,
-/// hanya kalau isinya benar-benar berubah (WidgetKit membatasi jumlah reload).
 @MainActor
 final class WidgetSync {
     private let timer: FocusTimer
@@ -26,13 +24,11 @@ final class WidgetSync {
 
     func start() {
         observeTimer()
-        // Tugas & sesi disimpan dari banyak tempat (notch, Quick Capture, Intents).
         observers.append(NotificationCenter.default.addObserver(
             forName: ModelContext.didSave, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in self?.schedule() }
         })
-        // Statistik "hari ini" berganti saat tengah malam; cek tiap 15 menit sudah cukup.
         Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(15 * 60))
@@ -56,7 +52,6 @@ final class WidgetSync {
         }
     }
 
-    /// Beberapa perubahan beruntun (misal simpan sesi + ganti fase) digabung jadi satu tulis.
     private func schedule() {
         pending?.cancel()
         pending = Task { [weak self] in
@@ -74,7 +69,6 @@ final class WidgetSync {
             last = snapshot
             WidgetCenter.shared.reloadTimelines(ofKind: "FocusBarWidget")
         } catch {
-            // Container App Group tidak tersedia (misal build tanpa entitlement); widget tetap pakai placeholder.
         }
     }
 

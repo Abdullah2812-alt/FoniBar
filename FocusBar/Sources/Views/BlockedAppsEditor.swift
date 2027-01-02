@@ -8,7 +8,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Daftar app pengalih, bisa ditambah dari Finder atau dari app yang sedang terbuka.
 struct BlockedAppsEditor: View {
     @State private var bundleIDs = Preferences.blockedApps
 

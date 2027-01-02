@@ -19,7 +19,6 @@ struct NotchView: View {
     private var topRadius: CGFloat { model.isExpanded ? 14 : isFlashing ? 10 : 6 }
     private var bottomRadius: CGFloat { model.isExpanded ? 26 : isFlashing ? 20 : 12 }
 
-    /// Ukuran badan notch (tanpa lengkungan atas).
     private var bodySize: CGSize {
         if model.isExpanded { return NotchModel.expandedSize }
         return isFlashing ? model.flashSize() : model.collapsedSize(isLive: isLive)
@@ -84,7 +83,6 @@ struct NotchView: View {
     }
 }
 
-/// Notch tertutup hanya terbuka lewat hover; pengguna VoiceOver butuh aksi.
 private struct CollapsedAccessibility: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -95,10 +93,8 @@ private struct CollapsedAccessibility: ViewModifier {
     }
 }
 
-/// Collapsed saat timer jalan: ikon + progress di kiri notch, sisa waktu di kanan.
 private struct LiveNotchContent: View {
     let notchWidth: CGFloat
-    /// Media yang diputar bersamaan dengan timer: equalizer kecil di samping cincin.
     let media: NowPlaying?
     @Environment(FocusTimer.self) private var timer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -152,8 +148,6 @@ private struct ExpandedNotchContent: View {
     let model: NotchModel
     @Environment(FocusTimer.self) private var timer
     @Environment(TrayStore.self) private var tray
-    /// Kapsul timer diklik: tampilkan kartu timer walau ada hal lain. Ikut
-    /// ter-reset setiap notch ditutup, karena view ini dibuat ulang.
     @State private var pinnedTimer = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -214,7 +208,6 @@ private struct ExpandedNotchContent: View {
             .padding(.top, 10)
             .padding(.bottom, 16)
         }
-        // File bisa di-drop di mana saja di panel; otomatis pindah ke tab Tray.
         .dropDestination(for: URL.self) { urls, _ in
             withAnimation(Motion.animation()) { tray.add(urls) }
             model.tab = .tray
@@ -238,7 +231,6 @@ private struct NotchTabButton: View {
     let action: () -> Void
 
     var body: some View {
-        // Ruang di kiri notch sempit: hanya tab aktif yang menampilkan nama.
         Button(action: action) {
             Group {
                 if isSelected {
@@ -263,7 +255,6 @@ private struct NotchTabButton: View {
 
 private struct NotchTasksColumn: View {
     let model: NotchModel
-    /// Info yang sudah tampil sebagai kartu tidak diulang di sini.
     let card: SmartCardKind
     @Environment(FocusTimer.self) private var timer
     @Environment(\.modelContext) private var context
@@ -276,7 +267,6 @@ private struct NotchTasksColumn: View {
     private var showsMeetingRow: Bool { card != .meeting }
     private var showsMediaRow: Bool { card != .media }
 
-    /// Setiap baris info (meeting, repo) mengurangi satu tugas agar tetap muat.
     private var visibleTaskCount: Int {
         let services = AppServices.shared
         let infoRows = (showsMeetingRow && services.calendar.highlighted != nil ? 1 : 0)
@@ -425,7 +415,6 @@ extension TimerPhase {
     var tint: Color { self == .focus ? .orange : .mint }
 }
 
-/// ☕ di header selama Mac dijaga tetap menyala; klik untuk mematikan.
 private struct KeepAwakeIndicator: View {
     private var keepAwake: KeepAwake { AppServices.shared.keepAwake }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

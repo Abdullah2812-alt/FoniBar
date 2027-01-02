@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Notch turun saat build Xcode selesai ketika kamu sedang di app lain.
 struct BuildAlertContent: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: NotchModel

@@ -25,20 +25,14 @@ final class FocusTimer {
     private(set) var state: TimerState = .idle
     private(set) var remaining: TimeInterval
     private(set) var total: TimeInterval
-    /// Tugas yang sedang dikerjakan; menit fokus dicatat ke sini.
     var focusTask: TaskItem?
     private(set) var distractions = 0
-    /// Sesi ini dipendekkan agar selesai sebelum meeting berikutnya.
     private(set) var fittedToMeeting = false
 
-    /// Batas maksimum durasi sesi fokus (detik), misalnya sampai meeting berikutnya.
     @ObservationIgnored var focusLimit: (() -> TimeInterval?)?
 
-    /// Dipanggil saat satu fase habis: (fase, waktu mulai, durasi).
     @ObservationIgnored var onPhaseFinished: ((TimerPhase, Date, TimeInterval) -> Void)?
 
-    // Hitung dari tanggal selesai, bukan menghitung mundur per detik,
-    // supaya waktu tetap akurat walau Mac sempat sleep.
     @ObservationIgnored private var endDate: Date?
     @ObservationIgnored private var startedAt: Date?
     @ObservationIgnored private var ticker: Task<Void, Never>?
@@ -76,7 +70,6 @@ final class FocusTimer {
             fittedToMeeting = false
             if phase == .focus {
                 distractions = 0
-                // Sesi di bawah 5 menit tidak berguna; dalam kasus itu biarkan durasi penuh.
                 if let limit = focusLimit?(), limit >= 5 * 60, limit < total {
                     total = limit
                     fittedToMeeting = true
@@ -92,14 +85,12 @@ final class FocusTimer {
         startTicker()
     }
 
-    /// Mulai sesi fokus baru dari awal, apa pun fase sebelumnya.
     func startFocus(minutes: Int? = nil) {
         phase = .focus
         reset()
         start(minutes: minutes)
     }
 
-    /// Mulai sesi fokus untuk satu tugas. Kalau sudah fokus, cukup ganti tugasnya.
     func focus(on task: TaskItem) {
         focusTask = task
         guard !(state == .running && phase == .focus) else { return }
@@ -112,7 +103,6 @@ final class FocusTimer {
         distractions += 1
     }
 
-    /// Dipanggil saat tugas selesai atau dihapus.
     func release(_ task: TaskItem) {
         if focusTask === task { focusTask = nil }
     }
@@ -124,15 +114,12 @@ final class FocusTimer {
         state = .paused
     }
 
-    /// Jeda, lalu kembalikan waktu yang terpakai saat kamu sebenarnya sudah pergi.
     func pause(rewindingBy seconds: TimeInterval) {
         guard state == .running else { return }
         pause()
         remaining = min(total, remaining + seconds)
     }
 
-    /// Hitung waktu tertentu sebagai fokus (misalnya waktu saat pergi tadi).
-    /// Kalau melewati sisa waktu, sesi langsung selesai dan tercatat.
     func consume(_ seconds: TimeInterval) {
         guard state == .paused else { return }
         remaining = max(0, remaining - seconds)
@@ -157,7 +144,6 @@ final class FocusTimer {
         reset()
     }
 
-    /// Settings berubah: perbarui tampilan kalau timer belum jalan.
     func refreshIfIdle() {
         if state == .idle { reset() }
     }

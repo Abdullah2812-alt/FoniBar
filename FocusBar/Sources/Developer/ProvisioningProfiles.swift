@@ -9,7 +9,6 @@ import Foundation
 import Observation
 import Security
 
-/// Isi satu file .mobileprovision / .provisionprofile.
 nonisolated struct ProvisioningProfile: Identifiable, Equatable, Sendable {
     enum Kind: String, Sendable, CaseIterable {
         case development = "Development"
@@ -28,7 +27,6 @@ nonisolated struct ProvisioningProfile: Identifiable, Equatable, Sendable {
     let appIDName: String
     let teamName: String
     let teamID: String
-    /// "TEAMID.com.contoh.app" tanpa prefix tim: "com.contoh.app" (bisa "*").
     let bundleID: String
     let platforms: [String]
     let kind: Kind
@@ -37,7 +35,6 @@ nonisolated struct ProvisioningProfile: Identifiable, Equatable, Sendable {
     let expires: Date
     let isXcodeManaged: Bool
     let certificateCount: Int
-    /// Nama entitlement yang menarik (push, app groups, iCloud, dsb.), sudah diurutkan.
     let entitlements: [String]
     let apsEnvironment: String?
 
@@ -54,13 +51,11 @@ nonisolated struct ProvisioningProfile: Identifiable, Equatable, Sendable {
 }
 
 nonisolated enum ProfileParser {
-    /// Lokasi profil: Xcode 16+ di UserData, versi lama di MobileDevice.
     static func folders(home: URL) -> [URL] {
         [home.appending(path: "Library/Developer/Xcode/UserData/Provisioning Profiles"),
          home.appending(path: "Library/MobileDevice/Provisioning Profiles")]
     }
 
-    /// File profil adalah plist yang dibungkus tanda tangan CMS (PKCS#7).
     static func decodeCMS(_ data: Data) -> Data? {
         var decoder: CMSDecoder?
         guard CMSDecoderCreate(&decoder) == errSecSuccess, let decoder else { return nil }
@@ -111,7 +106,6 @@ nonisolated enum ProfileParser {
     static func bundleID(fromApplicationIdentifier appID: String, teamID: String) -> String {
         guard let dot = appID.firstIndex(of: ".") else { return appID }
         let prefix = appID[..<dot]
-        // Prefix biasanya Team ID, tapi App ID lama bisa memakai prefix lain (10 karakter).
         return prefix == teamID || prefix.count == 10 ? String(appID[appID.index(after: dot)...]) : appID
     }
 
@@ -121,7 +115,6 @@ nonisolated enum ProfileParser {
         return getTaskAllow ? .development : .adHoc
     }
 
-    /// Entitlement bawaan semua profil tidak informatif; tampilkan yang menandakan kemampuan app.
     static func interestingEntitlements(_ entitlements: [String: Any]) -> [String] {
         let boring: Set = ["application-identifier", "com.apple.application-identifier",
                            "com.apple.developer.team-identifier", "get-task-allow",
@@ -129,7 +122,6 @@ nonisolated enum ProfileParser {
         return entitlements.keys.filter { !boring.contains($0) }.sorted()
     }
 
-    /// Profil lama yang sudah digantikan profil lebih baru dengan nama, tim, dan bundle ID sama.
     static func superseded(_ profiles: [ProvisioningProfile]) -> Set<String> {
         var result = Set<String>()
         let groups = Dictionary(grouping: profiles) { "\($0.teamID)|\($0.bundleID)|\($0.name)|\($0.kind.rawValue)" }
@@ -165,7 +157,6 @@ final class ProfileLibrary {
         profiles.filter { $0.status(now: now) == .expired }
     }
 
-    /// Kedaluwarsa atau sudah digantikan versi baru: aman dibuang.
     func removable(now: Date = .now) -> [ProvisioningProfile] {
         profiles.filter { $0.status(now: now) == .expired || superseded.contains($0.id) }
     }
@@ -181,7 +172,6 @@ final class ProfileLibrary {
         hasLoaded = true
     }
 
-    /// Ke Tempat Sampah, bukan dihapus permanen: bisa dikembalikan dari Finder.
     @discardableResult
     func moveToTrash(_ items: [ProvisioningProfile]) async -> Int {
         var moved = 0

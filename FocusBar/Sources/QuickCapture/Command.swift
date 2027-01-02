@@ -7,7 +7,6 @@
 
 import Foundation
 
-/// Aksi untuk simulator yang sedang menyala.
 enum SimCommand: Equatable {
     case appearance(dark: Bool)
     case statusBar
@@ -18,9 +17,7 @@ enum SimCommand: Equatable {
     case shutdown
 }
 
-/// "awake", "awake 2j", "awake off".
 enum AwakeAction: Equatable {
-    /// nil = sampai dimatikan.
     case on(TimeInterval?)
     case off
 }
@@ -30,18 +27,13 @@ enum Command: Equatable {
     case focus(minutes: Int?)
     case task(String)
     case simulator(SimCommand)
-    /// "sim" saja atau "sim url" tanpa alamat: belum lengkap, Enter tidak melakukan apa-apa.
     case incomplete(String)
     case dashboard(DashboardView.Section?)
-    /// Tugas baru dari nama branch git project Xcode yang aktif.
     case branchTask
     case awake(AwakeAction)
-    /// "proj bri": buka project yang cocok di editor bawaannya.
     case project(String)
     case uuid
-    /// "port 3000": buka localhost:3000 di browser.
     case port(Int)
-    /// "snip pod": salin snippet; "run pod": jalankan di Terminal.
     case snippet(query: String, run: Bool)
 
     init(_ raw: String) {
@@ -55,7 +47,6 @@ enum Command: Equatable {
         }
 
         switch first {
-        // `where` hanya berlaku untuk pola tepat di depannya, jadi ditulis di keduanya.
         case "fokus" where words.count <= 2, "focus" where words.count <= 2:
             let minutes = words.count == 2 ? Int(words[1]) : nil
             if words.count == 2, minutes == nil {
@@ -150,7 +141,6 @@ enum Command: Equatable {
         case "url", "open":
             return rest.isEmpty ? .incomplete(String(localized: "Ketik alamatnya, misalnya sim url myapp://home")) : .simulator(.openURL(rest))
         default:
-            // "sim card baru" tetap jadi tugas biasa.
             return .task(fallback)
         }
     }
@@ -273,11 +263,9 @@ struct CommandSuggestion: Identifiable, Equatable {
         .init(template: "awake off", detail: String(localized: "Biarkan Mac tidur lagi")),
     ]
 
-    /// Saran yang diawali teks yang sudah diketik; kosong kalau teks sudah persis sebuah perintah.
     static func matching(_ text: String) -> [CommandSuggestion] {
         let query = text.lowercased().trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return [] }
-        // "proj fo" → nama project yang cocok.
         for prefix in ["proj ", "project "] where text.lowercased().hasPrefix(prefix) {
             let name = String(text.dropFirst(prefix.count))
             let projects = ProjectScanner.match(name, in: AppServices.shared.projects.ordered)
@@ -287,7 +275,6 @@ struct CommandSuggestion: Identifiable, Equatable {
                 CommandSuggestion(template: "proj \(project.name)", detail: [project.kind.rawValue, project.branch].compactMap { $0 }.joined(separator: " · "))
             }
         }
-        // "run po" / "snip po" → snippet yang cocok.
         for prefix in ["run ", "snip ", "snippet "] where text.lowercased().hasPrefix(prefix) {
             let name = String(text.dropFirst(prefix.count))
             let snippets = SnippetExpander.match(name, in: AppServices.shared.snippets.snippets)

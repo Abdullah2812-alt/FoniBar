@@ -76,7 +76,6 @@ struct PortsView: View {
                 HStack(spacing: 6) {
                     Button("Buka") { monitor.openInBrowser(port) }
                         .controlSize(.small)
-                    // Proses sistem dijalankan ulang macOS; menghentikannya tidak berguna.
                     if port.kind != .system {
                         Button("Hentikan", systemImage: "stop.fill") { pendingStop = port }
                             .labelStyle(.iconOnly)
@@ -117,7 +116,6 @@ struct PortsView: View {
             Button("Muat ulang", systemImage: "arrow.clockwise") { Task { await monitor.load() } }
                 .disabled(monitor.isLoading)
         }
-        // Pindai ulang berkala selama halaman terbuka: dev server sering dinyalakan/dimatikan.
         .task {
             while !Task.isCancelled {
                 await monitor.load()
@@ -146,7 +144,6 @@ struct PortsView: View {
     private func stop(_ port: ListeningPort, force: Bool) {
         Task {
             stopError = await monitor.stop(port, force: force)
-            // SIGTERM diabaikan? Tawarkan paksa.
             if stopError == nil, !force, monitor.isRunning(port) {
                 stopError = String(localized: "\(port.displayName) belum berhenti. Coba \"Paksa hentikan\".")
             }

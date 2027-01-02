@@ -55,7 +55,6 @@ struct ProjectLauncherTests {
         let gits: Set = ["/Users/x/mono/.git", "/Users/x/.git"]
         let exists = { gits.contains($0) }
         #expect(ProjectScanner.root(for: "/Users/x/mono/apps/mobile/ios", home: "/Users/x", exists: exists) == "/Users/x/mono")
-        // .git di home (seperti Mac ini) tidak dianggap root project.
         #expect(ProjectScanner.root(for: "/Users/x/Documents/App", home: "/Users/x", exists: exists) == "/Users/x/Documents/App")
     }
 

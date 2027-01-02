@@ -47,7 +47,6 @@ struct FocusStats {
         }
     }
 
-    /// Jumlah hari berturut-turut (sampai hari ini atau kemarin) yang ada sesi fokusnya.
     var streak: Int {
         let days = Set(sessions.map { calendar.startOfDay(for: $0.startedAt) })
         var day = calendar.startOfDay(for: now)

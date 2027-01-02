@@ -1,0 +1,674 @@
+//
+//  ZZAdBaru.swift
+//  FocusBar
+//
+//  Created by Yanda on 26/12/26.
+//
+
+import AppKit
+import AVFoundation
+import SwiftUI
+import Testing
+@testable import FocusBar
+
+private let videoSize = CGSize(width: 1920, height: 1080)
+private let fps = 30
+private let notchScale: CGFloat = 1.63
+private let realNotch = CGSize(width: 185, height: 32)
+private let collapsed = CGSize(width: realNotch.width * notchScale, height: realNotch.height * notchScale)
+private let flash = CGSize(width: (realNotch.width + 180) * notchScale, height: (realNotch.height + 40) * notchScale)
+private let expanded = CGSize(width: 540 * notchScale, height: 196 * notchScale)
+private let adTint = Color(red: 0.3, green: 0.64, blue: 1)
+private let green = Color(red: 0.2, green: 0.84, blue: 0.4)
+private let orange = Color(red: 1, green: 0.62, blue: 0.04)
+private let red = Color(red: 1, green: 0.27, blue: 0.23)
+
+// MARK: - Waktu
+
+private func ease(_ x: Double) -> Double {
+    let c = min(max(x, 0), 1)
+    return c < 0.5 ? 4 * c * c * c : 1 - pow(-2 * c + 2, 3) / 2
+}
+
+private func p(_ t: Double, _ a: Double, _ b: Double) -> Double { ease((t - a) / (b - a)) }
+private func lerp(_ a: CGFloat, _ b: CGFloat, _ x: Double) -> CGFloat { a + (b - a) * CGFloat(x) }
+private func lerp(_ a: CGSize, _ b: CGSize, _ x: Double) -> CGSize {
+    CGSize(width: lerp(a.width, b.width, x), height: lerp(a.height, b.height, x))
+}
+
+private enum Ad {
+    static let lengths: [Double] = [4, 6, 6.5, 6.5, 5, 7.5]
+    static var duration: Double { lengths.reduce(0, +) }
+    static let fade = 0.35
+
+    static func scene(at t: Double) -> (index: Int, local: Double) {
+        var start = 0.0
+        for (index, length) in lengths.enumerated() {
+            if t < start + length || index == lengths.count - 1 { return (index, t - start) }
+            start += length
+        }
+        return (0, t)
+    }
+
+    @MainActor @ViewBuilder
+    static func view(_ index: Int, _ t: Double) -> some View {
+        switch index {
+        case 0: IntroScene(t: t)
+        case 1: ChargingScene(t: t)
+        case 2: LowBatteryScene(t: t)
+        case 3: EnglishScene(t: t)
+        case 4: EnergyScene(t: t)
+        default: OutroScene(t: t)
+        }
+    }
+
+    static func battery(at t: Double) -> (symbol: String, tint: Color) {
+        let (index, local) = scene(at: t)
+        switch index {
+        case 1 where local > 0.8: return ("battery.100percent.bolt", green)
+        case 2: return (local < 3.2 ? "battery.25percent" : "battery.0percent", local < 3.2 ? orange : red)
+        default: return ("battery.75percent", .white)
+        }
+    }
+}
+
+// MARK: - Bingkai
+
+private struct AdFrame: View {
+    let t: Double
+
+    var body: some View {
+        let (index, local) = Ad.scene(at: t)
+        ZStack(alignment: .top) {
+            Wallpaper(t: t)
+            MenuBarStrip(battery: Ad.battery(at: t))
+            if index > 0, local < Ad.fade {
+                Ad.view(index - 1, Ad.lengths[index - 1] + local)
+                    .opacity(1 - local / Ad.fade)
+            }
+            Ad.view(index, local)
+                .opacity(index > 0 ? min(1, local / Ad.fade) : 1)
+        }
+        .frame(width: videoSize.width, height: videoSize.height)
+        .clipped()
+        .environment(\.colorScheme, .dark)
+        .foregroundStyle(.white)
+    }
+}
+
+private struct Wallpaper: View {
+    let t: Double
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.04, green: 0.04, blue: 0.1)
+            Circle().fill(Color(red: 0.42, green: 0.22, blue: 0.85))
+                .frame(width: 1200).blur(radius: 220)
+                .offset(x: -520 + 60 * sin(t * 0.3), y: 260)
+            Circle().fill(Color(red: 0.1, green: 0.45, blue: 0.85))
+                .frame(width: 1000).blur(radius: 220)
+                .offset(x: 560, y: -120 + 50 * cos(t * 0.25))
+            Circle().fill(Color(red: 0.95, green: 0.45, blue: 0.3).opacity(0.55))
+                .frame(width: 700).blur(radius: 200)
+                .offset(x: 200 + 40 * sin(t * 0.4), y: 520)
+        }
+    }
+}
+
+private struct MenuBarStrip: View {
+    let battery: (symbol: String, tint: Color)
+
+    var body: some View {
+        HStack(spacing: 30) {
+            Image(systemName: "circle.grid.2x2.fill").font(.system(size: 18))
+            Text("Kode").fontWeight(.bold)
+            Text("Berkas"); Text("Edit"); Text("Tampilan")
+            Spacer()
+            Image(systemName: "wifi")
+            Image(systemName: battery.symbol).foregroundStyle(battery.tint, .white)
+            Text("Sab 2 Jan  15.02")
+        }
+        .font(.system(size: 19, weight: .medium))
+        .padding(.horizontal, 26)
+        .frame(height: 38)
+        .background(.black.opacity(0.25))
+    }
+}
+
+private struct AdNotch<Content: View>: View {
+    let size: CGSize
+    var glow: Double = 0
+    var glowColor: Color = adTint
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: min(34, size.height / 2), bottomTrailingRadius: min(34, size.height / 2), style: .continuous))
+            .shadow(color: glowColor.opacity(glow * 0.8), radius: 40)
+            .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
+    }
+}
+
+private struct Caption: View {
+    let title: String
+    let subtitle: String
+    let t: Double
+    var delay = 0.5
+
+    var body: some View {
+        let x = p(t, delay, delay + 0.6)
+        VStack(spacing: 18) {
+            Text(title)
+                .font(.system(size: 76, weight: .bold, design: .rounded))
+            Text(subtitle)
+                .font(.system(size: 32, weight: .medium))
+                .foregroundStyle(.white.opacity(0.72))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 1250)
+        }
+        .opacity(x)
+        .offset(y: 30 * (1 - x))
+    }
+}
+
+private struct SceneLayout<Notch: View>: View {
+    let title: String
+    let subtitle: String
+    let t: Double
+    @ViewBuilder let notch: Notch
+
+    var body: some View {
+        VStack(spacing: 0) {
+            notch
+            Spacer()
+            Caption(title: title, subtitle: subtitle, t: t)
+            Spacer().frame(height: 150)
+        }
+        .frame(width: videoSize.width, height: videoSize.height)
+    }
+}
+
+// MARK: - Isi notch baterai
+
+private struct BatteryFlash: View {
+    let percent: Int
+    let fill: Double
+    let status: String
+    let symbol: String
+    let tint: Color
+    var shimmer: Double?
+    var bounce: Double = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(tint)
+                    .scaleEffect(1 + 0.25 * bounce)
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: realNotch.width)
+                Text("\(percent)%")
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(tint)
+                    .frame(maxWidth: .infinity)
+            }
+            .frame(height: realNotch.height)
+
+            HStack(spacing: 10) {
+                Text(status)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                GeometryReader { proxy in
+                    let width = max(proxy.size.height, proxy.size.width * fill)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.14))
+                        Capsule()
+                            .fill(tint.gradient)
+                            .frame(width: width)
+                            .overlay {
+                                if let shimmer {
+                                    LinearGradient(colors: [.clear, .white.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing)
+                                        .frame(width: 40)
+                                        .offset(x: lerp(-width / 2 - 20, width / 2 + 20, shimmer))
+                                }
+                            }
+                            .clipShape(Capsule())
+                    }
+                }
+                .frame(height: 12)
+            }
+            .padding(.horizontal, 18)
+            .frame(maxHeight: .infinity)
+        }
+        .frame(width: realNotch.width + 180, height: realNotch.height + 40)
+        .scaleEffect(notchScale)
+        .frame(width: flash.width, height: flash.height)
+    }
+}
+
+private func flashAmount(_ t: Double, open: Double, close: Double) -> Double {
+    p(t, open, open + 0.45) * (1 - p(t, close, close + 0.45))
+}
+
+// MARK: - Adegan
+
+private struct IntroScene: View {
+    let t: Double
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AdNotch(size: collapsed, glow: p(t, 2.4, 3.0) * (0.6 + 0.4 * sin(t * 6))) { Color.clear }
+            Spacer()
+            VStack(spacing: 26) {
+                Text("Yang baru di Fonibar")
+                    .font(.system(size: 104, weight: .bold, design: .rounded))
+                    .foregroundStyle(LinearGradient(colors: [adTint, Color(red: 1, green: 0.35, blue: 0.5)], startPoint: .leading, endPoint: .trailing))
+                    .opacity(p(t, 0.3, 0.9))
+                    .scaleEffect(0.92 + 0.08 * p(t, 0.3, 0.9))
+                HStack(spacing: 18) {
+                    ForEach(Array(["Baterai di notch", "Bahasa Inggris", "Lebih hemat"].enumerated()), id: \.offset) { index, title in
+                        Text(title)
+                            .font(.system(size: 30, weight: .semibold))
+                            .padding(.horizontal, 26)
+                            .frame(height: 60)
+                            .background(.white.opacity(0.12), in: Capsule())
+                            .opacity(p(t, 1.2 + Double(index) * 0.35, 1.7 + Double(index) * 0.35))
+                            .offset(y: 20 * (1 - p(t, 1.2 + Double(index) * 0.35, 1.7 + Double(index) * 0.35)))
+                    }
+                }
+            }
+            Spacer()
+        }
+    }
+}
+
+private struct ChargingScene: View {
+    let t: Double
+
+    var body: some View {
+        let open = flashAmount(t, open: 0.9, close: 4.9)
+        let fill = 0.64 * p(t, 1.35, 2.35)
+        let shimmerT = (t - 2.4).truncatingRemainder(dividingBy: 1.4) / 1.4
+        SceneLayout(title: "Colok charger, notch menyapa.",
+                    subtitle: "Persentase baterai dan animasi pengisian muncul sebentar, lalu notch kembali rapi.",
+                    t: t) {
+            AdNotch(size: lerp(collapsed, flash, open), glow: 0.5 * open, glowColor: green) {
+                BatteryFlash(percent: 64, fill: fill, status: "Mengisi daya", symbol: "bolt.fill", tint: green,
+                             shimmer: t > 2.4 ? shimmerT : nil, bounce: sin(.pi * min(max((t - 1.35) / 0.4, 0), 1)))
+                    .opacity(p(t, 1.1, 1.4) * (1 - p(t, 4.7, 4.9)))
+            }
+        }
+        .overlay(alignment: .bottomTrailing) { Plug(t: t) }
+    }
+}
+
+private struct Plug: View {
+    let t: Double
+
+    var body: some View {
+        let inX = p(t, 0.2, 0.85)
+        HStack(spacing: 0) {
+            Image(systemName: "powerplug.portrait.fill")
+                .font(.system(size: 46))
+                .rotationEffect(.degrees(-90))
+                .foregroundStyle(.white.opacity(0.9))
+            Rectangle().fill(.white.opacity(0.85)).frame(width: 400, height: 10)
+        }
+        .offset(x: 330 * (1 - inX), y: -300)
+        .opacity(1 - p(t, 5.3, 5.8))
+    }
+}
+
+private struct LowBatteryScene: View {
+    let t: Double
+
+    var body: some View {
+        let first = flashAmount(t, open: 0.5, close: 2.6)
+        let second = flashAmount(t, open: 3.3, close: 6.2)
+        let isSecond = t > 3.0
+        let amount = isSecond ? second : first
+        let percent = isSecond ? 10 : 20
+        let tint: Color = isSecond ? red : orange
+        let pulse = isSecond ? 0.5 + 0.5 * sin(t * 5) : 0.4
+        SceneLayout(title: "Baterai lemah? Kamu diingatkan.",
+                    subtitle: "Peringatan muncul di 20% dan 10%, sebelum Mac mati mendadak.",
+                    t: t) {
+            AdNotch(size: lerp(collapsed, flash, amount), glow: amount * pulse, glowColor: tint) {
+                BatteryFlash(percent: percent, fill: Double(percent) / 100, status: "Baterai lemah",
+                             symbol: isSecond ? "battery.0percent" : "battery.25percent", tint: tint)
+                    .opacity(amount > 0.6 ? (amount - 0.6) / 0.4 : 0)
+            }
+        }
+    }
+}
+
+private struct EnglishScene: View {
+    let t: Double
+    private static let rows: [(String, String, String)] = [
+        ("timer", "Mulai fokus 25 menit", "Start a 25-minute focus"),
+        ("battery.25percent", "Baterai lemah", "Low battery"),
+        ("arrow.down.circle", "Fonibar 0.2.0 tersedia", "Fonibar 0.2.0 is available"),
+    ]
+    private static let typed = "focus 25"
+
+    var body: some View {
+        let open = p(t, 0.3, 0.8)
+        SceneLayout(title: "Kini juga berbahasa Inggris.",
+                    subtitle: "Fonibar mengikuti bahasa Mac-mu. Perintah seperti focus 25 dan open build ikut dikenali.",
+                    t: t) {
+            AdNotch(size: lerp(collapsed, expanded, open), glow: 0.35 * open) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        languageChip
+                        Spacer()
+                    }
+                    ForEach(Array(Self.rows.enumerated()), id: \.offset) { index, row in
+                        let x = p(t, 1.6 + Double(index) * 0.3, 2.1 + Double(index) * 0.3)
+                        HStack(spacing: 16) {
+                            Image(systemName: row.0)
+                                .font(.system(size: 26, weight: .semibold))
+                                .foregroundStyle(adTint)
+                                .frame(width: 36)
+                            ZStack(alignment: .leading) {
+                                Text(row.1).opacity(1 - x).offset(y: -14 * x)
+                                Text(row.2).opacity(x).offset(y: 14 * (1 - x))
+                            }
+                            .font(.system(size: 30, weight: .semibold))
+                        }
+                    }
+                    capture
+                }
+                .padding(.horizontal, 60)
+                .padding(.top, 46)
+                .frame(width: expanded.width, height: expanded.height, alignment: .topLeading)
+                .opacity(p(t, 0.7, 1.0))
+            }
+        }
+    }
+
+    private var languageChip: some View {
+        let x = p(t, 1.2, 1.6)
+        return HStack(spacing: 10) {
+            Text("ID").foregroundStyle(.white.opacity(1 - 0.6 * x))
+            Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold)).foregroundStyle(.white.opacity(0.5))
+            Text("EN").foregroundStyle(x > 0.5 ? adTint : .white.opacity(0.4))
+        }
+        .font(.system(size: 22, weight: .bold, design: .rounded))
+        .padding(.horizontal, 18)
+        .frame(height: 40)
+        .background(.white.opacity(0.1), in: Capsule())
+    }
+
+    private var capture: some View {
+        let count = Int((Double(Self.typed.count) * min(max((t - 3.4) / 0.9, 0), 1)).rounded())
+        let done = t > 4.5
+        return HStack(spacing: 14) {
+            Image(systemName: "sparkle").foregroundStyle(.white.opacity(0.6))
+            Text(String(Self.typed.prefix(count)))
+                .font(.system(size: 26, weight: .medium, design: .monospaced))
+            Rectangle().fill(adTint).frame(width: 3, height: 30).opacity(!done && Int(t * 3) % 2 == 0 ? 1 : 0)
+            Spacer()
+            if done {
+                Text("Start a 25-minute focus")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(adTint)
+                    .opacity(p(t, 4.5, 4.8))
+            }
+        }
+        .padding(.horizontal, 20)
+        .frame(height: 54)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .opacity(p(t, 3.1, 3.4))
+    }
+}
+
+private struct EnergyScene: View {
+    let t: Double
+
+    var body: some View {
+        SceneLayout(title: "Lebih hemat baterai.",
+                    subtitle: "Saat notch tertutup, Fonibar jauh lebih jarang membangunkan Mac dan Xcode.",
+                    t: t) {
+            AdNotch(size: collapsed) { Color.clear }
+        }
+        .overlay { meter.offset(y: -110) }
+    }
+
+    private var meter: some View {
+        let x = p(t, 0.6, 2.4)
+        let before = 60.0 / 8
+        let after = 1.0
+        let current = before + (after - before) * x
+        return VStack(spacing: 22) {
+            Image(systemName: "leaf.fill")
+                .font(.system(size: 64))
+                .foregroundStyle(green)
+                .scaleEffect(0.8 + 0.2 * p(t, 0.3, 0.9))
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text(String(format: "%.0f×", current.rounded()))
+                    .font(.system(size: 120, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                Text("cek per menit")
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            Capsule().fill(.white.opacity(0.14))
+                .frame(width: 700, height: 18)
+                .overlay(alignment: .leading) {
+                    Capsule().fill(green.gradient).frame(width: 700 * current / before)
+                }
+        }
+        .opacity(p(t, 0.2, 0.7))
+    }
+}
+
+private struct OutroScene: View {
+    let t: Double
+    private static let icon = NSImage(contentsOfFile: "/Users/yanda/Documents/App Mac/FocusBar/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
+
+    var body: some View {
+        let x = p(t, 0.1, 0.8)
+        VStack(spacing: 0) {
+            AdNotch(size: collapsed, glow: 0.5 * p(t, 0.5, 1.2)) { Color.clear }
+            Spacer()
+            if let icon = Self.icon {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 210, height: 210)
+                    .shadow(color: adTint.opacity(0.5), radius: 50)
+                    .scaleEffect(0.7 + 0.3 * x)
+                    .opacity(x)
+            }
+            Text("Fonibar")
+                .font(.system(size: 120, weight: .bold, design: .rounded))
+                .padding(.top, 30)
+                .opacity(p(t, 0.5, 1.1))
+            Text("Perbarui langsung dari notch.")
+                .font(.system(size: 42, weight: .medium))
+                .foregroundStyle(.white.opacity(0.75))
+                .opacity(p(t, 0.9, 1.5))
+            HStack(spacing: 14) {
+                ForEach(["bolt.fill", "battery.25percent", "globe", "leaf.fill"], id: \.self) { symbol in
+                    Image(systemName: symbol)
+                        .font(.system(size: 26))
+                        .frame(width: 64, height: 64)
+                        .background(.white.opacity(0.1), in: Circle())
+                }
+            }
+            .padding(.top, 40)
+            .opacity(p(t, 1.4, 2.0))
+            RepoLink(t: t - 2.2, tint: adTint, scale: 1)
+                .padding(.top, 56)
+                .opacity(t < 2.2 ? 0 : 1)
+            Spacer()
+        }
+        .frame(width: videoSize.width, height: videoSize.height)
+        .overlay(Color.black.opacity(p(t, 6.8, 7.5)))
+    }
+}
+
+// MARK: - Link GitHub
+
+private struct RepoLink: View {
+    let t: Double
+    var tint: Color
+    var scale: CGFloat = 1
+    static let url = "github.com/Abdullah2812-alt/FoniBar"
+
+    private static func c(_ x: Double) -> Double { min(max(x, 0), 1) }
+    private static func out(_ x: Double) -> Double { 1 - pow(1 - c(x), 3) }
+    private static func back(_ x: Double) -> Double {
+        let v = c(x), s = 1.70158
+        return 1 + (s + 1) * pow(v - 1, 3) + s * pow(v - 1, 2)
+    }
+
+    var body: some View {
+        let appear = Self.back(t / 0.5)
+        let typed = Int((Double(Self.url.count) * Self.c((t - 0.35) / 1.2)).rounded())
+        let cursorOn = t < 1.6 || (t < 2.5 && Int(t * 2.6) % 2 == 0)
+        let pointerIn = Self.out((t - 1.7) / 0.7)
+        let click = t - 2.5
+        let pressing = click > 0 && click < 0.25
+        let ripple = Self.c(click / 0.7)
+        let lit = Self.out(click / 0.4)
+        let pointerOut = Self.c((t - 3.4) / 0.4)
+        let sweep = Self.c((t - 3.0) / 0.9)
+        let caption = Self.out((t - 2.9) / 0.5)
+
+        VStack(spacing: 20) {
+            ZStack {
+                HStack(spacing: 18) {
+                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(tint)
+                    ZStack(alignment: .leading) {
+                        Text(Self.url).opacity(0)
+                        HStack(spacing: 2) {
+                            Text(String(Self.url.prefix(typed)))
+                            Rectangle().fill(tint).frame(width: 3, height: 38).opacity(cursorOn ? 1 : 0)
+                        }
+                    }
+                    .font(.system(size: 34, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .opacity(lit)
+                }
+                .padding(.horizontal, 36)
+                .frame(height: 86)
+                .background(Capsule().fill(tint.opacity(0.10 + 0.16 * lit)))
+                .overlay(Capsule().strokeBorder(tint.opacity(0.35 + 0.5 * lit), lineWidth: 2))
+                .overlay(
+                    GeometryReader { geo in
+                        LinearGradient(colors: [.clear, .white.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: 180)
+                            .offset(x: -180 + (geo.size.width + 180) * sweep)
+                    }
+                    .clipShape(Capsule())
+                    .opacity(sweep > 0 && sweep < 1 ? 1 : 0)
+                )
+                .background(
+                    Capsule()
+                        .stroke(tint.opacity(0.7 * (1 - ripple)), lineWidth: 3)
+                        .scaleEffect(1 + 0.22 * ripple)
+                        .opacity(click > 0 ? 1 : 0)
+                )
+                .shadow(color: tint.opacity(0.55 * lit), radius: 34)
+                .scaleEffect(pressing ? 1 - 0.05 * sin(click / 0.25 * .pi) : 1)
+
+                Image(systemName: "cursorarrow")
+                    .font(.system(size: 46))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 6)
+                    .scaleEffect(pressing ? 0.88 : 1)
+                    .offset(x: 250 + 240 * (1 - pointerIn), y: 36 + 170 * (1 - pointerIn))
+                    .opacity(pointerIn * (1 - pointerOut))
+            }
+            Text("Gratis · Open source · Unduh di GitHub")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .opacity(caption)
+                .offset(y: 10 * (1 - caption))
+        }
+        .scaleEffect((0.85 + 0.15 * appear) * scale)
+        .opacity(Self.c(t / 0.3))
+    }
+}
+
+// MARK: - Render
+
+@MainActor @Suite struct ZZAdBaru {
+    static let output = URL(fileURLWithPath: "/Users/yanda/Documents/App Mac/Marketing/Fonibar-baru-video.mp4")
+    static let stills = "/private/tmp/claude-501/s/007097442492/scratchpad/adbaru"
+
+    @Test func render() async throws {
+        try? FileManager.default.removeItem(at: Self.output)
+        try FileManager.default.createDirectory(atPath: Self.stills, withIntermediateDirectories: true)
+
+        let writer = try AVAssetWriter(outputURL: Self.output, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: Int(videoSize.width),
+            AVVideoHeightKey: Int(videoSize.height),
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: 14_000_000,
+                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+            ],
+        ])
+        input.expectsMediaDataInRealTime = false
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: Int(videoSize.width),
+            kCVPixelBufferHeightKey as String: Int(videoSize.height),
+        ])
+        writer.add(input)
+        #expect(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+
+        let total = Int(Ad.duration * Double(fps))
+        let stillTimes: [Double] = [3.2, 4 + 3.0, 10 + 1.6, 10 + 4.6, 16.5 + 5.2, 23 + 3.0, 28 + 5.0]
+        let stillFrames = Set(stillTimes.map { Int($0 * Double(fps)) })
+
+        for frame in 0..<total {
+            let renderer = ImageRenderer(content: AdFrame(t: Double(frame) / Double(fps)))
+            renderer.scale = 1
+            renderer.proposedSize = ProposedViewSize(videoSize)
+            let image = try #require(renderer.cgImage)
+            while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(5)) }
+            let pool = try #require(adaptor.pixelBufferPool)
+            let buffer = try #require(Self.pixelBuffer(from: image, pool: pool))
+            adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(fps)))
+
+            if stillFrames.contains(frame) {
+                let rep = NSBitmapImageRep(cgImage: image)
+                try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(Self.stills)/frame-\(frame).png"))
+            }
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        #expect(writer.status == .completed, "\(String(describing: writer.error))")
+    }
+
+    static func pixelBuffer(from image: CGImage, pool: CVPixelBufferPool) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
+        guard let buffer else { return nil }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let context = CGContext(
+            data: CVPixelBufferGetBaseAddress(buffer),
+            width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        ) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return buffer
+    }
+}

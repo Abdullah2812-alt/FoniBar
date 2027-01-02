@@ -9,7 +9,6 @@ import AppKit
 import Foundation
 import Observation
 
-/// Satu project yang pernah dibuka di Xcode atau editor turunan VS Code.
 nonisolated struct DevProject: Identifiable, Equatable, Sendable {
     enum Kind: String, Sendable {
         case flutter = "Flutter"
@@ -36,12 +35,9 @@ nonisolated struct DevProject: Identifiable, Equatable, Sendable {
     let root: URL
     var name: String
     var kind: Kind
-    /// .xcworkspace atau .xcodeproj yang terakhir dibuka (atau ditemukan).
     var xcodeFile: URL?
     var lastOpened: Date
-    /// Editor yang terakhir membukanya: "xcode" atau id editor.
     var lastApp: String
-    /// Folder yang dibuka tiap editor (bisa subfolder, misalnya "ios").
     var editorFolders: [String: URL]
     var branch: String?
 
@@ -57,7 +53,6 @@ nonisolated struct ProjectEditor: Identifiable, Hashable, Sendable {
 nonisolated enum EditorCatalog {
     static let xcodeID = "xcode"
 
-    /// Folder Application Support turunan VS Code → nama app.
     static let vscodeFamily: [(storage: String, app: String)] = [
         ("Code", "Visual Studio Code"), ("Cursor", "Cursor"), ("Windsurf", "Windsurf"),
         ("Kiro", "Kiro"), ("Antigravity", "Antigravity"), ("Antigravity IDE", "Antigravity IDE"),
@@ -70,7 +65,6 @@ nonisolated enum EditorCatalog {
             .first { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    /// Editor yang terpasang, Xcode dulu.
     static func installed() -> [ProjectEditor] {
         var result: [ProjectEditor] = []
         if let xcode = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.dt.Xcode") {
@@ -87,15 +81,12 @@ nonisolated enum EditorCatalog {
 // MARK: - Pemindai murni
 
 nonisolated enum ProjectScanner {
-    /// Satu jejak "project ini dibuka oleh app X pada waktu Y".
     struct Sighting: Equatable, Sendable {
         let path: String
         let app: String
         let date: Date
     }
 
-    /// Path .xcodeproj/.xcworkspace dari URL file di riwayat Xcode. URL file di dalam
-    /// project (misalnya .swift) dipotong sampai bundle project-nya.
     static func xcodePaths(fromHistory strings: [String]) -> [String] {
         var seen = Set<String>()
         var result: [String] = []
@@ -103,14 +94,12 @@ nonisolated enum ProjectScanner {
             guard let path = URL(string: string)?.path,
                   let range = path.range(of: #"^.*?\.(xcworkspace|xcodeproj)"#, options: .regularExpression) else { continue }
             let bundle = String(path[range])
-            // project.xcworkspace di dalam .xcodeproj adalah bagian internal.
             if bundle.hasSuffix("/project.xcworkspace") || bundle.hasSuffix("Pods.xcodeproj") { continue }
             if seen.insert(bundle).inserted { result.append(bundle) }
         }
         return result
     }
 
-    /// Semua string di plist (biner atau NSKeyedArchiver), berapa pun dalamnya.
     static func strings(in object: Any) -> [String] {
         switch object {
         case let string as String: [string]
@@ -120,7 +109,6 @@ nonisolated enum ProjectScanner {
         }
     }
 
-    /// workspace.json milik VS Code: {"folder": "file:///..."} atau {"workspace": "file:///x.code-workspace"}.
     static func vscodeFolder(fromWorkspaceJSON data: Data) -> String? {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         if let folder = object["folder"] as? String, let url = URL(string: folder), url.isFileURL { return url.path }
@@ -130,14 +118,11 @@ nonisolated enum ProjectScanner {
         return nil
     }
 
-    /// Tempat yang bukan project milik pengguna.
     static func isExcluded(_ path: String, home: String) -> Bool {
         let blocked = ["/Pods/", "/DerivedData/", "/.cache/", "/Library/", "/.Trash/", "/node_modules/", "/.build/"]
         return path == home || !path.hasPrefix(home + "/") || blocked.contains { path.contains($0) }
     }
 
-    /// Root project: folder dengan .git terdekat (maksimal 4 tingkat ke atas, tidak sampai home),
-    /// kalau tidak ada, folder itu sendiri.
     static func root(for folder: String, home: String, exists: (String) -> Bool) -> String {
         var current = folder
         for _ in 0...4 {
@@ -149,7 +134,6 @@ nonisolated enum ProjectScanner {
         return folder
     }
 
-    /// Jenis project dari file penanda di folder-folder antara tempat dibuka dan root.
     static func kind(folders: [String], exists: (String) -> Bool, contents: (String) -> [String]) -> DevProject.Kind {
         func any(_ file: String) -> Bool { folders.contains { exists("\($0)/\(file)") } }
         let names = folders.flatMap(contents)
@@ -164,7 +148,6 @@ nonisolated enum ProjectScanner {
         return .folder
     }
 
-    /// "ios", "android", "app" saja tidak jelas; tampilkan bersama folder induknya.
     static func displayName(for root: String) -> String {
         let name = (root as NSString).lastPathComponent
         let generic: Set = ["ios", "android", "app", "apps", "mobile", "client", "frontend", "backend", "web", "src", "macos"]
@@ -173,7 +156,6 @@ nonisolated enum ProjectScanner {
         return "\(parent)/\(name)"
     }
 
-    /// Folder git sebenarnya: .git biasa, atau file ".git" berisi "gitdir: ..." (submodule, worktree).
     static func gitDirectory(for root: String, read: (String) -> String?) -> String? {
         let dotGit = "\(root)/.git"
         guard let text = read(dotGit) else {
@@ -190,7 +172,6 @@ nonisolated enum ProjectScanner {
         return String(line.dropFirst("ref: refs/heads/".count))
     }
 
-    /// Project yang cocok dengan teks: awalan nama dulu, lalu yang mengandung.
     static func match(_ query: String, in projects: [DevProject]) -> [DevProject] {
         let query = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !query.isEmpty else { return projects }
@@ -200,7 +181,6 @@ nonisolated enum ProjectScanner {
         return prefix + contains + path
     }
 
-    /// Gabungkan jejak dari semua app jadi daftar project, terbaru dulu.
     static func merge(_ sightings: [Sighting], home: String, fileManager: FileManager = .default) -> [DevProject] {
         let exists: (String) -> Bool = { fileManager.fileExists(atPath: $0) }
         let contents: (String) -> [String] = { (try? fileManager.contentsOfDirectory(atPath: $0)) ?? [] }
@@ -238,7 +218,6 @@ nonisolated enum ProjectScanner {
         .sorted { $0.lastOpened > $1.lastOpened }
     }
 
-    /// .xcodeproj yang punya .xcworkspace di sebelahnya (CocoaPods) harus dibuka lewat workspace.
     static func preferredXcodeFile(for path: String, contents: (String) -> [String]) -> URL {
         guard path.hasSuffix(".xcodeproj") else { return URL(filePath: path) }
         let folder = (path as NSString).deletingLastPathComponent
@@ -248,7 +227,6 @@ nonisolated enum ProjectScanner {
         return URL(filePath: path)
     }
 
-    /// Project Flutter/RN yang hanya pernah dibuka di editor: cari Xcode di ios/.
     static func findXcodeFile(in project: DevProject, contents: (String) -> [String]) -> URL? {
         for folder in [project.root.path, "\(project.root.path)/ios"] {
             let names = contents(folder)
@@ -303,7 +281,6 @@ nonisolated enum ProjectSources {
         }
     }
 
-    /// Xcode menyimpan posisi jendela tiap pengguna; file ini berubah setiap project dibuka.
     static func userStateDate(of path: String) -> Date? {
         let base = path.hasSuffix(".xcodeproj") ? "\(path)/project.xcworkspace/xcuserdata" : "\(path)/xcuserdata"
         let users = (try? FileManager.default.contentsOfDirectory(atPath: base)) ?? []
@@ -317,7 +294,6 @@ nonisolated enum ProjectSources {
             return folders.compactMap { folder in
                 guard let data = try? Data(contentsOf: folder.appending(path: "workspace.json")),
                       let path = ProjectScanner.vscodeFolder(fromWorkspaceJSON: data) else { return nil }
-                // state.vscdb ditulis setiap kali workspace dipakai.
                 let date = modificationDate(folder.appending(path: "state.vscdb").path) ?? modificationDate(folder.path) ?? .distantPast
                 return .init(path: path, app: entry.storage, date: date)
             }
@@ -339,7 +315,6 @@ final class ProjectLibrary {
     private(set) var hasLoaded = false
     private(set) var pinned: [String] = UserDefaults.standard.stringArray(forKey: Preferences.pinnedProjectsKey) ?? []
 
-    /// Disematkan dulu (urutan sematan), lalu terbaru.
     var ordered: [DevProject] {
         let pins = pinned.compactMap { id in projects.first { $0.id == id } }
         return pins + projects.filter { !pinned.contains($0.id) }
@@ -357,7 +332,6 @@ final class ProjectLibrary {
         hasLoaded = true
     }
 
-    /// Muat ulang kalau data sudah lebih dari semenit (dipanggil saat Quick Capture/menu dibuka).
     func refreshIfStale() {
         guard !isLoading, Date.now.timeIntervalSince(lastLoad) > 60 else { return }
         lastLoad = .now
@@ -373,7 +347,6 @@ final class ProjectLibrary {
 
     func editor(_ id: String) -> ProjectEditor? { editors.first { $0.id == id } }
 
-    /// Editor bawaan: app yang terakhir membukanya, kalau masih terpasang.
     func defaultEditor(for project: DevProject) -> ProjectEditor? {
         if let last = editor(project.lastApp), project.lastApp != EditorCatalog.xcodeID || project.xcodeFile != nil { return last }
         if project.xcodeFile != nil, project.kind == .ios || project.kind == .swiftPackage, let xcode = editor(EditorCatalog.xcodeID) { return xcode }

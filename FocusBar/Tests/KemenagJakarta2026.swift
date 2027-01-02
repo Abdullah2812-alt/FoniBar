@@ -5,9 +5,6 @@
 //  Created by Yanda on 26/12/26.
 //
 
-/// Jadwal shalat resmi Kemenag RI untuk Kota Jakarta tahun 2026 (365 hari), diambil dari
-/// bimasislam.kemenag.go.id oleh proyek Adhan (batoulapps/adhan-swift, lisensi MIT,
-/// Tests/Resources/Times/Jakarta-Indonesia.json). Urutan: tanggal, Subuh, Terbit, Dzuhur, Ashar, Maghrib, Isya.
 enum KemenagJakarta2026 {
     static let days: [(String, String, String, String, String, String, String)] = [
         ("2026-01-01", "04:19", "05:39", "12:00", "15:26", "18:14", "19:29"),

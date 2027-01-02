@@ -8,8 +8,6 @@
 import Foundation
 import Observation
 
-/// Tempat parkir file di notch. File tidak disalin; yang disimpan *bookmark*, yang tetap
-/// valid walau file dipindah atau di-rename.
 @Observable
 final class TrayStore {
     struct Item: Identifiable, Hashable {

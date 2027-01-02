@@ -9,8 +9,6 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Memantau manifest log build di semua folder DerivedData. Polling ringan:
-/// tiap beberapa detik hanya membaca tanggal ubah file; isinya dibaca kalau berubah.
 @Observable
 final class BuildWatcher {
     private(set) var lastBuild: BuildEvent?
@@ -22,7 +20,6 @@ final class BuildWatcher {
     @ObservationIgnored private var task: Task<Void, Never>?
 
     private nonisolated static let derivedData = URL.homeDirectory.appending(path: "Library/Developer/Xcode/DerivedData")
-    /// Build yang selesai lebih lama dari ini saat ditemukan tidak lagi diberitahukan.
     private static let freshness: TimeInterval = 90
 
     init(container: ModelContainer) {
@@ -35,7 +32,6 @@ final class BuildWatcher {
         knownIDs = Set(((try? container.mainContext.fetch(descriptor)) ?? []).map(\.logID))
 
         task = Task { [weak self] in
-            // Pemindaian pertama hanya mengimpor riwayat lama, tanpa pemberitahuan.
             await self?.poll(notify: false)
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3), tolerance: .seconds(1))
@@ -73,7 +69,6 @@ final class BuildWatcher {
         }
     }
 
-    /// Mengembalikan tanggal ubah semua manifest, dan event dari manifest yang berubah.
     private nonisolated static func scan(previousDates: [URL: Date]) -> ([URL: Date], [BuildEvent]) {
         let folders = (try? FileManager.default.contentsOfDirectory(
             at: derivedData, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
@@ -89,7 +84,6 @@ final class BuildWatcher {
             dates[manifest] = modified
             guard previousDates[manifest] != modified, let data = try? Data(contentsOf: manifest) else { continue }
 
-            // Nama folder: "<Project>-<hash acak>".
             let fallback = folder.lastPathComponent.split(separator: "-").dropLast().joined(separator: "-")
             events += BuildLogParser.parse(manifest: data, fallbackProject: fallback)
         }

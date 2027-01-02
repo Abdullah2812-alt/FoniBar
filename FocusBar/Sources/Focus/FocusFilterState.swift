@@ -26,8 +26,6 @@ nonisolated enum SoundOverride: String, CaseIterable, Sendable {
     }
 }
 
-/// Isi Focus Filter. Nilai default berarti "normal": macOS menjalankan filter
-/// dengan nilai default saat Focus dimatikan.
 nonisolated struct FocusFilterConfig: Equatable, Sendable {
     var startFocus = false
     var minutes: Int?
@@ -65,11 +63,8 @@ nonisolated struct FocusFilterConfig: Equatable, Sendable {
 final class FocusFilterState {
     private(set) var config = FocusFilterConfig()
 
-    /// Focus macOS yang memakai filter FocusBar sedang menyala.
     var isActive: Bool { !config.isDefault }
 
-    /// Mengembalikan true kalau sesi fokus perlu dimulai: hanya saat "mulai fokus"
-    /// baru saja dinyalakan, bukan setiap kali filter dijalankan ulang.
     @discardableResult
     func apply(_ new: FocusFilterConfig, allowAutoStart: Bool, timerIsIdle: Bool) -> Bool {
         let shouldStart = allowAutoStart && new.startFocus && !config.startFocus && timerIsIdle

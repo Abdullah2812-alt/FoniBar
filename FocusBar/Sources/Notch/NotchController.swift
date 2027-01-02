@@ -20,7 +20,6 @@ final class NotchController {
     private var alertTask: Task<Void, Never>?
     private var flashTask: Task<Void, Never>?
 
-    /// Notch sedang tampil di layar (fisik atau virtual) dan fiturnya aktif.
     var isActive: Bool { panel != nil && screen != nil }
 
     func setEnabled(_ enabled: Bool) {
@@ -40,12 +39,10 @@ final class NotchController {
             .environment(services.timer)
             .environment(services.tray)
             .modelContainer(services.container))
-        // Jangan biarkan SwiftUI mengubah ukuran window mengikuti konten.
         hosting.sizingOptions = []
         panel.contentView = hosting
         self.panel = panel
 
-        // Monitor global untuk mouseMoved tidak butuh izin Accessibility.
         if let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { [weak self] event in
             self?.mouseMoved(isDragging: event.type == .leftMouseDragged)
         }) {
@@ -79,13 +76,10 @@ final class NotchController {
         AppServices.shared.git.isVisible = false
     }
 
-    /// Dipanggil saat pilihan layar di Pengaturan berubah.
     func relayout() {
         layout()
     }
 
-    /// Pilih layar sesuai pengaturan lalu tempelkan window di tengah atasnya.
-    /// Layar tanpa notch mendapat notch virtual setinggi menu bar.
     private func layout() {
         guard let panel else { return }
         let screens = NSScreen.screens
@@ -163,7 +157,6 @@ final class NotchController {
         guard let screen else { return }
         let mouse = NSEvent.mouseLocation
 
-        // Mode "ikuti mouse": pindah layar hanya saat notch sedang tertutup.
         if Preferences.notchPlacement == .followMouse, !model.isExpanded,
            !ScreenCandidate(frame: screen.frame, hasNotch: false).contains(mouse) {
             layout()
@@ -205,7 +198,6 @@ final class NotchController {
 
     private func scheduleExpand(showTray: Bool = false) {
         if showTray { model.tab = .tray }
-        // Jeda kecil supaya tidak terbuka saat kursor cuma lewat.
         expand.schedule(after: .milliseconds(120)) { [weak self] in
             self?.setExpanded(true)
         }
@@ -213,8 +205,6 @@ final class NotchController {
 
     private func scheduleCollapse() {
         collapse.schedule(after: .milliseconds(250)) { [weak self] in
-            // Jangan tutup selama tombol mouse masih ditekan,
-            // misalnya saat file sedang di-drag keluar dari tray.
             while NSEvent.pressedMouseButtons & 1 != 0, !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(150))
             }
@@ -231,8 +221,6 @@ final class NotchController {
         }
     }
 
-    /// Untuk VoiceOver: buka/tutup tanpa hover. Panel tetap terbuka sampai ditutup
-    /// lagi atau kursor bergerak keluar.
     func setExpandedForAccessibility(_ expanded: Bool) {
         setExpanded(expanded)
     }
@@ -251,7 +239,6 @@ final class NotchController {
             model.isDropTargeted = false
             model.alert = nil
             if panel.isKeyWindow {
-                // Kembalikan keyboard ke app yang tadi kamu pakai.
                 panel.orderOut(nil)
                 panel.orderFrontRegardless()
             }

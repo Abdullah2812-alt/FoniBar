@@ -8,8 +8,6 @@
 import AppKit
 import CoreGraphics
 
-/// Mendeteksi kamu meninggalkan Mac saat fokus (tanpa input, layar dikunci, atau sleep).
-/// Timer dijeda dan dimundurkan ke saat kamu pergi.
 final class IdleMonitor {
     var onReturn: ((TimeInterval) -> Void)?
 
@@ -31,7 +29,6 @@ final class IdleMonitor {
             }
         }
 
-        // Kunci layar dikirim lewat *distributed* notification, antar-proses.
         let distributed = DistributedNotificationCenter.default()
         observe(distributed, "com.apple.screenIsLocked") { monitor in
             monitor.isLocked = true
@@ -56,7 +53,6 @@ final class IdleMonitor {
         observers.append((center, token))
     }
 
-    /// Detik sejak input terakhir (keyboard, mouse, trackpad). Tidak butuh izin apa pun.
     private var secondsSinceLastInput: TimeInterval {
         guard let anyInput = CGEventType(rawValue: UInt32.max) else { return 0 }
         return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
@@ -86,7 +82,6 @@ final class IdleMonitor {
     private func cameBack() {
         guard let since = awaySince else { return }
         awaySince = nil
-        // Kalau timer sudah dilanjutkan manual, tidak perlu bertanya.
         guard timer.state == .paused else { return }
         onReturn?(Date.now.timeIntervalSince(since))
     }

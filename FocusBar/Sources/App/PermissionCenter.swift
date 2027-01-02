@@ -15,7 +15,6 @@ nonisolated enum PermissionState: Equatable, Sendable {
     case granted
     case denied
     case notDetermined
-    /// Automation hanya bisa dicek saat app tujuannya sedang jalan.
     case appNotRunning
     case unavailable
 }
@@ -92,7 +91,6 @@ final class PermissionCenter {
         states[permission] ?? .notDetermined
     }
 
-    /// Hanya izin Automation untuk app yang terpasang yang relevan ditampilkan.
     var relevant: [Permission] {
         Permission.allCases.filter { permission in
             guard let bundleID = permission.bundleID else { return true }
@@ -129,8 +127,6 @@ final class PermissionCenter {
         states = result
     }
 
-    /// Meminta izin; macOS hanya menampilkan dialog sekali. Setelah ditolak,
-    /// satu-satunya jalan adalah System Settings.
     func request(_ permission: Permission) async {
         switch state(permission) {
         case .denied:
@@ -164,7 +160,6 @@ final class PermissionCenter {
         await refresh()
     }
 
-    /// Dengan ask = true fungsi ini menunggu jawaban user, jadi dijalankan di luar main thread.
     nonisolated static func automationState(bundleID: String, ask: Bool) async -> PermissionState {
         await Task.detached {
             var target = AEAddressDesc()
@@ -182,8 +177,8 @@ final class PermissionCenter {
     nonisolated static func permissionState(for status: OSStatus) -> PermissionState {
         switch Int(status) {
         case Int(noErr): .granted
-        case -1743: .denied          // errAEEventNotPermitted
-        case -1744: .notDetermined   // errAEEventWouldRequireUserConsent
+        case -1743: .denied
+        case -1744: .notDetermined
         case Int(procNotFound): .appNotRunning
         default: .unavailable
         }

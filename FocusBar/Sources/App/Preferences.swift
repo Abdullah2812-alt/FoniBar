@@ -107,7 +107,6 @@ enum Preferences {
     static var guardEnabled: Bool { UserDefaults.standard.bool(forKey: guardEnabledKey) }
     static var dailyGoalMinutes: Int { max(1, UserDefaults.standard.integer(forKey: dailyGoalMinutesKey)) }
 
-    /// 0 = mati.
     static var idlePauseMinutes: Int { UserDefaults.standard.integer(forKey: idlePauseMinutesKey) }
     static var ambientSound: AmbientSound {
         AmbientSound(rawValue: UserDefaults.standard.string(forKey: ambientSoundKey) ?? "") ?? .off
@@ -129,19 +128,16 @@ enum Preferences {
     static var meetingReminderMinutes: Int { UserDefaults.standard.integer(forKey: meetingReminderMinutesKey) }
     static var fitFocusToMeetings: Bool { UserDefaults.standard.bool(forKey: fitFocusToMeetingsKey) }
 
-    /// Kalender yang dipakai; kosong berarti semua kalender.
     static var calendarIDs: [String] {
         get { UserDefaults.standard.stringArray(forKey: calendarIDsKey) ?? [] }
         set { UserDefaults.standard.set(newValue, forKey: calendarIDsKey) }
     }
 
-    /// Domain situs pengalih, misalnya "youtube.com".
     static var blockedSites: [String] {
         get { UserDefaults.standard.stringArray(forKey: blockedSitesKey) ?? [] }
         set { UserDefaults.standard.set(newValue, forKey: blockedSitesKey) }
     }
 
-    /// Bundle ID app yang dianggap pengalih perhatian saat fokus.
     static var blockedApps: [String] {
         get { UserDefaults.standard.stringArray(forKey: blockedAppsKey) ?? [] }
         set { UserDefaults.standard.set(newValue, forKey: blockedAppsKey) }
@@ -190,7 +186,6 @@ enum Preferences {
         set { UserDefaults.standard.set(newValue.map(\.rawValue).sorted(), forKey: prayerReminderPrayersKey) }
     }
 
-    /// Koreksi menit per waktu, di atas koreksi metode.
     static var prayerOffsets: [PrayerName: Int] {
         get {
             let raw = UserDefaults.standard.dictionary(forKey: prayerOffsetsKey) as? [String: Int] ?? [:]

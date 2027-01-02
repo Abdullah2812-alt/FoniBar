@@ -29,7 +29,6 @@ struct SimulatorsView: View {
         }
     }
 
-    /// Dikelompokkan per runtime, versi terbaru di atas; yang menyala selalu paling atas.
     private var groups: [(runtime: String, devices: [SimDevice])] {
         let booted = visibleDevices.filter(\.isBooted)
         var result: [(String, [SimDevice])] = booted.isEmpty ? [] : [("Menyala", booted)]
@@ -99,7 +98,6 @@ struct SimulatorsView: View {
             Text("Runtime simulator ini sudah tidak terpasang, jadi tidak bisa dijalankan lagi. Penghapusan permanen.")
         }
         .task {
-            // Status simulator bisa berubah dari luar (Xcode, app Simulator).
             while !Task.isCancelled {
                 await service.refresh()
                 try? await Task.sleep(for: .seconds(3))

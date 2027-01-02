@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// Notch turun sebentar saat charger dicolok (persentase di kanan, baterai mengisi di bawah),
-/// atau saat baterai lemah.
 struct ChargingFlashContent: View {
     let state: PowerState?
     let isLowWarning: Bool
@@ -19,7 +17,6 @@ struct ChargingFlashContent: View {
     private let startsFilled: Bool
     @State private var shimmer = false
 
-    /// `startsFilled` untuk pratinjau statis, tanpa animasi mengisi dari nol.
     init(state: PowerState?, isLowWarning: Bool = false, notchWidth: CGFloat, notchHeight: CGFloat, startsFilled: Bool = false) {
         self.state = state
         self.isLowWarning = isLowWarning
@@ -102,7 +99,6 @@ private struct BatteryBar: View {
                     .fill(tint.gradient)
                     .frame(width: width)
                     .overlay {
-                        // Kilau yang berjalan ke kanan selama masih mengisi.
                         LinearGradient(colors: [.clear, .white.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing)
                             .frame(width: 40)
                             .offset(x: shimmer ? width / 2 + 20 : -width / 2 - 20)

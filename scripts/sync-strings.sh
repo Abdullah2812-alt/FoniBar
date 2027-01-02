@@ -1,6 +1,4 @@
 #!/bin/bash
-# Memasukkan teks baru dari kode ke String Catalog. xcodebuild hanya menulis .stringsdata;
-# Xcode melakukan sinkronisasi ini sendiri saat build di IDE.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OBJ=build/Build/Intermediates.noindex/FocusBar.build/Debug

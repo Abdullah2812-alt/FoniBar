@@ -8,18 +8,13 @@
 import AppKit
 import CoreAudio
 
-/// Mendeteksi app mana yang sedang mengeluarkan suara, lewat daftar "process object"
-/// Core Audio (macOS 14.2+). Hanya membaca status, tidak merekam audio, jadi tidak butuh izin.
 nonisolated enum AudioActivity {
-    /// Bundle ID app yang sedang bersuara, tidak termasuk FocusBar sendiri (suara latar).
     static func playingApps() -> Set<String> {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         var result = Set<String>()
         for object in processObjects() where isRunningOutput(object) {
             let pid: pid_t = property(object, kAudioProcessPropertyPID, default: 0)
             guard pid > 0 else { continue }
-            // Audio Safari/Chrome keluar dari proses helper (com.apple.WebKit.GPU,
-            // Chrome Helper); cari app yang "bertanggung jawab" atas proses itu.
             let owner = responsiblePID(pid)
             guard owner != ownPID, pid != ownPID,
                   let bundleID = NSRunningApplication(processIdentifier: owner)?.bundleIdentifier
@@ -65,7 +60,5 @@ nonisolated enum AudioActivity {
     }
 }
 
-/// Fungsi libsystem yang dipakai Activity Monitor untuk mengelompokkan proses helper.
-/// Tidak ada di header publik, tapi diekspor dan stabil sejak macOS 10.14.
 @_silgen_name("responsibility_get_pid_responsible_for_pid")
 private nonisolated func responsibility_get_pid_responsible_for_pid(_ pid: pid_t) -> pid_t

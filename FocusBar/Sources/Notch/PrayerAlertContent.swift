@@ -9,9 +9,7 @@ import SwiftUI
 
 struct PrayerAlert: Equatable {
     let time: PrayerTime
-    /// false = pengingat beberapa menit sebelumnya.
     let arrived: Bool
-    /// Sesi fokus dijeda otomatis saat waktu masuk.
     var pausedFocus = false
 }
 
@@ -44,7 +42,6 @@ extension PrayerName {
         }
     }
 
-    /// Posisi matahari di busur langit (0 = terbit, 1 = terbenam), atau nil saat malam.
     var sunArc: Double? {
         switch self {
         case .fajr, .isha: nil
@@ -78,12 +75,10 @@ enum PrayerTheme {
 struct PrayerAlertContent: View {
     let model: NotchModel
     let alert: PrayerAlert
-    /// Untuk pratinjau; nil = pakai pilihan di Pengaturan.
     var style: PrayerAlertStyle?
     @AppStorage(Preferences.prayerAlertStyleKey) private var storedStyle = PrayerAlertStyle.sky.rawValue
 
     var body: some View {
-        // Hitung mundur per detik hanya untuk gaya yang menampilkannya.
         let selected = style ?? PrayerAlertStyle(rawValue: storedStyle) ?? .sky
         TimelineView(.periodic(from: .now, by: selected == .countdown ? 1 : 15)) { context in
             let info = PrayerAlertInfo(alert: alert, now: context.date)
@@ -110,23 +105,19 @@ struct PrayerAlertInfo {
     var secondsLeft: TimeInterval { max(0, alert.time.date.timeIntervalSince(now)) }
     var minutesLeft: Int { max(1, Int((secondsLeft / 60).rounded(.up))) }
 
-    /// "09:41"
     var countdown: String {
         let seconds = Int(secondsLeft.rounded(.up))
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 
-    /// "10 menit lagi" atau "Masuk 15.12".
     var timing: String {
         alert.arrived ? String(localized: "Masuk \(clock)") : String(localized: "\(minutesLeft) menit lagi")
     }
 
     var headline: String { alert.arrived ? String(localized: "Waktu shalat") : String(localized: "Shalat sebentar lagi") }
 
-    /// Panjang jendela pengingat, untuk progres hitung mundur.
     var leadWindow: TimeInterval { TimeInterval(max(Preferences.prayerReminderMinutes, 10) * 60) }
 
-    /// Jadwal hari ini; dihitung ulang bila layanan belum aktif (misalnya saat pratinjau).
     @MainActor var schedule: [PrayerTime] {
         let service = AppServices.shared.prayer
         if !service.today.isEmpty { return service.today }
@@ -160,7 +151,6 @@ private struct PrayerAlertActions: View {
     var fill: Color = PrayerTheme.tint
     var label: Color = .black
     var secondary: Color = .white.opacity(0.12)
-    /// Tanpa tombol "Tutup" (tempat sempit); notch tetap tertutup sendiri atau dengan Esc.
     var compact = false
     @Environment(FocusTimer.self) private var timer
 
@@ -211,7 +201,6 @@ private struct PrayerAlertActions: View {
 
 // MARK: - Langit
 
-/// Kartu bergradasi warna langit, dengan matahari/bulan di busurnya.
 private struct SkyPrayerAlert: View {
     let model: NotchModel
     let info: PrayerAlertInfo
@@ -252,7 +241,6 @@ private struct SkyPrayerAlert: View {
     }
 }
 
-/// Bintang statis untuk Subuh dan Isya (posisi tetap, tidak berkedip).
 struct StarField: View {
     var body: some View {
         Canvas { context, size in
@@ -278,7 +266,6 @@ private struct SeededGenerator: RandomNumberGenerator {
     }
 }
 
-/// Busur lintasan matahari; nil = malam (bulan di tengah langit).
 private struct SunArc: View {
     let position: Double?
 
@@ -325,7 +312,6 @@ private struct SunArc: View {
 
 // MARK: - Garis waktu
 
-/// Nama shalat besar, lalu jadwal sehari dengan titik posisi sekarang.
 private struct TimelinePrayerAlert: View {
     let model: NotchModel
     let info: PrayerAlertInfo
@@ -369,7 +355,6 @@ private struct PrayerTimelineTrack: View {
     let target: PrayerName
     let now: Date
 
-    /// Titik berjarak sama; progres bergerak di antara dua waktu.
     private var progress: Double {
         guard schedule.count > 1 else { return 0 }
         guard let index = schedule.lastIndex(where: { $0.date <= now }) else { return 0 }
@@ -424,7 +409,6 @@ private struct PrayerTimelineTrack: View {
 
 // MARK: - Hitung mundur
 
-/// Cincin progres dengan menit:detik di tengahnya.
 private struct CountdownPrayerAlert: View {
     let model: NotchModel
     let info: PrayerAlertInfo
@@ -481,7 +465,6 @@ private struct CountdownPrayerAlert: View {
 
 // MARK: - Kaligrafi
 
-/// Nama shalat dalam huruf Arab di tengah, dengan ornamen garis.
 private struct CalligraphyPrayerAlert: View {
     let model: NotchModel
     let info: PrayerAlertInfo
@@ -527,7 +510,6 @@ private struct Ornament: View {
 
 // MARK: - Klasik
 
-/// Tampilan pertama: ikon besar di kiri, teks dan tombol di kanan.
 private struct ClassicPrayerAlert: View {
     let model: NotchModel
     let info: PrayerAlertInfo
