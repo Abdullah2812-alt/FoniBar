@@ -10,7 +10,7 @@ import ServiceManagement
 
 struct SettingsView: View {
     enum Tab: String, CaseIterable {
-        case general, timer, focus, notch, calendar, prayer, developer, data, permissions
+        case general, timer, focus, notch, calendar, prayer, developer, permissions
     }
 
     /// Tab terakhir yang dibuka diingat.
@@ -39,9 +39,6 @@ struct SettingsView: View {
             SettingsPage { BuildSettingsSection() }
                 .tabItem { Label("Developer", systemImage: "hammer") }
                 .tag(Tab.developer)
-            SettingsPage { DataSettingsSection() }
-                .tabItem { Label("Data", systemImage: "externaldrive") }
-                .tag(Tab.data)
             SettingsPage {
                 Section {
                     PermissionsList()

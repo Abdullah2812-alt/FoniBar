@@ -27,7 +27,6 @@ enum Preferences {
     static let ambientSoundKey = "ambientSound"
     static let ambientVolumeKey = "ambientVolume"
     static let notchPlacementKey = "notchPlacement"
-    static let autoBackupKey = "autoBackup"
     static let onboardingDoneKey = "onboardingDone"
     static let showNowPlayingKey = "showNowPlaying"
     static let nowPlayingAnimationKey = "nowPlayingAnimation"
@@ -72,7 +71,6 @@ enum Preferences {
             ambientSoundKey: AmbientSound.off.rawValue,
             ambientVolumeKey: 0.4,
             notchPlacementKey: NotchPlacement.automatic.rawValue,
-            autoBackupKey: true,
             onboardingDoneKey: false,
             showNowPlayingKey: true,
             clipboardHistoryKey: true,
@@ -119,7 +117,6 @@ enum Preferences {
     static var clipboardHistory: Bool { UserDefaults.standard.bool(forKey: clipboardHistoryKey) }
     static var showNowPlaying: Bool { UserDefaults.standard.bool(forKey: showNowPlayingKey) }
     static var onboardingDone: Bool { UserDefaults.standard.bool(forKey: onboardingDoneKey) }
-    static var autoBackup: Bool { UserDefaults.standard.bool(forKey: autoBackupKey) }
     static var notchPlacement: NotchPlacement {
         NotchPlacement(rawValue: UserDefaults.standard.string(forKey: notchPlacementKey) ?? "") ?? .automatic
     }
