@@ -50,7 +50,7 @@ final class NowPlayingMonitor {
             while !Task.isCancelled {
                 let playing = await Task.detached(priority: .utility) { AudioActivity.playingApps() }.value
                 await self?.update(playing: playing)
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .seconds(1), tolerance: .milliseconds(300))
             }
         }
     }

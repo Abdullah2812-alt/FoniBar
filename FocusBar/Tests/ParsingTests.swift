@@ -98,3 +98,11 @@ struct FormattingTests {
         #expect(command != .empty)
     }
 }
+
+@Suite struct GitPollingTests {
+    @Test("Cek git jarang saat notch tertutup")
+    func interval() {
+        #expect(GitService.interval(visible: true) == .seconds(8))
+        #expect(GitService.interval(visible: false) == .seconds(60))
+    }
+}

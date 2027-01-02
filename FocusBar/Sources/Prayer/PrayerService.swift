@@ -81,7 +81,7 @@ final class PrayerService {
         ticker = Task { [weak self] in
             while !Task.isCancelled {
                 self?.tick()
-                try? await Task.sleep(for: .seconds(15))
+                try? await Task.sleep(for: .seconds(15), tolerance: .seconds(5))
             }
         }
     }
