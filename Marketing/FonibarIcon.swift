@@ -11,9 +11,7 @@ private let blue = Color(red: 0.04, green: 0.52, blue: 1.0)
 private let blueLight = Color(red: 0.45, green: 0.75, blue: 1.0)
 private let track = Color(red: 0.17, green: 0.42, blue: 0.69)
 
-/// Ikon pada kanvas 1024 (grid ikon macOS: badan 824×824 di tengah).
 struct FonibarIcon: View {
-    /// Ukuran kecil (16/32 px): detail kecil dibuang supaya tetap terbaca.
     var simple = false
 
     var body: some View {
@@ -40,7 +38,6 @@ struct FonibarIcon: View {
                 .shadow(color: navy.opacity(0.35), radius: 30, y: 18)
 
             HStack(spacing: simple ? 0 : 44) {
-                // Cincin progres timer.
                 ZStack {
                     Circle().stroke(track, lineWidth: simple ? 46 : 32)
                     Circle()

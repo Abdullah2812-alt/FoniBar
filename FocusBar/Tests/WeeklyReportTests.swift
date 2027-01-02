@@ -9,8 +9,6 @@ import Foundation
 import Testing
 @testable import FocusBar
 
-/// Kalender tetap (Senin awal minggu, UTC) supaya hasil test tidak
-/// bergantung pada locale atau zona waktu Mac yang menjalankannya.
 private let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.firstWeekday = 2
@@ -19,7 +17,6 @@ private let calendar: Calendar = {
 }()
 
 private func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-    // Desember 2026: tanggal 21 jatuh pada hari Senin.
     calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
 }
 
@@ -32,10 +29,10 @@ struct WeeklyReportTests {
     @Test("Hanya menghitung sesi di minggu yang dipilih")
     func filtersToWeek() {
         let sessions = [
-            session(20, 9, minutes: 25),  // Minggu, masuk minggu sebelumnya
-            session(21, 9, minutes: 25),  // Senin
-            session(27, 22, minutes: 50), // Minggu, hari terakhir
-            session(28, 9, minutes: 25),  // Senin minggu depan
+            session(20, 9, minutes: 25),
+            session(21, 9, minutes: 25),
+            session(27, 22, minutes: 50),
+            session(28, 9, minutes: 25),
         ]
         let report = WeeklyReport(sessions: sessions, weekContaining: date(23, 12), calendar: calendar)
 
@@ -63,7 +60,6 @@ struct WeeklyReportTests {
 
     @Test("Sesi yang melewati pergantian jam dibagi ke dua jam")
     func heatmapSplitsAcrossHours() {
-        // Selasa 10:40 selama 40 menit → 20 menit di jam 10, 20 menit di jam 11.
         let report = WeeklyReport(sessions: [session(22, 10, 40, minutes: 40)], weekContaining: date(22, 9), calendar: calendar)
         let cells = report.heatmap
 

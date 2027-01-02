@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Yang tampil di menu bar itu sendiri (di samping jam).
 struct MenuBarLabel: View {
     let timer: FocusTimer
     var onReady: () -> Void = {}
@@ -17,8 +16,6 @@ struct MenuBarLabel: View {
     var body: some View {
         content
             .onAppear {
-                // Label menu bar selalu ada selama app jalan, jadi tempat yang pas
-                // untuk "meminjamkan" openWindow ke bagian AppKit (notch).
                 let openWindow = openWindow
                 AppServices.shared.windowOpener = { id in openWindow(id: id) }
                 let openSettings = openSettings

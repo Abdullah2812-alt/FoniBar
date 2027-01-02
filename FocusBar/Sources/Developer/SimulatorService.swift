@@ -76,7 +76,6 @@ final class SimulatorService {
         _ = await Shell.run("/usr/bin/open", ["-a", "Simulator", "--args", "-CurrentDeviceUDID", device.udid])
     }
 
-    /// Menghapus semua app dan data; simulator harus mati dulu.
     func erase(_ device: SimDevice) async {
         if device.isBooted {
             await run(["simctl", "shutdown", device.udid])
@@ -105,7 +104,6 @@ final class SimulatorService {
         await run(["simctl", "ui", device.udid, "appearance", dark ? "dark" : "light"])
     }
 
-    /// Status bar rapi ala screenshot App Store: 9:41, sinyal & baterai penuh.
     func applyScreenshotStatusBar(_ device: SimDevice) async {
         await run([
             "simctl", "status_bar", device.udid, "override",
@@ -129,8 +127,6 @@ final class SimulatorService {
         }
     }
 
-    /// Rekaman berjalan sebagai proses terpisah sampai dihentikan dengan SIGINT,
-    /// supaya simctl sempat menutup file video dengan benar.
     func startRecording(_ device: SimDevice) {
         guard recorder == nil else { return }
         let url = desktopFile(for: device, extension: "mov")
@@ -152,7 +148,6 @@ final class SimulatorService {
     func stopRecording() async {
         guard let recorder else { return }
         recorder.interrupt()
-        // Tunggu simctl selesai menulis file tanpa memblokir main thread.
         await Task.detached { recorder.waitUntilExit() }.value
         self.recorder = nil
         recordingUDID = nil
@@ -176,7 +171,6 @@ final class SimulatorService {
         await run(["simctl", "openurl", device.udid, trimmed])
     }
 
-    /// App yang dipasang user (bukan app bawaan) di simulator yang menyala.
     func apps(on device: SimDevice) async -> [SimApp] {
         let result = await Shell.xcrun(["simctl", "listapps", device.udid])
         guard result.succeeded else { return [] }
@@ -200,7 +194,6 @@ final class SimulatorService {
         }
     }
 
-    /// Kirim push notification lokal; payload dikirim lewat stdin ("-").
     @discardableResult
     func push(_ payload: String, to app: SimApp, on device: SimDevice) async -> Bool {
         guard let data = payload.data(using: .utf8),
@@ -284,8 +277,6 @@ final class SimulatorService {
         }
     }
 
-    /// Runtime yang sudah dihapus tidak ada di daftar runtime, jadi namanya
-    /// dibentuk dari identifier: "...SimRuntime.iOS-17-2" → "iOS 17.2".
     nonisolated static func runtimeName(fromIdentifier identifier: String) -> String {
         guard let last = identifier.split(separator: ".").last else { return identifier }
         let parts = last.split(separator: "-")
@@ -294,7 +285,6 @@ final class SimulatorService {
         return version.isEmpty ? String(platform) : "\(platform) \(version)"
     }
 
-    /// Output `simctl listapps` berformat plist lama (OpenStep), tetap bisa dibaca PropertyListSerialization.
     nonisolated static func parseApps(_ data: Data) -> [SimApp] {
         guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: [String: Any]] else {
             return []

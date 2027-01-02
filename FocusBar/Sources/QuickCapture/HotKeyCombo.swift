@@ -8,7 +8,6 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Kombinasi tombol untuk hotkey global, dalam format yang dipahami Carbon.
 struct HotKeyCombo: Equatable {
     var keyCode: UInt32
     var modifiers: UInt32
@@ -20,8 +19,6 @@ struct HotKeyCombo: Equatable {
         keyLabel: "Space"
     )
 
-    /// Dari event keyboard saat merekam. Wajib pakai ⌘, ⌥, atau ⌃
-    /// supaya tidak menelan ketikan biasa.
     init?(event: NSEvent) {
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
         guard !flags.isDisjoint(with: [.command, .option, .control]) else { return nil }

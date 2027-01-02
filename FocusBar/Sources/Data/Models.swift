@@ -13,9 +13,7 @@ final class FocusSession {
     var startedAt: Date
     var duration: TimeInterval
     var taskTitle: String?
-    /// Berapa kali app pengalih dibuka selama sesi ini.
     var distractions: Int = 0
-    /// Branch git project Xcode yang aktif saat sesi berjalan.
     var branch: String?
 
     init(startedAt: Date, duration: TimeInterval, taskTitle: String? = nil, distractions: Int = 0, branch: String? = nil) {

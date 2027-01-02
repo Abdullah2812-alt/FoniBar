@@ -55,7 +55,6 @@ struct FocusOnTaskButton: View {
 }
 
 extension TimeInterval {
-    /// 2700 → "45m", 5400 → "1j 30m"
     var shortDuration: String {
         let minutes = Int(self / 60)
         if minutes == 0 { return "<1m" }

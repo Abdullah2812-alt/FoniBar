@@ -7,8 +7,6 @@
 
 import Foundation
 
-/// Menjalankan aksi setelah jeda. Jadwal baru diabaikan selama masih ada yang menunggu,
-/// dan `cancel()` selalu mengosongkan jadwal supaya jadwal berikutnya tetap bisa jalan.
 final class DelayedAction {
     private var task: Task<Void, Never>?
     private var generation = 0

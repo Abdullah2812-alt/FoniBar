@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Notch menyapa saat kamu kembali setelah timer dijeda otomatis.
 struct WelcomeBackContent: View {
     let model: NotchModel
     let away: TimeInterval

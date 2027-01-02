@@ -19,7 +19,6 @@ struct MeetingInfo: Identifiable, Equatable {
 
     var isOngoing: Bool { start <= .now && end > .now }
 
-    /// "25m lagi", "1j 10m lagi", atau "sedang berlangsung".
     var relativeText: String {
         if isOngoing { return String(localized: "sedang berlangsung") }
         let seconds = max(0, start.timeIntervalSinceNow)
@@ -32,7 +31,6 @@ final class CalendarService {
     enum Access { case notDetermined, granted, denied }
 
     private(set) var access: Access = CalendarService.currentAccess()
-    /// Event non-all-day dalam 24 jam ke depan yang belum selesai, urut waktu mulai.
     private(set) var upcoming: [MeetingInfo] = []
     private(set) var calendars: [EKCalendar] = []
 
@@ -48,7 +46,6 @@ final class CalendarService {
     var highlighted: MeetingInfo? { current ?? next }
 
     func start() {
-        // Dipicu saat event berubah di app Kalender atau hasil sinkronisasi.
         observer = NotificationCenter.default.addObserver(
             forName: .EKEventStoreChanged,
             object: store,
@@ -82,7 +79,6 @@ final class CalendarService {
 
         let selectedIDs = Set(Preferences.calendarIDs)
         let selected = calendars.filter { selectedIDs.contains($0.calendarIdentifier) }
-        // Kalau pilihan lama sudah tidak ada (kalender dihapus), pakai semua.
         let source: [EKCalendar]? = selected.isEmpty ? nil : selected
 
         let now = Date.now
@@ -102,7 +98,6 @@ final class CalendarService {
             .map(Self.makeInfo)
     }
 
-    /// Detik sampai meeting berikutnya, untuk menyesuaikan durasi fokus.
     func secondsUntilNextMeeting() -> TimeInterval? {
         next?.start.timeIntervalSinceNow
     }
@@ -133,7 +128,6 @@ final class CalendarService {
 
     private static func makeInfo(_ event: EKEvent) -> MeetingInfo {
         MeetingInfo(
-            // Event berulang punya identifier sama, jadi tambahkan waktu mulainya.
             id: "\(event.eventIdentifier ?? UUID().uuidString)-\(event.startDate.timeIntervalSince1970)",
             title: event.title?.isEmpty == false ? event.title : String(localized: "(Tanpa judul)"),
             start: event.startDate,
@@ -143,7 +137,6 @@ final class CalendarService {
         )
     }
 
-    /// Cari link meeting di URL, lokasi, atau catatan event.
     private static func joinURL(for event: EKEvent) -> URL? {
         let knownHosts = [
             "zoom.us", "meet.google.com", "teams.microsoft.com", "teams.live.com",

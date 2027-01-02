@@ -12,18 +12,13 @@ struct DistractionAlert: Equatable {
     let bundleID: String
     let appName: String
     let pid: pid_t
-    /// Terisi kalau yang terdeteksi adalah situs di browser, bukan app.
     var site: String?
 
-    /// Kunci untuk snooze dan cooldown: domain untuk situs, bundle ID untuk app.
     var key: String { site ?? bundleID }
 }
 
-/// Memantau app di depan dan, untuk browser, situs di tab aktif.
-/// Kalau saat sesi fokus kamu membuka pengalih, `onDistraction` dipanggil.
 @Observable
 final class DistractionGuard {
-    /// Browser yang izin Automation-nya ditolak; ditampilkan di Pengaturan.
     private(set) var deniedBrowsers: Set<String> = []
 
     @ObservationIgnored var onDistraction: ((DistractionAlert) -> Void)?
@@ -34,7 +29,6 @@ final class DistractionGuard {
     @ObservationIgnored private var snoozedUntil: [String: Date] = [:]
     @ObservationIgnored private var lastAlertAt: [String: Date] = [:]
 
-    /// Jeda minimum sebelum memperingatkan situs yang sama lagi.
     private static let siteCooldown: TimeInterval = 60
 
     init(timer: FocusTimer) {
@@ -42,7 +36,6 @@ final class DistractionGuard {
     }
 
     func start() {
-        // NSWorkspace punya notification center sendiri, terpisah dari NotificationCenter.default.
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil,
@@ -72,7 +65,6 @@ final class DistractionGuard {
         snoozedUntil[alert.key] = .now.addingTimeInterval(TimeInterval(minutes * 60))
     }
 
-    /// Untuk app: sembunyikan. Untuk situs: tutup tab-nya.
     func dismissSource(of alert: DistractionAlert) {
         if alert.site != nil {
             Task { await BrowserBridge.closeActiveTab(bundleID: alert.bundleID) }
@@ -117,7 +109,6 @@ final class DistractionGuard {
             if let last = lastAlertAt[domain], Date.now.timeIntervalSince(last) < Self.siteCooldown {
                 return
             }
-            // Cek ulang: timer bisa saja dijeda selama menunggu jawaban browser.
             guard isFocusing else { return }
             report(DistractionAlert(
                 bundleID: bundleID,

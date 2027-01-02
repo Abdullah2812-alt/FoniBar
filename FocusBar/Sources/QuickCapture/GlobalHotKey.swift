@@ -7,7 +7,6 @@
 
 import Carbon.HIToolbox
 
-/// Carbon `RegisterEventHotKey`: API lama, tapi cara resmi yang tidak butuh izin Accessibility.
 final class GlobalHotKey {
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
@@ -23,7 +22,7 @@ final class GlobalHotKey {
         let selfPointer = Unmanaged.passUnretained(self).toOpaque()
         InstallEventHandler(GetApplicationEventTarget(), hotKeyHandler, 1, &eventType, selfPointer, &handlerRef)
 
-        let hotKeyID = EventHotKeyID(signature: OSType(0x4642_4152), id: 1) // 'FBAR'
+        let hotKeyID = EventHotKeyID(signature: OSType(0x4642_4152), id: 1)
         RegisterEventHotKey(keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef)
     }
 
@@ -33,7 +32,6 @@ final class GlobalHotKey {
     }
 }
 
-/// Callback C tidak boleh menangkap konteks, jadi objeknya dikirim lewat `userData`.
 private nonisolated func hotKeyHandler(
     _ handler: EventHandlerCallRef?,
     _ event: EventRef?,
@@ -41,7 +39,6 @@ private nonisolated func hotKeyHandler(
 ) -> OSStatus {
     guard let userData else { return OSStatus(eventNotHandledErr) }
     let address = Int(bitPattern: userData)
-    // Event Carbon untuk application target selalu datang di main thread.
     MainActor.assumeIsolated {
         guard let pointer = UnsafeMutableRawPointer(bitPattern: address) else { return }
         Unmanaged<GlobalHotKey>.fromOpaque(pointer).takeUnretainedValue().action()

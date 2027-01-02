@@ -8,7 +8,6 @@
 import Foundation
 import Observation
 
-/// Hal penting yang membuat notch turun sendiri tanpa di-hover.
 enum NotchAlert: Equatable {
     case distraction(DistractionAlert)
     case meeting(MeetingInfo)
@@ -29,7 +28,6 @@ enum NotchAlert: Equatable {
     }
 }
 
-/// Kabar singkat yang membuat notch turun sedikit tanpa membuka panel penuh.
 enum NotchFlash: Equatable {
     case charging
     case lowBattery
@@ -49,22 +47,16 @@ final class NotchModel {
     var isExpanded = false
     var tab: Tab = .focus
     var isDropTargeted = false
-    /// Saat terisi, notch menampilkan alert, bukan isi biasa.
     var alert: NotchAlert?
     var flash: NotchFlash?
     var isEditing = false
-    /// Ukuran notch fisik, dibaca dari NSScreen.
     var notchSize = CGSize(width: 185, height: 32)
-    /// Layar tanpa notch (monitor eksternal): notch "digambar" sendiri di menu bar.
     var isVirtual = false
 
-    /// Lebar notch virtual; tidak ada kamera yang perlu ditutupi, jadi cukup kecil.
     static let virtualWidth: CGFloat = 96
 
     static let expandedSize = CGSize(width: 540, height: 196)
-    /// Lebar "sayap" kiri/kanan notch saat timer jalan.
     static let wingWidth: CGFloat = 70
-    /// Window sedikit lebih besar dari panel expanded untuk ruang bayangan.
     static let windowSize = CGSize(width: 600, height: 230)
 
     func flashSize() -> CGSize {

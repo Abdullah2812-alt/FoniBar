@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Membaca `CalendarService` langsung; Observation tetap melacaknya walau tidak lewat environment.
 struct NextMeetingRow: View {
     private var calendar: CalendarService { AppServices.shared.calendar }
 
@@ -41,7 +40,6 @@ struct NextMeetingRow: View {
     }
 }
 
-/// Ikon kecil di samping timer saat durasi sesi dipendekkan karena meeting.
 struct FittedToMeetingIndicator: View {
     @Environment(FocusTimer.self) private var timer
 

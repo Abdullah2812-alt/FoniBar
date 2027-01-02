@@ -7,7 +7,6 @@
 
 import AppKit
 
-/// Window transparan yang duduk di atas menu bar, menempel ke notch.
 final class NotchPanel: NSPanel {
     var onResignKey: (() -> Void)?
 
@@ -19,7 +18,6 @@ final class NotchPanel: NSPanel {
             defer: false
         )
         isFloatingPanel = true
-        // Di atas menu bar, supaya bisa "keluar" dari notch.
         level = .mainMenu + 3
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         isOpaque = false
@@ -28,14 +26,12 @@ final class NotchPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         isMovable = false
-        // Saat collapsed, klik tembus ke apa pun di bawahnya.
         ignoresMouseEvents = true
     }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    // Biasanya AppKit menggeser window agar tidak menutupi menu bar. Di sini justru itu tujuannya.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
     }

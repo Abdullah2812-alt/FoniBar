@@ -11,7 +11,6 @@ import Observation
 
 nonisolated struct PowerState: Equatable, Sendable {
     var onAC: Bool
-    /// Nil di Mac tanpa baterai (iMac, Mac mini, Mac Studio).
     var percent: Int?
     var isCharging: Bool
     var isCharged: Bool
@@ -31,7 +30,6 @@ nonisolated struct PowerState: Equatable, Sendable {
         )
     }
 
-    /// Charger baru saja dicolok ke Mac yang punya baterai.
     static func pluggedIn(from old: PowerState?, to new: PowerState) -> Bool {
         guard let old, new.percent != nil else { return false }
         return !old.onAC && new.onAC
@@ -39,8 +37,6 @@ nonisolated struct PowerState: Equatable, Sendable {
 
     static let lowThresholds = [20, 10]
 
-    /// Batas baterai lemah yang baru saja dilewati saat memakai baterai, misalnya 21% → 20%.
-    /// Lompatan besar (Mac bangun dari tidur: 25% → 8%) hanya memberi satu peringatan, yang terendah.
     static func lowBatteryLevel(from old: PowerState?, to new: PowerState) -> Int? {
         guard let old, !new.onAC, let before = old.percent, let now = new.percent else { return nil }
         return lowThresholds.filter { before > $0 && now <= $0 }.min()
@@ -50,12 +46,10 @@ nonisolated struct PowerState: Equatable, Sendable {
 
     var statusText: String {
         if isFull { return String(localized: "Terisi penuh") }
-        // Pengisian teroptimasi macOS bisa menahan baterai di 80% walau charger tersambung.
         return isCharging ? String(localized: "Mengisi daya") : String(localized: "Tersambung ke daya")
     }
 }
 
-/// Memantau sumber daya lewat notifikasi IOKit, tanpa polling dan tanpa izin.
 @Observable
 final class PowerMonitor {
     private(set) var state: PowerState?

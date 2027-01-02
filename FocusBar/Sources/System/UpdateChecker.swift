@@ -8,14 +8,12 @@
 import AppKit
 import Observation
 
-/// Nomor versi "1.2.3" (awalan "v" boleh); bagian yang kurang dianggap 0.
 nonisolated struct AppVersion: Comparable, CustomStringConvertible {
     let parts: [Int]
 
     init?(_ text: String) {
         var trimmed = text.trimmingCharacters(in: .whitespaces)
         if trimmed.first == "v" || trimmed.first == "V" { trimmed.removeFirst() }
-        // Akhiran seperti "-beta" diabaikan.
         let core = trimmed.split(separator: "-", maxSplits: 1).first.map(String.init) ?? ""
         let numbers = core.split(separator: ".").map { Int($0) }
         guard !numbers.isEmpty, numbers.allSatisfy({ $0 != nil }) else { return nil }
@@ -37,14 +35,12 @@ nonisolated struct AppVersion: Comparable, CustomStringConvertible {
     static func == (lhs: AppVersion, rhs: AppVersion) -> Bool { !(lhs < rhs) && !(rhs < lhs) }
 }
 
-/// Rilis terbaru di GitHub.
 nonisolated struct ReleaseInfo: Equatable {
     let version: String
     let page: URL
     let download: URL?
     let notes: String
 
-    /// Membaca jawaban `GET /repos/{owner}/{repo}/releases/latest`.
     static func parse(_ data: Data) throws -> ReleaseInfo {
         struct Asset: Decodable { let name: String; let browser_download_url: URL }
         struct Release: Decodable {
@@ -65,7 +61,6 @@ nonisolated struct ReleaseInfo: Equatable {
                            download: dmg?.browser_download_url, notes: release.body ?? "")
     }
 
-    /// Ditawarkan hanya kalau lebih baru dari versi terpasang dan belum dilewati pengguna.
     func shouldOffer(installed: String, skipped: String?) -> Bool {
         guard let latest = AppVersion(version), let current = AppVersion(installed), current < latest else { return false }
         if let skipped, let skippedVersion = AppVersion(skipped), latest <= skippedVersion { return false }
@@ -73,8 +68,6 @@ nonisolated struct ReleaseInfo: Equatable {
     }
 }
 
-/// Mengecek rilis terbaru di GitHub saat app dibuka dan sehari sekali.
-/// Hanya satu permintaan ke api.github.com; tidak ada data pengguna yang dikirim.
 @Observable
 final class UpdateChecker {
     enum Status: Equatable {
@@ -89,7 +82,6 @@ final class UpdateChecker {
 
     private(set) var status: Status = .idle
     private(set) var lastChecked: Date?
-    /// Dipanggil sekali per versi baru yang ditemukan pengecekan otomatis.
     @ObservationIgnored var onAvailable: ((ReleaseInfo) -> Void)?
     @ObservationIgnored private var announced: String?
     @ObservationIgnored private var loop: Task<Void, Never>?
@@ -101,7 +93,6 @@ final class UpdateChecker {
     func start() {
         guard loop == nil else { return }
         loop = Task { [weak self] in
-            // Tunggu sebentar supaya tidak ikut membebani saat app baru dibuka.
             try? await Task.sleep(for: .seconds(20))
             while !Task.isCancelled {
                 if Preferences.checkForUpdates { await self?.check(manual: false) }
@@ -121,7 +112,6 @@ final class UpdateChecker {
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             let release = try ReleaseInfo.parse(data)
             lastChecked = .now
-            // Pengecekan manual tetap menampilkan versi yang pernah dilewati.
             let skipped = manual ? nil : Preferences.skippedUpdateVersion
             if release.shouldOffer(installed: Self.installedVersion, skipped: skipped) {
                 status = .available(release)

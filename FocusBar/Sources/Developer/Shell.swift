@@ -16,14 +16,11 @@ nonisolated struct ShellResult: Sendable {
     var text: String { String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
-/// Menjalankan program command line (terutama `xcrun simctl`) di luar main thread.
 nonisolated enum Shell {
     static func xcrun(_ arguments: [String], input: Data? = nil) async -> ShellResult {
         await run("/usr/bin/xcrun", arguments, input: input)
     }
 
-    /// `environment` nil = mewarisi environment FocusBar. `timeout` menghentikan
-    /// proses yang macet (misalnya shell interaktif yang menunggu sesuatu).
     static func run(
         _ executable: String,
         _ arguments: [String],
@@ -53,7 +50,6 @@ nonisolated enum Shell {
         process.standardOutput = output
         process.standardError = error
         let inputPipe = input.map { _ in Pipe() }
-        // Tanpa input, beri /dev/null: shell interaktif jangan sampai menunggu keyboard.
         process.standardInput = inputPipe ?? FileHandle.nullDevice
 
         do {
@@ -74,8 +70,6 @@ nonisolated enum Shell {
             try? inputPipe.fileHandleForWriting.close()
         }
 
-        // stdout dan stderr dibaca bersamaan: kalau salah satu buffer pipe penuh
-        // sementara kita menunggu yang lain, proses akan macet (deadlock).
         let errorBox = DataBox()
         let group = DispatchGroup()
         group.enter()
@@ -95,19 +89,16 @@ nonisolated enum Shell {
     }
 }
 
-/// Process bukan Sendable; aman karena hanya dibaca untuk `isRunning`/`terminate()`.
 private nonisolated final class ProcessBox: @unchecked Sendable {
     let process: Process
     init(_ process: Process) { self.process = process }
 }
 
-/// Wadah kecil untuk data dari thread lain; aman karena dibaca setelah `group.wait()`.
 private nonisolated final class DataBox: @unchecked Sendable {
     var data = Data()
 }
 
 nonisolated enum DirectorySize {
-    /// Total ukuran di disk (allocated size), sama seperti yang dilaporkan Finder.
     static func of(_ url: URL) -> Int64 {
         let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .isRegularFileKey]
         guard let enumerator = FileManager.default.enumerator(

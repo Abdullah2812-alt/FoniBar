@@ -7,8 +7,6 @@
 
 import AppIntents
 
-/// System Settings → Focus → Focus Filters. `perform()` dipanggil saat Focus menyala
-/// (dengan nilai pilihanmu) dan saat mati (dengan nilai default).
 struct FocusBarFocusFilter: SetFocusFilterIntent {
     static let title: LocalizedStringResource = "Atur Fonibar"
     static let description = IntentDescription("Mulai sesi fokus dan atur penjaga fokus serta suara latar selama Focus ini menyala.")

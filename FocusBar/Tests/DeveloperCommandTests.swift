@@ -58,7 +58,6 @@ struct DeveloperCommandTests {
         #expect(CommandSuggestion.matching("").isEmpty)
         #expect(CommandSuggestion.matching("sim d").map(\.template) == ["sim dark"])
         #expect(CommandSuggestion.matching("buka s").map(\.template) == ["buka simulator", "buka statistik"])
-        // Sudah persis sebuah perintah: saran tidak perlu tampil lagi.
         #expect(CommandSuggestion.matching("sim dark").isEmpty)
         #expect(CommandSuggestion.matching("sim url").isEmpty)
         #expect(CommandSuggestion.matching("beli kopi").isEmpty)

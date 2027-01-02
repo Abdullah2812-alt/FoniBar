@@ -101,8 +101,6 @@ struct DashboardView: View {
     }
 }
 
-/// Halaman Dashboard yang dipilih, disimpan di luar view supaya bisa
-/// diubah dari Quick Capture ("buka build") dan dari notch.
 @Observable
 final class DashboardRouter {
     var section: DashboardView.Section? = .stats

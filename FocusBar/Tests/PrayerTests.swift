@@ -13,7 +13,6 @@ import Testing
 struct PrayerTests {
     static let jakarta = PrayerLocation.preview
 
-    /// Selisih (menit) setiap waktu terhadap jadwal resmi Kemenag Jakarta 2026.
     static func differences() -> [(date: String, prayer: PrayerName, minutes: Int)] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = jakarta.timeZone
@@ -40,7 +39,6 @@ struct PrayerTests {
         let off = diffs.filter { abs($0.minutes) > 1 }
         #expect(off.isEmpty, "Meleset > 1 menit: \(off.prefix(10))")
 
-        // Ringkasan untuk dicek manusia.
         var report = "Total: \(diffs.count)\n"
         for prayer in PrayerName.allCases {
             let values = diffs.filter { $0.prayer == prayer }.map(\.minutes)
@@ -52,15 +50,13 @@ struct PrayerTests {
 
     @Test("Urutan dan shalat berikutnya")
     func nextPrayer() throws {
-        let day = ISO8601DateFormatter().date(from: "2026-12-26T05:00:00Z")! // 12:00 WIB
+        let day = ISO8601DateFormatter().date(from: "2026-12-26T05:00:00Z")!
         let times = PrayerCalculator.times(on: day, location: Self.jakarta, method: .kemenag)
         #expect(times.map(\.name) == PrayerName.allCases)
         #expect(zip(times, times.dropFirst()).allSatisfy { $0.date < $1.date })
         let next = try #require(PrayerCalculator.next(after: day, in: times))
         #expect(next.name == .dhuhr || next.name == .asr)
-        // Setelah Isya: tidak ada lagi hari ini.
         #expect(PrayerCalculator.next(after: times.last!.date.addingTimeInterval(60), in: times) == nil)
-        // Antara terbit dan Dzuhur tidak ada shalat yang "sedang berjalan".
         let morning = times[1].date.addingTimeInterval(600)
         #expect(PrayerCalculator.current(at: morning, in: times) == nil)
         #expect(PrayerCalculator.current(at: times[3].date.addingTimeInterval(60), in: times)?.name == .asr)
@@ -96,12 +92,10 @@ struct PrayerTests {
         #expect(due(-9 * 60) == [.reminder(dhuhr)])
         #expect(due(0) == [.arrived(dhuhr)])
         #expect(due(4 * 60) == [.arrived(dhuhr)])
-        // Mac baru bangun 30 menit kemudian: jangan diumumkan.
         #expect(due(30 * 60).isEmpty)
         #expect(due(-5 * 60, fired: [PrayerEvents.Event.reminder(dhuhr).key]).isEmpty)
         #expect(due(-5 * 60, lead: 0).isEmpty)
         #expect(due(0, enabled: [.asr]).isEmpty)
-        // Terbit tidak pernah diingatkan.
         #expect(PrayerEvents.due(now: sunrise.date, schedule: schedule, enabled: all, leadMinutes: 10, fired: []).isEmpty)
     }
 

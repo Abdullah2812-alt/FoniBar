@@ -14,7 +14,7 @@ struct FocusTimerTests {
     @Test("Mulai dengan durasi tertentu selalu di fase fokus")
     func startFocusWithMinutes() {
         let timer = FocusTimer()
-        timer.skip() // pindah ke fase istirahat dulu
+        timer.skip()
         #expect(timer.phase == .rest)
 
         timer.startFocus(minutes: 10)
@@ -46,7 +46,6 @@ struct FocusTimerTests {
         timer.startFocus(minutes: 10)
         timer.pause(rewindingBy: 120)
         #expect(timer.state == .paused)
-        // Tidak boleh melebihi durasi total.
         #expect(timer.remaining == 600)
     }
 

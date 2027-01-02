@@ -27,11 +27,9 @@ struct FocusFilterTests {
         let on = FocusFilterConfig(startFocus: true, minutes: 50)
 
         #expect(state.apply(on, allowAutoStart: true, timerIsIdle: true))
-        // Filter dijalankan ulang dengan nilai sama: jangan mulai sesi lagi.
         #expect(!state.apply(on, allowAutoStart: true, timerIsIdle: true))
 
         state.apply(FocusFilterConfig(), allowAutoStart: true, timerIsIdle: true)
-        // Timer sedang jalan atau dijeda: biarkan.
         #expect(!state.apply(on, allowAutoStart: true, timerIsIdle: false))
     }
 

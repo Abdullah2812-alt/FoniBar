@@ -21,12 +21,10 @@ final class QuickCaptureController {
         let panel = panel ?? FloatingPanel()
         self.panel = panel
 
-        // View baru setiap kali dibuka: field kosong dan langsung fokus.
         let services = AppServices.shared
         services.projects.refreshIfStale()
         services.snippets.load()
         Task { await services.ports.load() }
-        // Perintah "branch" butuh nama branch terbaru, bukan hasil cek semenit lalu.
         Task { await services.git.refresh() }
         let root = QuickCaptureView(
             onClose: { [weak self] in self?.close() },
@@ -35,7 +33,6 @@ final class QuickCaptureController {
             .environment(services.timer)
             .modelContainer(services.container)
         let hosting = NSHostingView(rootView: root)
-        // Ukuran panel diatur sendiri lewat resize(toHeight:), bukan oleh SwiftUI.
         hosting.sizingOptions = []
         panel.contentView = hosting
 
@@ -47,7 +44,6 @@ final class QuickCaptureController {
         panel?.close()
     }
 
-    /// Memanjang ke bawah: tepi atas tetap di tempat.
     private func resize(toHeight height: CGFloat) {
         guard let panel, height > 0, abs(panel.frame.height - height) > 0.5 else { return }
         var frame = panel.frame
@@ -56,7 +52,6 @@ final class QuickCaptureController {
         panel.setFrame(frame, display: true)
     }
 
-    /// Tengah horizontal, sedikit di atas tengah, di layar tempat kursor berada.
     private func position(_ panel: NSPanel) {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main

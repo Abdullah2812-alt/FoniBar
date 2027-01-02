@@ -21,7 +21,6 @@ struct DevTransformTests {
         #expect(DevTransform.available(for: "1798272000").first == .timestampToDate)
         #expect(DevTransform.available(for: "a%20b%2Fc").contains(.urlDecode))
         #expect(DevTransform.available(for: "SGFsbyBkdW5pYQ==").first == .base64Decode)
-        // Kata biasa bukan Base64 / JSON / timestamp.
         let plain = DevTransform.available(for: "halo")
         #expect(plain == [.base64Encode])
         #expect(!DevTransform.available(for: "[1, 2").contains(.formatJSON))
@@ -46,7 +45,7 @@ struct DevTransformTests {
 
     @Test("Base64, URL, dan timestamp")
     func conversions() {
-        #expect(DevTransform.base64Decode.apply(to: "SGFsbyBkdW5pYQ") == "Halo dunia") // tanpa padding
+        #expect(DevTransform.base64Decode.apply(to: "SGFsbyBkdW5pYQ") == "Halo dunia")
         #expect(DevTransform.base64Encode.apply(to: "Halo dunia") == "SGFsbyBkdW5pYQ==")
         #expect(DevTransform.urlDecode.apply(to: "nama%20saya%26kamu") == "nama saya&kamu")
         #expect(DevTransform.urlEncode.apply(to: "a b&c=d") == "a%20b%26c%3Dd")
@@ -89,10 +88,9 @@ struct DevTransformTests {
         #expect(swift.contains("    let orders: [Order]\n"))
         #expect(swift.contains("case fullName = \"full_name\""))
         #expect(swift.contains("struct Order: Codable {"))
-        #expect(swift.contains("    let note: String?\n"))   // tidak ada di semua item
-        #expect(swift.contains("    let total: Double\n"))   // 10 dan 12.5
+        #expect(swift.contains("    let note: String?\n"))
+        #expect(swift.contains("    let total: Double\n"))
         #expect(swift.contains("    let orderID: Int\n"))
-        // Struct tanpa key snake_case tidak butuh CodingKeys.
         #expect(swift.components(separatedBy: "enum CodingKeys").count == 4)
     }
 

@@ -9,16 +9,12 @@ import AppKit
 import Foundation
 import Observation
 
-/// Satu port TCP yang sedang mendengarkan, digabung per proses (IPv4 + IPv6 jadi satu baris).
 nonisolated struct ListeningPort: Identifiable, Equatable, Sendable {
     let port: Int
     let pid: Int32
     let command: String
-    /// "*", "127.0.0.1", "[::1]", …
     var addresses: [String]
-    /// Baris perintah lengkap dari `ps`, misalnya "node …/vite --port 5173".
     var commandLine: String?
-    /// Folder kerja proses (biasanya folder project).
     var directory: URL?
 
     var id: String { "\(pid):\(port)" }
@@ -32,7 +28,6 @@ nonisolated struct ListeningPort: Identifiable, Equatable, Sendable {
     var kind: PortKind { PortClassifier.kind(command: command, port: port, commandLine: commandLine) }
     var note: String? { PortClassifier.note(command: command, port: port) }
 
-    /// Nama yang ditampilkan: tool yang menjalankan (vite, next, rails) kalau bisa dikenali.
     var displayName: String { PortClassifier.displayName(command: command, commandLine: commandLine) }
 }
 
@@ -53,8 +48,6 @@ nonisolated enum PortKind: String, Sendable, CaseIterable {
 }
 
 nonisolated enum PortParser {
-    /// Mengurai `lsof -nP -iTCP -sTCP:LISTEN -Fpcn`.
-    /// Baris diawali satu huruf: p = pid, c = nama perintah, n = alamat:port.
     static func listening(_ output: String) -> [ListeningPort] {
         var result: [String: ListeningPort] = [:]
         var order: [String] = []
@@ -87,13 +80,11 @@ nonisolated enum PortParser {
         return order.compactMap { result[$0] }.sorted { ($0.port, $0.pid) < ($1.port, $1.pid) }
     }
 
-    /// "*:3000" → ("*", 3000); "[::1]:5173" → ("[::1]", 5173).
     static func splitAddress(_ value: String) -> (String, Int)? {
         guard let colon = value.lastIndex(of: ":"), let port = Int(value[value.index(after: colon)...]) else { return nil }
         return (String(value[..<colon]), port)
     }
 
-    /// `ps -o pid=,command= -p …` → [pid: baris perintah].
     static func commandLines(_ output: String) -> [Int32: String] {
         var result: [Int32: String] = [:]
         for line in output.split(separator: "\n") {
@@ -104,7 +95,6 @@ nonisolated enum PortParser {
         return result
     }
 
-    /// `lsof -a -d cwd -p … -Fpn` → [pid: folder kerja].
     static func directories(_ output: String) -> [Int32: URL] {
         var result: [Int32: URL] = [:]
         var pid: Int32?
@@ -128,7 +118,6 @@ nonisolated enum PortClassifier {
     ]
     private static let devPorts: Set<Int> = [3000, 3001, 3002, 4000, 4200, 5173, 5174, 8000, 8001, 8080, 8081, 8888, 9000, 19000, 19006]
 
-    /// Proses sistem macOS yang wajar mendengarkan port.
     private static let systemCommands: Set<String> = ["rapportd", "ControlCenter", "ControlCe", "sharingd", "launchd", "mDNSResponder", "AirPlayXPCHelper", "remoted"]
 
     static func kind(command: String, port: Int, commandLine: String?) -> PortKind {
@@ -150,9 +139,7 @@ nonisolated enum PortClassifier {
     }
 
     static func displayName(command: String, commandLine: String?) -> String {
-        // lsof memotong nama dan mengganti spasi dengan \x20.
         var clean = command.replacingOccurrences(of: "\\x20", with: " ")
-        // Nama proses dibatasi macOS; buang kurung yang terpotong: "Helper (Renderer" → "Helper".
         if let open = clean.range(of: " ("), !clean.contains(")") { clean = String(clean[..<open.lowerBound]) }
         guard let commandLine, runtimes.contains(command.lowercased()) || command.lowercased().hasPrefix("python") else { return clean }
         let tools = ["vite", "next", "nuxt", "astro", "webpack", "react-scripts", "expo", "metro", "remix", "svelte-kit",
@@ -178,7 +165,6 @@ final class PortMonitor {
         defer { isLoading = false; hasLoaded = true }
 
         let result = await Shell.run("/usr/sbin/lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"], timeout: 10)
-        // lsof keluar dengan status 1 kalau tidak ada yang cocok.
         guard result.succeeded || result.status == 1 else {
             lastError = result.error.isEmpty ? String(localized: "lsof gagal (\(result.status))") : result.error
             return
@@ -215,8 +201,6 @@ final class PortMonitor {
         NSWorkspace.shared.activateFileViewerSelecting([directory])
     }
 
-    /// SIGTERM dulu (proses bisa beres-beres); `force` = SIGKILL.
-    /// Mengembalikan pesan error, atau nil kalau berhasil.
     @discardableResult
     func stop(_ port: ListeningPort, force: Bool = false) async -> String? {
         if kill(port.pid, force ? SIGKILL : SIGTERM) != 0 {
@@ -224,7 +208,6 @@ final class PortMonitor {
             return code == EPERM ? String(localized: "Tidak punya izin menghentikan \(port.displayName) (milik sistem atau user lain).")
                                  : String(cString: strerror(code))
         }
-        // Beri waktu proses menutup port sebelum memindai ulang.
         for _ in 0..<10 {
             try? await Task.sleep(for: .milliseconds(300))
             if kill(port.pid, 0) != 0 { break }

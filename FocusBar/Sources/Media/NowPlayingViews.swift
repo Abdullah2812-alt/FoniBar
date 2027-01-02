@@ -33,8 +33,6 @@ extension NowPlaying {
     }
 }
 
-/// Bukan level audio sungguhan (itu butuh izin rekam), tapi gelombang sinus dengan kecepatan
-/// berbeda supaya tidak terlihat berulang.
 struct EqualizerView: View {
     var isPlaying: Bool
     var tint: Color
@@ -47,7 +45,6 @@ struct EqualizerView: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isPlaying || reduceMotion)) { context in
-            // Kurangi gerakan: batang berhenti di satu pose.
             let time = reduceMotion ? MediaAnimationView.stillTime : context.date.timeIntervalSinceReferenceDate
             HStack(alignment: .center, spacing: 2) {
                 ForEach(0..<bars, id: \.self) { index in
@@ -94,7 +91,6 @@ struct MediaThumbnail: View {
     }
 }
 
-/// Isi sayap notch saat hanya media yang aktif: cover/ikon di kiri, animasi di kanan.
 struct NowPlayingLiveContent: View {
     let media: NowPlaying
     let notchWidth: CGFloat
@@ -103,7 +99,6 @@ struct NowPlayingLiveContent: View {
     var body: some View {
         HStack(spacing: 0) {
             MediaThumbnail(media: media, size: 20)
-                // Gambar "melompat" kecil setiap ganti lagu (tidak saat Kurangi gerakan).
                 .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? nil : media.title) { view, scale in
                     view.scaleEffect(scale)
                 } keyframes: { _ in
@@ -125,8 +120,6 @@ struct NowPlayingLiveContent: View {
     }
 }
 
-/// Baris di notch yang terbuka: cover, judul, artis/situs, tombol kontrol (Music/Spotify),
-/// dan animasi. Klik judulnya untuk membuka app pemutar.
 struct NowPlayingRow: View {
     private var monitor: NowPlayingMonitor { AppServices.shared.nowPlaying }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

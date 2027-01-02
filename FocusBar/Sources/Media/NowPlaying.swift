@@ -150,7 +150,6 @@ nonisolated enum NowPlayingParser {
 
     static func cleanTitle(_ raw: String, site: MediaSite) -> String {
         var title = raw.trimmingCharacters(in: .whitespaces)
-        // Jumlah notifikasi YouTube di depan judul.
         if let match = title.firstMatch(of: /^\(\d+\+?\)\s*/) {
             title.removeSubrange(match.range)
         }
@@ -163,7 +162,6 @@ nonisolated enum NowPlayingParser {
         return title.trimmingCharacters(in: .whitespaces)
     }
 
-    /// Output AppleScript: baris bergantian judul lalu URL.
     static func parseTabList(_ output: String) -> [(title: String, url: String)] {
         let lines = output.components(separatedBy: "\n")
         return stride(from: 0, to: lines.count - 1, by: 2).map { (lines[$0], lines[$0 + 1]) }

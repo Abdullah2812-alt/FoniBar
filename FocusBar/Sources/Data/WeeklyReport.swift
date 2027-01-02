@@ -31,7 +31,6 @@ struct SessionSnapshot: Equatable {
 }
 
 struct HeatCell: Identifiable, Equatable {
-    /// 0 = hari pertama minggu (Senin untuk locale Indonesia).
     let weekday: Int
     let hour: Int
     let minutes: Double
@@ -74,7 +73,6 @@ struct WeeklyReport {
         sessionCount == 0 ? 0 : totalMinutes / sessionCount
     }
 
-    /// Perubahan dibanding minggu lalu dalam persen; nil kalau minggu lalu kosong.
     var changeFromPreviousWeek: Int? {
         guard previousWeekMinutes > 0 else { return nil }
         let change = Double(totalMinutes - previousWeekMinutes) / Double(previousWeekMinutes) * 100
@@ -100,8 +98,6 @@ struct WeeklyReport {
 
     // MARK: - Heatmap
 
-    /// Menit fokus per (hari, jam). Sesi yang melewati pergantian jam
-    /// dibagi ke tiap jam sesuai porsinya.
     var heatmap: [HeatCell] {
         var buckets: [String: (weekday: Int, hour: Int, seconds: TimeInterval)] = [:]
         for session in sessions {
@@ -123,7 +119,6 @@ struct WeeklyReport {
             .sorted { ($0.weekday, $0.hour) < ($1.weekday, $1.hour) }
     }
 
-    /// Rentang jam yang ditampilkan: minimal 08–18, melebar kalau ada data di luar itu.
     var hourRange: ClosedRange<Int> {
         let hours = heatmap.map(\.hour)
         return min(8, hours.min() ?? 8)...max(18, hours.max() ?? 18)

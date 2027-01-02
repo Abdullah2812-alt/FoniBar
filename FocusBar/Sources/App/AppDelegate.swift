@@ -11,7 +11,6 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Preferences.registerDefaults()
-        // Saat unit test, app hanya jadi "host": jangan pasang hotkey, notch, dll.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         UNUserNotificationCenter.current().delegate = self
         if Preferences.onboardingDone {
@@ -21,7 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         observeWindows()
     }
 
-    /// Dibuka lagi saat sudah jalan: jalan kembali ke Pengaturan kalau ikon menu bar disembunyikan.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !Preferences.showMenuBarIcon, !flag {
             AppServices.shared.openSettings()
@@ -29,7 +27,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    // Tanpa ini, notifikasi tidak muncul saat app sedang "aktif".
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
@@ -39,13 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     // MARK: - Dock icon
 
-    /// App LSUIElement tidak punya ikon Dock/⌘Tab, jadi window-nya gampang hilang di belakang
-    /// app lain. Selama ada window biasa yang terbuka, app jadi `.regular`.
     private func observeWindows() {
         let names = [NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification]
         for name in names {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                // Ditunda satu putaran: saat willClose, window masih terlihat.
                 Task { @MainActor in self?.updateActivationPolicy() }
             }
         }

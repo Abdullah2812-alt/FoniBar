@@ -59,7 +59,6 @@ struct UpdateAlertContent: View {
         .accessibilityLabel("Fonibar \(release.version) tersedia")
     }
 
-    /// Baris pertama catatan rilis yang berisi teks biasa.
     private var summary: String {
         let line = release.notes
             .split(whereSeparator: \.isNewline)

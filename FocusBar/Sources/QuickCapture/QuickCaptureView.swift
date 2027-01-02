@@ -10,7 +10,6 @@ import SwiftData
 
 struct QuickCaptureView: View {
     let onClose: () -> Void
-    /// Panel menyesuaikan tingginya dengan isi (saran perintah membuatnya memanjang).
     let onHeightChange: (CGFloat) -> Void
 
     private enum Feedback: Equatable {
@@ -105,7 +104,6 @@ struct QuickCaptureView: View {
         return .handled
     }
 
-    /// Tab: isi field dengan saran yang dipilih.
     private func complete() -> KeyPress.Result {
         guard suggestions.indices.contains(highlighted) else { return .ignored }
         text = suggestions[highlighted].template
@@ -177,7 +175,6 @@ struct QuickCaptureView: View {
         }
     }
 
-    /// Perintah simulator butuh beberapa detik; panel tetap terbuka untuk menampilkan hasilnya.
     private func run(_ sim: SimCommand) {
         feedback = .running
         Task {

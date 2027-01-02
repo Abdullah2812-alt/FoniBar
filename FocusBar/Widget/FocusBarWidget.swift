@@ -34,7 +34,6 @@ struct FocusBarWidget: Widget {
 struct Entry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
-    /// Entri kedua yang dijadwalkan tepat saat sesi habis.
     var finished = false
 }
 
@@ -47,8 +46,6 @@ struct Provider: TimelineProvider {
         completion(Entry(date: .now, snapshot: context.isPreview ? .placeholder : (WidgetSnapshot.load() ?? .placeholder)))
     }
 
-    /// App yang memanggil reload saat ada perubahan, jadi kebijakannya `.never`.
-    /// Selama sesi berjalan, hitung mundur dilakukan sistem lewat `Text(timerInterval:)`.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let snapshot = WidgetSnapshot.load() ?? .placeholder
         var entries = [Entry(date: .now, snapshot: snapshot)]
@@ -140,7 +137,6 @@ private struct TimerPanel: View {
     @ViewBuilder
     private var timer: some View {
         if snapshot.state == .running, let end = snapshot.endDate, !entry.finished {
-            // Dihitung mundur oleh sistem setiap detik, tanpa reload timeline.
             Text(timerInterval: entry.date...max(entry.date, end), countsDown: true)
         } else if entry.finished {
             Text("00:00")

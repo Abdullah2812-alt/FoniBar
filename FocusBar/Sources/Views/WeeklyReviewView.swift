@@ -91,7 +91,6 @@ struct WeeklyReviewView: View {
             }
             let labels = report.days.map { $0.formatted(.dateTime.weekday(.abbreviated)) }
             Chart {
-                // Sel kosong digambar dulu supaya grid tetap utuh.
                 ForEach(labels, id: \.self) { label in
                     ForEach(Array(report.hourRange), id: \.self) { hour in
                         RectangleMark(

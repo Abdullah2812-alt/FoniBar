@@ -50,7 +50,6 @@ struct NowPlayingTests {
         #expect(NowPlayingParser.cleanTitle("(99+) ▶ Live set - YouTube", site: .youtube) == "Live set")
         #expect(NowPlayingParser.cleanTitle("Song - YouTube Music", site: .youtubeMusic) == "Song")
         #expect(NowPlayingParser.cleanTitle("Stream X by Y | Listen online for free on SoundCloud", site: .soundcloud) == "Stream X by Y")
-        // Judul yang memang mengandung tanda kurung tidak ikut terpotong.
         #expect(NowPlayingParser.cleanTitle("Song (Remix) - YouTube", site: .youtube) == "Song (Remix)")
     }
 

@@ -31,7 +31,6 @@ nonisolated enum AmbientSound: String, CaseIterable, Identifiable {
     }
 }
 
-/// Memutar noise yang dibuat langsung oleh kode, tanpa file audio.
 final class AmbientPlayer {
     private var engine: AVAudioEngine?
     private var playing: AmbientSound = .off
@@ -68,7 +67,6 @@ final class AmbientPlayer {
         playing = .off
     }
 
-    /// Naik pelan selama ±0,8 detik supaya tidak mengagetkan.
     private func fade(_ mixer: AVAudioMixerNode, to target: Float) {
         fadeTask?.cancel()
         fadeTask = Task {
@@ -81,8 +79,6 @@ final class AmbientPlayer {
         }
     }
 
-    /// `nonisolated` wajib: render block jalan di thread audio realtime, dan closure
-    /// MainActor akan crash di Swift 6 karena pengecekan isolasi saat runtime.
     private nonisolated static func makeSourceNode(for sound: AmbientSound, format: AVAudioFormat) -> AVAudioSourceNode {
         let generator = NoiseGenerator(kind: sound)
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
@@ -98,12 +94,9 @@ final class AmbientPlayer {
     }
 }
 
-/// Generator noise untuk thread audio: tanpa alokasi, tanpa lock.
-/// Hanya diakses dari satu thread (thread render), jadi aman sebagai @unchecked Sendable.
 nonisolated final class NoiseGenerator: @unchecked Sendable {
     private let kind: AmbientSound
     private var seed: UInt32 = 0x9E37_79B9
-    // State filter pink noise (Paul Kellet) dan brown noise.
     private var b0: Float = 0, b1: Float = 0, b2: Float = 0, b3: Float = 0
     private var b4: Float = 0, b5: Float = 0, b6: Float = 0
     private var brown: Float = 0
@@ -112,7 +105,6 @@ nonisolated final class NoiseGenerator: @unchecked Sendable {
         self.kind = kind
     }
 
-    /// Angka acak -1...1 dengan xorshift: jauh lebih murah dari Float.random.
     private func white() -> Float {
         seed ^= seed << 13
         seed ^= seed >> 17

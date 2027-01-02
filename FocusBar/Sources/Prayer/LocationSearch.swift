@@ -16,7 +16,6 @@ nonisolated struct LocationSuggestion: Identifiable, Equatable, Sendable {
 }
 
 nonisolated enum LocationNaming {
-    /// "Tangerang Selatan, Banten, Indonesia" → "Tangerang Selatan, Banten".
     static func detail(_ subtitle: String) -> String? {
         var parts = subtitle.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if parts.count > 1, parts.last == "Indonesia" { parts.removeLast() }
@@ -36,7 +35,6 @@ nonisolated enum LocationNaming {
     }
 }
 
-/// Mencari kota/kecamatan lewat MapKit: tanpa API key dan tanpa izin lokasi.
 @Observable
 final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
     var query = "" {
@@ -54,7 +52,6 @@ final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
     private(set) var error: String?
     private(set) var isOffline = false
 
-    /// Halaman Wi‑Fi di System Settings.
     static let wifiSettingsURL = URL(string: "x-apple.systempreferences:com.apple.wifi-settings-extension")!
 
     @ObservationIgnored private let completer = MKLocalSearchCompleter()
@@ -70,9 +67,7 @@ final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
         pathMonitor.start(queue: DispatchQueue(label: "LocationSearch.path"))
         completer.delegate = self
         completer.resultTypes = .address
-        // Hanya wilayah (kota, kecamatan, provinsi), bukan nama jalan atau gedung.
         completer.addressFilter = MKAddressFilter(including: [.locality, .subLocality, .administrativeArea, .subAdministrativeArea])
-        // Hasil di Indonesia didahulukan, kota di luar negeri tetap bisa dicari.
         completer.region = MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: -2.5, longitude: 118),
             span: MKCoordinateSpan(latitudeDelta: 30, longitudeDelta: 50)
@@ -84,7 +79,6 @@ final class LocationSearch: NSObject, MKLocalSearchCompleterDelegate {
     private func connectivityChanged(offline: Bool) {
         let cameBack = isOffline && !offline
         isOffline = offline
-        // Begitu internet kembali, ulangi pencarian yang tadi gagal.
         if cameBack, !query.trimmingCharacters(in: .whitespaces).isEmpty {
             error = nil
             completer.queryFragment = ""

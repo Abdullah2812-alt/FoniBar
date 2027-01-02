@@ -34,11 +34,9 @@ mkdir -p dist
 DMG="dist/Fonibar-$VERSION.dmg"
 STAGE=$(mktemp -d)
 ditto "$APP" "$STAGE/Fonibar.app"
-# Shortcut ke /Applications: cukup seret app ke sana.
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
 if diskutil image create from --help > /dev/null 2>&1; then
-    # macOS 27: hdiutil sudah deprecated, diganti `diskutil image`.
     if ! diskutil image create from --format UDZO --volumeName "Fonibar $VERSION" "$STAGE" "$DMG" > "$LOG" 2>&1; then
         cat "$LOG"
         exit 1

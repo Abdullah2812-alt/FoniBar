@@ -9,12 +9,9 @@ import Foundation
 import IOKit.pwr_mgt
 import Observation
 
-/// Power assertion IOKit (seperti `caffeinate -d`): tanpa izin, dan dilepas macOS kalau app keluar atau crash.
 @Observable
 final class KeepAwake {
-    /// Dinyalakan manual (menu notch / Quick Capture). nil = mati.
     private(set) var manualUntil: ManualHold?
-    /// Ditahan otomatis selama sesi fokus (opsi di Pengaturan).
     private(set) var focusHold = false
 
     enum ManualHold: Equatable {
@@ -27,7 +24,6 @@ final class KeepAwake {
     @ObservationIgnored private var assertionID: IOPMAssertionID = 0
     @ObservationIgnored private var expiry: Task<Void, Never>?
 
-    /// nil = sampai dimatikan.
     func start(for duration: TimeInterval?) {
         expiry?.cancel()
         if let duration {
@@ -56,7 +52,6 @@ final class KeepAwake {
         apply()
     }
 
-    /// "1j 45m lagi", "sampai dimatikan", atau "selama sesi fokus".
     func statusText(now: Date = .now) -> String {
         switch manualUntil {
         case .indefinitely: String(localized: "sampai dimatikan")
@@ -82,7 +77,6 @@ final class KeepAwake {
     }
 }
 
-/// Durasi dari teks perintah: "30m", "30", "2j", "2jam", "1h", "90menit".
 nonisolated enum AwakeDuration {
     static func parse(_ text: String) -> TimeInterval? {
         let lower = text.lowercased()
@@ -92,7 +86,6 @@ nonisolated enum AwakeDuration {
         case "j", "jam", "h": value * 60
         default: value
         }
-        // Lebih dari sehari hampir pasti salah ketik.
         return TimeInterval(min(minutes, 24 * 60) * 60)
     }
 }
